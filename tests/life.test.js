@@ -56,7 +56,7 @@ for(let m=0;m<12*50&&alive().length;m++){const was=S.month,mv=was.moved+was.left
     if(!seen.has(p.id)){seen.add(p.id);const x=fam.get(p.par[0]),y=fam.get(p.par[1]);if(x&&y&&kin(x,y))kinBirths++}if(!Number.isFinite(p.age+p.bel))nan++}
   big=Math.max(big,...S.towns.map(t=>t.folk.length));
   if(has('writing')){const now=new Map(S.tales.map(x=>[x.id,x.t]));if(fixed)for(const[i,t]of now)if(fixed.has(i)&&fixed.get(i)!==t)rewritten++;fixed=now}}
-const f=S.census;({year:Math.round(S.day/365),valley:alive().length,towns:S.towns.map(t=>t.name+' '+t.folk.length),n:S.towns.length,roads:S.towns.filter(t=>t.road).length,road:S.built.road,lost,twice,badPairs,kinPairs,kinBirths,nan,big,cap:TOWNCAP,moved,rewritten,born:f.born-start.born,came:f.came-start.came,writing:has('writing'),chron:S.chron.length,creed:S.creed,shrine:S.built.shrine,promise:S.promise,words:PROMISE,told:S.log.concat(S.chron).map(l=>l.t).join(' ')+S.tales.map(x=>x.t).join(' '),beliefs:[...new Set(alive().filter(p=>p.age>13*365).map(belief))].filter(Boolean).sort().join(),names:all().length-new Set(all().map(p=>p.name)).size,size:JSON.stringify(S).length,keys:Object.keys(S)})}`);
+const f=S.census;({year:Math.round(S.day/365),valley:alive().length,towns:S.towns.map(t=>t.name+' '+t.folk.length),n:S.towns.length,roads:S.towns.filter(t=>t.road).length,road:S.built.road,lost,twice,badPairs,kinPairs,kinBirths,nan,big,cap:TOWNCAP,moved,rewritten,born:f.born-start.born,came:f.came-start.came,writing:has('writing'),chron:S.chron.length,creed:S.creed,shrine:S.built.shrine,promise:S.promise,words:PROMISE,told:S.log.concat(S.chron).map(l=>l.t).join(' ')+S.tales.map(x=>x.t).join(' '),beliefs:[...new Set(alive().filter(p=>p.age>13*365).map(belief))].filter(Boolean).sort().join(),names:all().length-new Set(all().map(p=>p.name)).size,size:JSON.stringify(S).length,text:JSON.stringify(S),keys:Object.keys(S)})}`);
 console.log('  Year ' + w.year + ': ' + w.valley + ' people in the valley, other towns: ' + (w.towns.join(', ') || 'none') + '. Since the second town began, ' + w.born + ' born and ' + w.came + ' strangers. ' + w.moved + ' people moved house. Save is ' + Math.round(w.size / 1024) + ' KB.');
 check(w.n >= 2, 'families leave a full valley and begin new towns');
 check(w.roads >= 1 && w.roads === w.road, 'roads are built to them');
@@ -70,7 +70,8 @@ check(w.creed && w.shrine && w.beliefs === 'Believes,Does not care,Doubts', 'peo
 check(w.writing && w.chron > 5, 'writing keeps a chronicle');
 check(w.rewritten === 0, 'written stories never change');
 check(w.promise && w.told.includes(w.words), 'the promise comes, in the words the owner chose');
-check(w.size < 500000, 'the save stays small enough to keep');
+const kept = Math.round(require('zlib').gzipSync(w.text).toString('base64').length / 1024);
+check(kept < 128, 'the save stays well under the 256 KB the artifact can keep (' + kept + ' KB once squeezed)');
 
 console.log('Stories by word of mouth');
 const v = run(`{let changed=0,lost=0,kept=0,moved=0;const people=(n)=>{newWorld();S.know=['fire','tools','words','stories'];learned('stories',S.people[0]);for(let i=0;i<n;i++)S.people.push({...person('f',30*365,'P'+i),tales:S.tales.map(x=>x.id)})};
