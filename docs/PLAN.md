@@ -19,6 +19,14 @@ The real Earth and zooming (asked for by the owner on 23 December 2026):
 - Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. The same wheel goes all the way from the grass to the whole Earth and back, one notch at a time, with a moment of cloud between the ground and space.
 - Only the player zooms (asked for by the owner on 23 December 2026). The camera never comes nearer or goes farther by itself: not when you scroll past the last step, choose a person, arrive in a town or walk behind a house. When something stands in the way it only looks down more steeply. The buttons See the Earth and Find them, the very first flight down and the scenes still move the camera, because you press for them.
 
+Daily lives (`js/days.js`, asked for by the owner on 23 December 2026: "like I'm watching their daily lives, seeing progress, inventions"):
+- From the first day people do many things: gather, fish, hunt, build, fetch wood and water, cook, shape tools, scrape hides, look for herbs, talk, teach their children, rest. They eat together, and sit round the fire in the evening. Babies are carried, small children stay close, older ones play and help.
+- They can be seen trying out the things they do not know yet. When something is found out, the one who found it shows the others by the fire, and everyone nearby comes to see. The same when a building is finished.
+- Under each name stands what that person is doing. A building shows how far along it is. What has just happened is told on the screen, also with the panel hidden. The Timeline button counts the moments of this age.
+- The feasts, the birth and the life of Christ and the promise are never told in these messages. They keep their own places.
+- All of this is for show. How much is eaten, built and discovered comes from the same rules as before.
+- When a day takes a second, the light still turns slowly and people live by that light, so the camp stays alive while the seasons pass.
+
 Sound (`js/sound.js`, asked for by the owner on 23 December 2026):
 - Wind, leaves, water, birds, crickets, an owl, rain and thunder; the fire, people talking without words, mallets, sheep, footsteps on grass, snow and sand; cars, factories, steam trains with their whistle and fast trains with their horn; the big bang and a deep breath in space; a small chime when something is discovered.
 - What is near the camera is loud, what is far is soft, and it comes from the side where it is. Birds sing most on spring mornings, crickets on warm nights.

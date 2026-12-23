@@ -67,7 +67,7 @@ function invent(live){const y=yearsOn();if(y<0)return;
     /* the longer it has been possible, the likelier it is */
     if(R()>=2*(y-from+1)/(usual*usual*365)*(k!=='school'&&S.built.school?1.2:1))continue;
     if(k==='crown'){if(!S.leader||!S.towns.length)continue;S.know.push(k);crownDay()}
-    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p);modernAge(k,p)}
+    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));lastFind={k,id:p.id};S.log[0].fresh=k;if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p);modernAge(k,p)}
     urgent=true;return}}
 
 /* ---------- money ----------
