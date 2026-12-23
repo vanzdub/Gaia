@@ -26,7 +26,20 @@ const LATER=[
   ['vaccine','Vaccination',['print','herbs'],1795,12,'{who} scratches a little of a mild sickness into an arm, and the worse one never comes.'],
   ['gas','Gaslight',['steam','company'],1810,12,'{who} leads gas through pipes to a lamp in the street. The night is no longer dark.'],
   ['rail','Railways',['steam','company'],1825,10,'{who} sets a steam engine on wheels, and the wheels on iron rails.'],
-  ['clean','Clean hands',['vaccine'],1850,12,'{who} asks every doctor to wash their hands, and has clean water led to the houses. Far fewer people die.']];
+  ['clean','Clean hands',['vaccine'],1850,12,'{who} asks every doctor to wash their hands, and has clean water led to the houses. Far fewer people die.'],
+  /* the age of electricity: js/electric.js */
+  ['store','Department stores',['rail'],1855,12,'{who} builds one shop with a hundred counters. You can buy a hat, a kettle and a bed without going outside.'],
+  ['steel','Steel',['steam'],1858,10,'{who} blows air through melted iron and gets steel. It bends where iron would break.'],
+  ['phone','The telephone',['steel','gas'],1876,8,'{who} speaks into a box, and someone at the other end of a wire answers.'],
+  ['power','Electric light',['steam','gas'],1880,8,'{who} makes a thin thread glow inside a glass. It does not smoke, and the wind cannot blow it out.'],
+  ['tall','Tall buildings',['steel','power'],1886,10,'{who} draws a house on a frame of steel, with a room that moves up and down on a rope. It can be higher than any tower of the castle.'],
+  ['car','Cars',['steel','factory'],1888,10,'{who} drives through the town in a cart that no ox is pulling. The goats run for the hills.'],
+  ['xray','X-rays',['power','clean'],1896,8,'{who} takes a picture of the bones inside a living hand.'],
+  ['film','Moving pictures',['power'],1897,8,'{who} shows a picture that moves. The people in the front row run from a train made of light.'],
+  ['line','Cars for everyone',['car','power'],1910,8,'{who} lets the car come to the workers, one piece at a time. It is built in an hour and a half, and many can now pay for one.'],
+  ['radio','Radio',['phone','power'],1918,8,'{who} sends music through the air with no wire at all. Far away somebody hears it, and begins to dance.'],
+  ['cold','Cold boxes',['power'],1922,10,'{who} builds a cupboard where it is always winter. Food keeps for weeks.'],
+  ['cure','Medicine from mould',['xray'],1930,12,'{who} finds a mould that kills what causes fever. Sicknesses that once took whole families are over in a week.']];
 /* years since the birth */
 const yearsOn=()=>S.star.born?(S.day-S.star.born)/365.25:-1;
 /* a great turn of history: the chronicle never lets go of it */
@@ -36,7 +49,7 @@ function invent(live){const y=yearsOn();if(y<0)return;
     /* the longer it has been possible, the likelier it is */
     if(R()>=2*(y-from+1)/(usual*usual*365)*(k!=='school'&&S.built.school?1.2:1))continue;
     if(k==='crown'){if(!S.leader||!S.towns.length)continue;S.know.push(k);crownDay()}
-    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p)}
+    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p)}
     urgent=true;return}}
 
 /* ---------- money ----------
@@ -146,7 +159,8 @@ const ERAS=[
   ['Iron and coins',[...['iron','wheel','coins','shops'].map(found),['shop','The first shop opens',()=>S.shops.length>0]]],
   ['Kingdoms and castles',[found('crown'),found('law'),['war','The first war',()=>S.wars>0],...['school','mill','stone','castle','paper','clock','compass'].map(found)]],
   ['Machines and factories',[...['print','bank','company'].map(found),['firm','The first company opens',()=>S.firms.length>0||S.when.firm!=null],...['news','farm','steam','factory','vaccine','gas','rail'].map(found),['train','The first train leaves',()=>S.towns.some(t=>t.rail)],found('clean'),['city','A city of 10,000 people',()=>cityOf()>=1e4,()=>cityOf().toLocaleString('en')+' of 10,000 people']]],
-  ['Electricity and cities'],['Computers and modern times']];
+  ['Electricity and cities',[...['store','steel','phone','power'].map(found),['lit','The streets are lit by electricity',()=>S.built.power>0],...['tall','car','xray','film','line','radio','cold','cure'].map(found),['metro','A city of 100,000 people',()=>cityOf()>=1e5,()=>cityOf().toLocaleString('en')+' of 100,000 people']]],
+  ['Computers and modern times']];
 /* the day of a moment, where the world itself already keeps it */
 const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born,...Object.fromEntries(LIFE.map((l,i)=>['life'+i,()=>S.life.days[i]]))};
 /* S.when keeps the day each moment first came. -1 means it came before the world kept such dates. */

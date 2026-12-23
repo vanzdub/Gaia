@@ -58,13 +58,23 @@ Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
 - In the valley: a printing house, a bank, a hospital, up to four factories with smoke, brick rows outside the wall, gas lamps, a paved square, a station and a train, new clothes and hats, and people reading the paper. From space, cities are grey patches joined by rails.
 - Genna and the other feasts are still kept. The new words say nothing about Jesus.
 
+Step 4, stage 3, electricity and cities (`js/electric.js`, looks in `js/lights.js`):
+- Twelve more inventions, near their real years: department stores, steel, the telephone, electric light, tall buildings, cars, X-rays, moving pictures, cars for everyone, radio, cold boxes and medicine from mould.
+- The World tab shows how many homes have electric light, a telephone, a car, a radio and a cold box (`S.homes`). They spread a little every month.
+- New companies: department stores, telephone, power, cars, pictures and radios. Gaslight goes out as electric light comes in. All names are invented.
+- The city passes 100,000 people around 1920. Cold boxes keep food longer, and X-rays and the new medicine mean far fewer deaths.
+- The radio tells what is really in the journal, and the weather, once a month. Its words never come from the AI, and it never carries anything holy.
+- In the valley: a power station, a department store, a cinema, a radio station, flats and towers, streets with cars, lorries, buses and people on the pavements, electric lamps, wires on poles, lit windows, new clothes and hats. Flats and towers take the place of rows of houses, so nothing older moves.
+- From space the cities shine on the night side. Once there is electric light, the sun goes round the globe with the clock of the valley.
+- Aircraft, television and computers belong to stage 4.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
 ### 3. The birth of Christ
 See below.
 ### 4. The eras after, on toward modern times
-Stages 1 and 2 are built. Still to come, one stage at a time and only when the owner says so: electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection are built; see below.
+Stages 1, 2 and 3 are built. Still to come, only when the owner says so: computers and modern times. The life of Christ, the cross and the resurrection are built; see below.
 
 ## The birth of Christ
 The one event in this world that is meant to happen.

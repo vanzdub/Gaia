@@ -71,7 +71,7 @@ Land.drawLater=function(c,k){const b=S.built,s=S.site,P=this.plots;this.wheel=nu
   if(b.forge)for(let j=0;j<5;j++){const a=P.forge,m=new THREE.Sprite(new THREE.SpriteMaterial({map:Space.dot,color:0x8d8f92,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:ground(a.x,a.z)+5.8,o:j/5};c.add(m);this.smoke.push(m)}
   if(b.mill){const m=shadow(new THREE.Mesh(shape('wheel'),paint('plain'))),a=P.mill;/* the wheel hangs on the side of the water */m.position.set(a.x-.4,Math.max(ground(a.x,a.z),0)+.9,a.z-3.4);c.add(m);this.wheel=m}
   const part=b.wall?1:s&&s.k==='wall'?s.done/s.need:0;this.gates=[];if(part>.02){const w=drawWall(this,c,part);Shape.tower=Shape.tower||join(tower(1.3,6,0,0));k.many(Shape.tower,w.towers);k.many('gate',w.gates)}
-  if(has('wheel')&&this.roads.length)for(let i=0;i<Math.min(4,1+this.roads.length);i++){const g=new THREE.Group(),A=shadow(new THREE.Mesh(shape('cart'),paint('plain'))),B=shadow(new THREE.Mesh(shape('ox'),paint('plain')));B.position.x=2.5;g.add(A,B);g.userData={road:i%this.roads.length,at:.12+.2*i,way:i%2?1:-1};c.add(g);this.carts.push(g)}
+  if(has('wheel')&&!has('line')&&this.roads.length)for(let i=0;i<Math.min(has('car')?2:4,1+this.roads.length);i++){const g=new THREE.Group(),A=shadow(new THREE.Mesh(shape('cart'),paint('plain'))),B=shadow(new THREE.Mesh(shape('ox'),paint('plain')));B.position.x=2.5;g.add(A,B);g.userData={road:i%this.roads.length,at:.12+.2*i,way:i%2?1:-1};c.add(g);this.carts.push(g)}
   this.drawChurch(c,k);this.drawCity(c,k)};
 /* what moves: carts on the roads and the mill wheel */
 Land.liveLater=function(t,dt){this.herdsOut();this.liveCity(t,dt);this.liveFeast();if(this.wheel)this.wheel.rotation.z+=dt*.7;
