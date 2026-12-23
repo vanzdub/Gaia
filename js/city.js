@@ -37,6 +37,7 @@ const puff=()=>{if(puff.t)return puff.t;const v=document.createElement('canvas')
 Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return this.city;
   const P=this.plots,W=P.wall,used=[[0,0,7],...P.home.map(a=>[a.x,a.z,3]),...P.field.map(a=>[a.x,a.z,a.r+.6])];for(const k of['well','market','granary','workshop','hall','pen','shrine','forge','school','mill'])used.push([P[k].x,P[k].z,P[k].r]);used.push([P.castle.x,P.castle.z,10.5],[P.docks.x,P.docks.z,7]);
   if(S.star.born&&typeof Birth!=='undefined'){const a=Birth.place();used.push([a.x,a.z,9])}
+  {const a=this.churchAt();used.push([a.x,a.z,6])}
   const ways=this.roads.flat(),rim=(x,z)=>{const i=Math.round(((Math.atan2(z,x)/6.2832)%1+1)%1*W.length)%W.length;return W[i].r};
   const ok=(x,z,r,steep,gap=2.6)=>{const h=[[0,0],[r,0],[-r,0],[0,r],[0,-r]].map(([a,b])=>ground(x+a,z+b)),lo=Math.min(...h);return lo>1.5&&Math.max(...h)-lo<steep&&!used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+r)&&!ways.some(p=>Math.abs(p[0]-x)<r+gap&&Math.hypot(p[0]-x,p[1]-z)<r+gap)};
   const C1={key,world:this.world};

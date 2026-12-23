@@ -142,13 +142,13 @@ const ERAS=[
   ['Town builders',[found('trade'),found('copper'),['town','The village becomes a town',()=>S.town>0,()=>Math.min(80,S.people.filter(p=>p.alive).length)+' of 80 people']]],
   ['Towns and writing',[found('writing'),['second','A second town',()=>S.towns.length>0,()=>S.people.filter(p=>p.alive).length+' of 130 people'],['road','The first road between towns',()=>S.towns.some(t=>t.road)]]],
   ['The birth of Christ',[['promise','The promise is spoken',()=>!!S.promise],['birth','Jesus is born',()=>S.star.born>0,()=>signs().filter(s=>s[1]).length+' of 5 signs ready']]],
-  ['His life, the cross and the resurrection'],
+  ['His life, the cross and the resurrection',LIFE.map((l,i)=>['life'+i,l.name,()=>S.life.at>i])],
   ['Iron and coins',[...['iron','wheel','coins','shops'].map(found),['shop','The first shop opens',()=>S.shops.length>0]]],
   ['Kingdoms and castles',[found('crown'),found('law'),['war','The first war',()=>S.wars>0],...['school','mill','stone','castle','paper','clock','compass'].map(found)]],
   ['Machines and factories',[...['print','bank','company'].map(found),['firm','The first company opens',()=>S.firms.length>0||S.when.firm!=null],...['news','farm','steam','factory','vaccine','gas','rail'].map(found),['train','The first train leaves',()=>S.towns.some(t=>t.rail)],found('clean'),['city','A city of 10,000 people',()=>cityOf()>=1e4,()=>cityOf().toLocaleString('en')+' of 10,000 people']]],
   ['Electricity and cities'],['Computers and modern times']];
 /* the day of a moment, where the world itself already keeps it */
-const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born};
+const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born,...Object.fromEntries(LIFE.map((l,i)=>['life'+i,()=>S.life.days[i]]))};
 /* S.when keeps the day each moment first came. -1 means it came before the world kept such dates. */
 function mark(day){for(const[,m]of ERAS)for(const[k,,done]of m||[])if(S.when[k]==null&&done())S.when[k]=known[k]?known[k]():day}
 /* the first era with something still to come: this is how far the people are */

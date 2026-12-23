@@ -72,9 +72,9 @@ Land.drawLater=function(c,k){const b=S.built,s=S.site,P=this.plots;this.wheel=nu
   if(b.mill){const m=shadow(new THREE.Mesh(shape('wheel'),paint('plain'))),a=P.mill;/* the wheel hangs on the side of the water */m.position.set(a.x-.4,Math.max(ground(a.x,a.z),0)+.9,a.z-3.4);c.add(m);this.wheel=m}
   const part=b.wall?1:s&&s.k==='wall'?s.done/s.need:0;this.gates=[];if(part>.02){const w=drawWall(this,c,part);Shape.tower=Shape.tower||join(tower(1.3,6,0,0));k.many(Shape.tower,w.towers);k.many('gate',w.gates)}
   if(has('wheel')&&this.roads.length)for(let i=0;i<Math.min(4,1+this.roads.length);i++){const g=new THREE.Group(),A=shadow(new THREE.Mesh(shape('cart'),paint('plain'))),B=shadow(new THREE.Mesh(shape('ox'),paint('plain')));B.position.x=2.5;g.add(A,B);g.userData={road:i%this.roads.length,at:.12+.2*i,way:i%2?1:-1};c.add(g);this.carts.push(g)}
-  this.drawCity(c,k)};
+  this.drawChurch(c,k);this.drawCity(c,k)};
 /* what moves: carts on the roads and the mill wheel */
-Land.liveLater=function(t,dt){this.herdsOut();this.liveCity(t,dt);if(this.wheel)this.wheel.rotation.z+=dt*.7;
+Land.liveLater=function(t,dt){this.herdsOut();this.liveCity(t,dt);this.liveFeast();if(this.wheel)this.wheel.rotation.z+=dt*.7;
   for(const g of this.carts||[]){const u=g.userData,q=this.roads[u.road];if(!q)continue;const L=q.length-1;u.at+=u.way*dt*1.15/(L*1.1);if(u.at>.98){u.at=.98;u.way=-1}if(u.at<.05){u.at=.05;u.way=1}
     const f=u.at*L,i=Math.min(L-1,Math.floor(f)),k=f-i,x=lerp(q[i][0],q[i+1][0],k),z=lerp(q[i][1],q[i+1][1],k),dx=(q[i+1][0]-q[i][0])*u.way,dz=(q[i+1][1]-q[i][1])*u.way,l=Math.hypot(dx,dz)||1,y=ground(x,z)+.08,y2=ground(x+dx/l*2.4,z+dz/l*2.4)+.08;
     const want=-Math.atan2(dz,dx);let a=want-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));g.rotation.order='YZX';g.rotation.y+=u.set?a*Math.min(1,dt*3):a;u.set=1;g.rotation.z=Math.atan2(y2-y,2.4);g.position.set(x,y,z)}};
