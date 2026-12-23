@@ -48,7 +48,7 @@ check(t.nan === 0, 'no broken numbers');
 console.log('Beliefs, writing, towns and roads');
 // The same world lives on. The things that should happen are checked, and every person is counted each month.
 const w = run(`{const all=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],start={came:0,born:0,on:0};let lost=0,twice=0,badPairs=0,kinPairs=0,kinBirths=0,nan=0,big=0,moved=0,late=0,seen=new Set(all().map(p=>p.id));
-const fam=new Map(all().map(p=>[p.id,p])),steps=[];let fixed=null,rewritten=0;
+/* the birth must wait for its own part of the test */S.star.pick='hold';const fam=new Map(all().map(p=>[p.id,p])),steps=[];let fixed=null,rewritten=0;
 for(let m=0;m<12*50&&alive().length;m++){const was=S.month,mv=was.moved+was.left;advance(30);moved+=Math.max(0,S.month.moved+S.month.left-(S.month===was?mv:0));
   if(S.towns.length&&!start.on){start.on=S.day;start.came=S.census.came;start.born=S.census.born}
   const a=all(),c=S.census;if(a.length!==c.base+c.born+c.came-c.died)lost++;if(new Set(a.map(p=>p.id)).size!==a.length)twice++;
@@ -73,6 +73,43 @@ check(w.promise && w.told.includes(w.words), 'the promise comes, in the words th
 const kept = Math.round(require('zlib').gzipSync(w.text).toString('base64').length / 1024);
 check(kept < 128, 'the save stays well under the 256 KB the artifact can keep (' + kept + ' KB once squeezed)');
 
+console.log('The birth of Christ');
+// The same old world goes on. The AI's part is loaded too, with a stand-in that keeps what it is sent.
+Object.assign(globalThis, { document: { hidden: false }, App: {}, Land: { follow: null }, render() {}, speeds: [], setSpeed(v) { speeds.push(v); } });
+run(read('minds.js'));
+const c = run(`{S=repair(JSON.parse(${JSON.stringify(w.text)}));const evening=()=>dateText(S.day)+' '+S.hr%24,out={};
+S.star.pick='hold';let y=0;while(!ready()&&y++<40)advance(365);out.ready=ready();out.waited=Math.round(S.day/365);
+/* each sign is needed */const all=JSON.stringify(S),need=f=>{S=JSON.parse(all);f();const r=ready()||callBirth();S=JSON.parse(all);sum={};return!r};
+out.needs=[()=>{S.town=0},()=>{S.towns.length=1},()=>{for(const t of S.towns)t.road=0},()=>{S.know=S.know.filter(k=>k!=='writing')},()=>{S.leader=0},()=>{S.promise.d=S.day-74*365},()=>{S.promise=null}].map(need);
+/* left alone, but not ready */out.early=[()=>{S.know=S.know.filter(k=>k!=='writing')},()=>{S.promise.d=S.day-60*365}].some(f=>{S=JSON.parse(all);sum={};f();S.star.pick='let';advance(370);return S.star.on||S.star.born});S=JSON.parse(all);sum={};
+/* held back */advance(800);out.held=!S.star.on&&!S.star.born;
+/* called */const text=JSON.stringify(S);speed=86400;out.called=callBirth();out.callAt=evening();out.slowed=speeds[speeds.length-1]===1;
+/* on its own, during one long absence */S=JSON.parse(text);sum={};S.star.pick='let';const left=S.day;let guard=0;while(!ready()&&guard++<400)advance(1);advance(800);out.at=evening();out.within=S.day-left<=800;const hr=S.hr,clk=S.clock;out.still=advance(500)===0&&S.hr===hr&&S.clock===clk&&S.star.born===0;out.logged=S.log.some(l=>l.holy);
+/* the scenes, in order */out.skip=[1,2,5].some(i=>tellScene(i));out.told=[0,1].every(tellScene);out.eve=S.star.born;out.told=out.told&&tellScene(2);out.born=evening();out.wait=advance(9)===0;out.told=out.told&&tellScene(3)&&tellScene(4);out.morning=evening();out.again=[0,1,2,3,4,5].some(i=>tellScene(i))||callBirth();
+out.dates=[S.star.born-1,S.star.born-7,S.star.born-400,S.star.born+362].map(dateText);const born=S.star.born;out.shepherds=S.star.first.length===3&&S.star.first.every(i=>byId(i).word>0);
+/* two years on, the kings */advance(367);out.genna=S.log.concat(S.chron).some(l=>l.t.includes('Genna'));advance(500);out.kingsAt=evening();out.kingsOn=S.star.on;out.kings=tellScene(5);advance(30);out.free=!S.star.on;
+const folk=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];advance(365*3);const f=folk();out.word={yes:f.filter(p=>p.word>0).length,no:f.filter(p=>p.word<0).length,none:f.filter(p=>!p.word).length};out.once=S.star.born===born&&!S.star.on;out.lines=f.every(p=>!p.word||HEARD.yes.concat(HEARD.no).includes(saidOf(p)));
+out.chron=BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length);out.words=BIRTH.map(b=>b.t);out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name))&&!NAMES.f.concat(NAMES.m).some(n=>NOTYET.test(n));
+out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;out.reload=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
+/* what the AI is sent, just after the kings, and what is kept of its answer */for(const b of BIRTH)holy(b.t);ask=async p=>{globalThis.sent=p;return{people:keyPeople(1).map(p=>({id:p.id,plan:'rest',thought:'Jesus smiled at me.'})),journal:'The promised one spoke to them.'}};out.text=JSON.stringify(S);out}`);
+check(!c.early, 'it does not happen before the world is ready');
+check(c.ready && c.needs.every(Boolean), 'all five signs are needed, even to call it (all there in year ' + c.waited + ')');
+check(c.held, 'held back, it does not come');
+check(c.called && c.callAt.startsWith('6 January') && c.callAt.endsWith(' 20'), 'called, the star rises on the evening of 6 January');
+check(c.slowed, 'fast forward stops when the star appears');
+check(c.at.startsWith('6 January') && c.at.endsWith(' 20') && c.within && c.still && !c.logged, 'left alone it comes by itself, and the world waits there until the owner watches');
+check(c.told && !c.skip && !c.again && c.wait, 'the scenes are told once and in order, and time holds between them');
+check(!c.eve && c.born === '7 January, year 1 0' && c.morning === '7 January, year 1 7', 'the birth is at midnight on 7 January, year 1');
+check(c.dates.join() === ['6 January, just before the birth', '31 December, 1 year before the birth', c.dates[2], c.dates[3]].join() && / January, year 2$/.test(c.dates[3]) && /, 2 years before the birth$/.test(c.dates[2]), 'years are counted from the birth: ' + c.dates.join('; '));
+check(c.shepherds && c.genna, 'the shepherds believe, and Genna is kept a year later');
+check(c.kingsOn === 2 && c.kingsAt === '6 January, year 3 20' && c.kings && c.free && c.once, 'the kings come two years later, and nothing comes twice');
+check(c.word.yes > 20 && c.word.no > 20 && c.word.none > 0 && c.lines, 'some believe (' + c.word.yes + '), some doubt (' + c.word.no + ') and some never heard (' + c.word.none + ')');
+check(c.chron.every(n => n === 1), 'the chronicle keeps each scene once');
+const plan = fs.readFileSync(path.join(__dirname, '..', 'docs', 'PLAN.md'), 'utf8');
+check(c.words.every(t => plan.includes(': ' + t + '\n')), 'the words are exactly the ones the owner approved');
+check(c.apart && c.count, 'Jesus, Mary and Joseph are not among the simulated people');
+check(c.reload, 'the world opens again just as it was');
+
 console.log('Stories by word of mouth');
 const v = run(`{let changed=0,lost=0,kept=0,moved=0;const people=(n)=>{newWorld();S.know=['fire','tools','words','stories'];learned('stories',S.people[0]);for(let i=0;i<n;i++)S.people.push({...person('f',30*365,'P'+i),tales:S.tales.map(x=>x.id)})};
 for(let k=0;k<20;k++){people(3);const first=S.tales[0].t;for(let m=0;m<240;m++){S.day=m*30;beliefs(alive())}if(S.tales[0].t!==first)changed++;
@@ -89,12 +126,12 @@ const d=S.promise.d;S.day=d+365*51;promise(alive());({came,most,gen:S.promise.ge
 check(h.came === 20, 'it comes in every lasting world, at the latest after ' + h.most.toFixed(0) + ' years of prayer');
 check(h.gen === 2, 'the generations that wait are counted');
 check(h.blocks && h.allows, 'an AI mind cannot bring in the story of Christ early');
-check(!run('NOTYET').test(h.words) && !run('NOTYET').test(w.told) && !w.keys.some(k => /christ|jesus|birth|star/i.test(k)), 'nothing from step 3 is in the world yet');
+check(!run('NOTYET').test(h.words) && !run('NOTYET').test(w.told), 'nobody tells of the birth before it comes');
 
 console.log('A step 1 town, saved before this step');
 // made from the same world by taking away everything this step added
-const g = run(`{newWorld();advance(365*12);const s=JSON.parse(JSON.stringify(S));for(const k of['census','towns','place','creed','tales','chron','promise','hope'])delete s[k];delete s.built.shrine;delete s.built.road;delete s.month.moved;delete s.month.left;
-s.know=KNOW.slice(0,20).map(k=>k[0]);for(const p of s.people){delete p.bel;delete p.tales}const ids=s.people.map(p=>p.id).join(),n=s.people.filter(p=>p.alive).length,log=JSON.stringify(s.log),built=JSON.stringify(s.built);
+const g = run(`{newWorld();advance(365*12);const s=JSON.parse(JSON.stringify(S));for(const k of['census','towns','place','creed','tales','chron','promise','hope','star'])delete s[k];delete s.built.shrine;delete s.built.road;delete s.month.moved;delete s.month.left;
+s.know=KNOW.slice(0,20).map(k=>k[0]);for(const p of s.people){delete p.bel;delete p.word;delete p.tales}const ids=s.people.map(p=>p.id).join(),n=s.people.filter(p=>p.alive).length,log=JSON.stringify(s.log),built=JSON.stringify(s.built);
 S=repair(JSON.parse(JSON.stringify(s)));const same=S.people.map(p=>p.id).join()===ids&&JSON.stringify(S.log)===log&&Object.entries(JSON.parse(built)).every(([k,v])=>S.built[k]===v),base=S.census.base===n,own=new Set(S.people.map(p=>p.tales)).size===S.people.length,again=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
 advance(365*3);const c=S.census;({same,base,own,again,n:alive().length,count:worldPop()===c.base+c.born+c.came-c.died})}`);
 check(g.same && g.base, 'everyone, the journal and every building are still there');
@@ -114,4 +151,14 @@ check(o.again, 'loading twice changes nothing');
 check(o.unnamed === 0, 'its people are given names: ' + o.names);
 check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
-console.log(bad ? 'FAILED' : 'OK'); process.exit(bad ? 1 : 0);
+console.log('What the AI is told');
+// the last check waits for an answer, so it comes at the end
+(async () => {
+  run(`S=repair(JSON.parse(${JSON.stringify(c.text)}));sum={};speed=1;lastAI=0;busy=false`);
+  await run('think()');
+  const said = run('({log:S.log[0].ai,thoughts:S.people.map(p=>p.thought).join(" ")})');
+  check(globalThis.sent && !run('BIRTH').some(b => sent.includes(b.t)) && !sent.includes('thePromise"') && !/the birth|Genna/.test(sent.split('World: ')[1]), 'nothing about the birth is sent to it');
+  check(!said.log && !/Jesus/.test(said.thoughts), 'anything it says about him is thrown away');
+  if(process.env.SHOW)console.log(sent);
+  console.log(bad ? 'FAILED' : 'OK'); process.exit(bad ? 1 : 0);
+})();

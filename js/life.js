@@ -9,7 +9,7 @@ const KNOW=[['fire','Fire',[]],['tools','Stone tools',[]],['words','Spoken words
 const PLANS=['gather','fish','hunt','experiment','explore','build','rest','care','farm','craft','trade','pray'];
 const SEASON=['Spring','Summer','Autumn','Winter'];
 let S=null,speed=0,dirty=false,urgent=false;
-function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,tales:[]}}
+function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,word:0,tales:[]}}
 function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,day:0,hr:7,clock:7/24,nid:1,people:[],store:{},know:[],log:[],fx:{},sign:''};repair(S);
 S.people.push(person('f',20*365,'The woman'),person('m',21*365,'The man'));S.census.base=2;note('Two people open their eyes on an empty Earth. They have no words, no tools and no food.')}
 function note(t,ai){S.log.unshift({d:S.day,h:S.hr%24,t,ai:!!ai});S.log.length=Math.min(S.log.length,60);dirty=true}
@@ -46,7 +46,7 @@ for(const c in p.cond){hurt({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food pois
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();
+if(has('words'))nameAll(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -168,8 +168,10 @@ const CREED={sun:['The sun','They thank the sun for coming back each morning.','
 const belief=p=>p.bel<0||!S.creed?'':p.bel>=55?'Believes':p.bel>=30?'Doubts':'Does not care';
 /* The promise. These words were chosen by the owner. They never change in the telling, and nothing in this step answers them. */
 const PROMISE='A promise has been made to us. One day someone will come and set right what is broken. I do not know when. Tell your children, so that they are ready.';
-/* the story of Christ is not this step's to tell: anything an AI mind says on it is thrown away */
-const NOTYET=/\b(jesus|christ\w*|messiah|yeshua|iyesus|nazareth|bethlehem|virgin birth|son of god|saviou?r)\b/i;
+/* The story of Christ is never an AI mind's to tell. Anything one says on it is thrown away, before the birth and after it. */
+const NOTYET=/\b(jesus|christ\w*|messiah|yeshua|iyesus|nazareth|bethlehem|virgin|son of god|saviou?r|mary|joseph|salome|holy (child|one|spirit|family)|manger|three kings|angels?)\b/i;
+/* once the promise has been answered, the AI is not told, so it may not speak of the promise either */
+const barred=t=>NOTYET.test(t)||!!S.star.born&&/\bpromise/i.test(t);
 /* what a new discovery sets in motion */
 function learned(k,p){
   if(k==='stories'){tale('first');if(has('fire'))tale('fire',p.name)}
@@ -190,7 +192,56 @@ function promise(live){if(!PROMISE||!S.creed)return;const q=S.promise;
   if(!q){if(live.length<12||R()>=.0003&&S.day-S.hope<25*365)return;const p=live.filter(p=>p.alive&&p.age>=30*365).sort((a,b)=>b.bel-a.bel)[0];if(!p)return;
     S.promise={d:S.day,who:p.name,gen:0};const x={id:S.nid++,k:'promise',who:p.name,d:S.day,v:1,t:PROMISE};S.tales.push(x);for(const o of live)if(o.age>5*365)o.tales.push(x.id);for(const t of S.towns)if(t.road)t.promise=1;
     p.deeds+=2;urgent=true;great(p.name+' stands up among the people and says: “'+PROMISE+'”');return}
-  const g=Math.floor((S.day-q.d)/(25*365));if(g>q.gen){q.gen=g;great(g===1?'Children who never met '+q.who+' now teach the promise to children of their own. One generation has waited.':g+' generations have now waited on the promise.')}}
+  if(S.star.born)return;const g=Math.floor((S.day-q.d)/(25*365));if(g>q.gen){q.gen=g;great(g===1?'Children who never met '+q.who+' now teach the promise to children of their own. One generation has waited.':g+' generations have now waited on the promise.')}}
+
+/* ---------- the birth of Christ ----------
+   Every word here was approved by the owner. They are fixed: nothing in the simulation or the AI may add to them.
+   Jesus, Mary and Joseph are never put in S.people, so hunger, illness and chance do not touch them. */
+const BIRTH=[
+  {t:'A new star stands in the sky. It is brighter than all the others.',q:'He shall be a staff to the righteous whereon to stay themselves and not fall,\nAnd he shall be the light of the Gentiles,\nAnd the hope of those who are troubled of heart.',by:'1 Enoch 48:4, translated by R. H. Charles, 1917'},
+  {t:'Mary and Joseph come along the road. Mary is a virgin, and she is expecting a child by the Holy Spirit. Every house is full, so they shelter in a cave where animals are kept.'},
+  {t:'In the night, Mary gives birth to her son. She wraps him and lays him in a manger. His name is Jesus.',q:'And I will build My sanctuary in their midst, and I will dwell with them …',by:'Jubilees 1:16, translated by R. H. Charles, 1913'},
+  {t:'An angel tells the shepherds not to be afraid. The one who was promised has been born. The angels sing, and the shepherds go to the cave and find the child with his mother.'},
+  {t:'The people waited for generations. This morning the waiting is over.'},
+  {t:'Three kings come from far away, following the star. They bring gold for a king, incense for God, and myrrh for the death he will die.'}];
+/* what people say when the news reaches them. A person's own words are one of these lines, never the AI's. */
+const HEARD={yes:['I waited for this all my life, and so did my mother.','My grandmother said someone would come. I wish she had lived to hear it.','I saw the faces of those who came back from the cave. I believe them.','I believe it. I will tell my children, as I was told to wait.','I walked out last night just to look at the sky.'],
+  no:['People see many things at night when they are tired.','We have waited so long. I would need to see it for myself.','Among the animals? That is not what I expected.','I hope it is true. I do not know yet.','I have a field to look after. Ask me another day.']};
+const saidOf=p=>p.word>0?HEARD.yes[p.word-1]:p.word<0?HEARD.no[-p.word-1]:'';
+/* the five signs that the world is ready: name, whether it is there, and how far along it is */
+function signs(){const n=S.towns.length,r=S.towns.filter(t=>t.road).length,g=S.promise?Math.floor((S.day-S.promise.d)/(25*365)):0,led=S.leader&&n&&S.towns.every(t=>t.lead);
+  return[['Towns',!!S.town&&n>=2,S.town?Math.min(n,2)+' of 2 other towns':'The valley is not a town yet'],['Roads',r>=2,Math.min(r,2)+' of 2 finished'],['Writing',has('writing'),'Not discovered yet'],['Rulers',!!led,S.leader?'No other towns to lead yet':'No leader yet'],['Waiting',g>=3,S.promise?Math.min(g,3)+' of 3 generations':'The promise has not been spoken']]}
+const ready=()=>signs().every(s=>s[1]);
+/* the word goes to the journal and the chronicle, marked so that it is never sent to the AI */
+function holy(t,keep=true){if(keep)great(t);else note(t);S.log[0].holy=1}
+/* At eight in the evening on 6 January. When the star stands in the sky (S.star.on), the world waits: 1 is the night of the birth, 2 is the coming of the kings. */
+function starRises(){const s=S.star,a=dateOf(S.day);if(s.on||a.m!==0||a.d!==6)return;
+  if(!s.born){if(s.called||s.pick!=='hold'&&ready())s.on=1}else if(!s.kings&&a.y-dateOf(s.born).y>=2)s.on=2;
+  if(s.on){urgent=false;dirty=true;setSpeed(Math.min(speed,1))}}
+/* the owner calls it: the world lives on to the evening of the next 6 January */
+function callBirth(){const s=S.star;if(s.born||s.on||!ready())return false;s.called=1;let d=S.day;while(!(dateOf(d).m===0&&dateOf(d).d===6&&d*24+20>S.hr))d++;advance((d*24+20.01)/24-S.clock);return!!s.on}
+/* the hours that go by between scenes, while the world is held */
+function pass(h){while(S.hr%24!==h)hourTick();S.clock=S.hr/24}
+/* a scene has begun. Each is told once and in order, and the world remembers how far it got. */
+function tellScene(i){const s=S.star;if(!s.on||i!==s.at||(i===5)!==(s.on===2))return false;
+  if(i===2){pass(0);s.born=S.day}
+  if(i===4)pass(7);
+  s.at++;holy(BIRTH[i].t);
+  if(i===3){/* those who keep the goats are the first to know */const a=S.people.filter(p=>p.alive&&adult(p)).sort((x,y)=>(y.job==='farmer')-(x.job==='farmer')||x.id-y.id).slice(0,3);for(const p of a)p.word=1+Math.floor(R()*HEARD.yes.length);s.first=a.map(p=>p.id)}
+  if(i===4)s.on=0;if(i===5){s.kings=S.day;s.on=0}
+  dirty=true;return true}
+const genna=(day=S.day)=>{if(!S.star.born||day<=S.star.born)return false;const a=dateOf(day);return a.m===0&&a.d===7};
+/* once a month the news goes a little further. Some believe it, some doubt it, and some never hear. */
+function hear(p){p.word=R()<clamp((p.bel<0?45:p.bel)*.007+.15,0,1)?1+Math.floor(R()*HEARD.yes.length):-1-Math.floor(R()*HEARD.no.length)}
+function news(){const s=S.star;if(!s.born)return;
+  if(genna()&&S.people.some(p=>p.alive&&p.word>0)){const first=!s.feast;s.feast=S.day;holy(first?'One year has passed since the birth. Those who believe put on white and gather to remember it. Afterwards they play a game with sticks and a ball. They call the day Genna.':'It is Genna. The people put on white, remember the birth, and play with sticks and a ball.',first)}
+  if(S.day%30!==3)return;const odds=S.day-s.born<3*365?.12:.02;
+  const round=a=>{const by=new Map(a.map(p=>[p.id,p]));for(const p of a){if(p.age<8*365)continue;
+    if(!p.word){if(R()<odds+(p.par.some(i=>(by.get(i)||{}).word>0)?.15:0))hear(p)}
+    else if(R()<(p.word<0?.006:.003)){const was=p.word;hear(p);if(was>0===p.word>0)p.word=was}}};
+  round(S.people.filter(p=>p.alive));
+  for(const t of S.towns){if(!t.word){if(t.folk.some(p=>p.word))t.word=S.day;else if(t.road)t.word=S.day+walk(t)+Math.floor(R()*90);else continue}
+    if(S.day<t.word)continue;if(!t.told){t.told=1;holy('News of the birth reaches '+t.name+(t.road?' by road.':'.'))}round(t.folk)}}
 
 /* ---------- other towns ----------
    People there are kept in full, with their own names and families, but live by a monthly rule instead of an hourly one. */
@@ -209,7 +260,7 @@ function findPlace(){const h=S.home;let best=null,top=-1e9;for(let i=0;i<400;i++
 function household(p,all){const m=p.mate&&all.find(q=>q.id===p.mate);return all.filter(q=>q===p||q===m||q.age<16*365&&q.par.some(i=>i===p.id||m&&i===m.id))}
 /* moving house. Nobody is copied: they leave one list as they join the other. */
 function moveOut(who,t){const gone=new Set(who);S.people=S.people.filter(p=>!gone.has(p));sum={};S.month.left+=who.length;
-  for(const p of who)t.folk.push({id:p.id,name:p.name,sex:p.sex,age:p.age,par:p.par,gran:p.gran,mate:p.mate,preg:p.preg,dad:p.dad,line:p.line,bel:p.bel})}
+  for(const p of who)t.folk.push({id:p.id,name:p.name,sex:p.sex,age:p.age,par:p.par,gran:p.gran,mate:p.mate,preg:p.preg,dad:p.dad,line:p.line,bel:p.bel,word:p.word||0})}
 function moveIn(who,t){const gone=new Set(who);t.folk=t.folk.filter(p=>!gone.has(p));sum={};S.month.moved+=who.length;
   for(const p of who)S.people.push({...person(p.sex,p.age,p.name,p.par),...p,w:p.age>16*365?p.sex==='f'?60:70:3.4+p.age/365*3.4,tales:p.age>8*365?S.tales.map(x=>x.id):[]})}
 /* the valley is full: some young families go and begin a town of their own */
@@ -256,7 +307,8 @@ const MONTH=['January','February','March','April','May','June','July','August','
 function dateOf(day){const d=new Date(Date.UTC(2001,2,1)+day*864e5);return{d:d.getUTCDate(),m:d.getUTCMonth(),y:d.getUTCFullYear()-2000}}
 let seasonMemo=[-1,0];
 function seasonOf(day){if(seasonMemo[0]!==day)seasonMemo=[day,Math.floor(((dateOf(day).m+10)%12)/3)];return seasonMemo[1]}
-const dateText=day=>{const a=dateOf(day);return a.d+' '+MONTH[a.m]+', year '+a.y};
+/* once the birth has come, years are counted from it. That day is 7 January, year 1. */
+const dateText=day=>{const a=dateOf(day),b=S&&S.star&&S.star.born,n=b?dateOf(b).y-a.y:0;return a.d+' '+MONTH[a.m]+', '+(!b?'year '+a.y:day>=b?'year '+(1-n):n?n+(n===1?' year':' years')+' before the birth':'just before the birth')};
 /* ---------- the hours of a day ---------- */
 const hourNow=()=>S.hr%24,asleep=h=>h>=21||h<6,MEAL=[7,12,18],WORK=h=>h>=8&&h<18&&h!==12;
 const FOODWORK=['gather','fish','hunt','farm'],PLANNEEDS={fish:'fishing',hunt:'spears',farm:'farming',trade:'trade',pray:'prayer'};
@@ -282,16 +334,18 @@ function meal(p){const need=(adult(p)?(p.sex==='f'?2100:2500)+(p.preg?300:0):600
 function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();dirty=true;const live=S.people.filter(p=>p.alive),nap=asleep(h);
   if(MEAL.includes(h))for(const p of live.slice().sort((a,b)=>a.age-b.age))meal(p);
   for(const p of live){if(WORK(h)&&adult(p))forage(p);
-    p.water=clamp(p.water-(nap?0:3)+(!nap&&h%3===1?(S.fx.drought&&!S.built.well?8:12):0),0,100);p.energy=clamp(p.energy+(nap?9:p.plan==='rest'?-2:-5),0,100)}}
-/* move the world on by a number of days, hour by hour */
-function advance(days){S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)&&S.people.some(p=>p.alive)){hourTick();n++}return n}
+    p.water=clamp(p.water-(nap?0:3)+(!nap&&h%3===1?(S.fx.drought&&!S.built.well?8:12):0),0,100);p.energy=clamp(p.energy+(nap?9:p.plan==='rest'?-2:-5),0,100)}
+  if(h===20)starRises()}
+/* move the world on by a number of days, hour by hour. It stands still while the star waits for the owner. */
+function advance(days){if(S.star.on)return 0;S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)&&S.people.some(p=>p.alive)){hourTick();n++;if(S.star.on){S.clock=S.hr/24;break}}return n}
 /* fills in anything an older saved world does not have yet. Every new field on S or on a person needs a line here. */
 function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}
   const old=s.built==null,live=s.people.filter(p=>p.alive);
-  set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0});
+  set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0,star:{}});
+  set(s.star,{pick:'let',called:0,on:0,at:0,born:0,kings:0,feast:0,first:[]});
   set(s.built,{home:0,brick:0,field:0,well:0,granary:0,workshop:0,docks:0,market:0,hall:0,shrine:0,road:0});set(s.census,{base:0,born:0,died:0,came:0});set(s.goods,{pots:0,cloth:0,copper:0,salt:0});set(s.month,noMonth());
-  for(const p of s.people){set(p,{par:[],mate:0,job:'',deeds:0,mind:0,bel:-1});if(!p.tales)p.tales=[];if(!p.gran)p.gran=p.par.flatMap(i=>(s.people.find(q=>q.id===i)||{par:[]}).par||[])}
+  for(const p of s.people){set(p,{par:[],mate:0,job:'',deeds:0,mind:0,bel:-1,word:0});if(!p.tales)p.tales=[];if(!p.gran)p.gran=p.par.flatMap(i=>(s.people.find(q=>q.id===i)||{par:[]}).par||[])}
   if(old){/* keep the huts, the field and the couples that were already there */
     if(s.know.includes('shelter'))s.built.home=Math.min(12,Math.ceil(live.length/2));if(s.know.includes('farming'))s.built.field=1;
     const wed=(a,b)=>{const x=live.find(p=>p.id===a),y=live.find(p=>p.id===b);if(x&&y&&!x.mate&&!y.mate){x.mate=b;y.mate=a}};
