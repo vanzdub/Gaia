@@ -70,7 +70,7 @@ Land.citySite=function(k){if(NEWPLACES.includes(k)){const a=this.newCity(this.la
 /* how many rows of houses are drawn for the people counted in numbers */
 Land.rowsNow=function(){return S.more?Math.max(2,Math.round((innerWidth<760?130:300)*Math.min(1,Math.pow(S.more/28000,.55)))):0};
 Land.cityKey=function(){return[S.towns.find(t=>t.rail)?.id,this.rowsNow(),has('gas'),has('factory'),S.towns.some(t=>t.rail),this.lateKey()].join()};
-Land.drawCity=function(c,k){const b=S.built;this.train=null;this.lamps=null;this.edge=3;if(!S.more&&!b.bank&&!b.press&&!b.factory&&!b.hospital&&!b.rail&&!has('gas')){this.autos=null;return}const Y=this.layCity(),lit=(name,make)=>Shape[name]||(Shape[name]=join(make())),W=0xffffff;
+Land.drawCity=function(c,k){const b=S.built;this.train=null;this.mills=this.telly=null;this.screens=[];this.lamps=null;this.edge=3;if(!S.more&&!b.bank&&!b.press&&!b.factory&&!b.hospital&&!b.rail&&!has('gas')){this.autos=null;return}const Y=this.layCity(),lit=(name,make)=>Shape[name]||(Shape[name]=join(make())),W=0xffffff;
   if(this.glow)this.glow.color.set(b.power?0xffc27a:0xff9238);
   if(has('factory'))this.drawSquare(c);
   for(const n of['bank','press','hospital'])if(b[n])k.one(n,Y[n]);
@@ -79,14 +79,14 @@ Land.drawCity=function(c,k){const b=S.built;this.train=null;this.lamps=null;this
   if(b.hospital)k.many(lit('hospitalGlow',()=>[...[-5,-3.4,3.4,5].flatMap(z=>[1.7,4.3].map(y=>flat(.75,1.25,2.75,y,z,W))),flat(1,1.1,3.44,4.5,0,W)]),[Y.hospital],this.glow);
   /* factories, each with a chimney that smokes */
   const F=Y.factory.slice(0,b.factory);for(const a of F){k.one('factory',a);this.solid[this.solid.length-1][3]=9.5;const t=Math.atan2(a.z,-a.x),cx=a.x+Math.cos(t)*-3+Math.sin(t)*-11.2,cz=a.z-Math.sin(t)*-3+Math.cos(t)*-11.2,y=ground(a.x,a.z)+17;
-    for(let j=0;j<9;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0x3e3d43,transparent:true,depthWrite:false,opacity:0}));m.userData={x:cx,z:cz,y,o:j/9+a.x*.01,k:3};c.add(m);this.smoke.push(m)}}
+    for(let j=0;j<Math.round(9*cleanAir());j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:recent()?0xa9a9ae:0x3e3d43,transparent:true,depthWrite:false,opacity:0}));m.userData={x:cx,z:cz,y,o:j/9+a.x*.01,k:3};c.add(m);this.smoke.push(m)}}
   k.many(lit('factoryGlow',()=>[-7.1,-4.25,-1.4,1.4,4.25,7.1].flatMap(z=>[1.9,4.7].map(y=>flat(1.6,1.7,6.06,y,z,W)))),F,this.glow);
   /* the streets */
   const{open:all,kind}=this.standing(Y,Y.rows.slice(0,this.rowsNow())),rows=all.filter(a=>!kind.has(a));for(const a of all)if(kind.has(a))for(const[x,z]of a.spots){this.clearFor({x,z},4.8);this.solid.push([x,z,3.4,14])}if(rows.length){for(const a of rows){for(const[x,z]of a.spots)this.clearFor({x,z},4.6);if(Math.hypot(a.x,a.z)<100)for(const[x,z]of a.spots)this.solid.push([x,z,2.7])}
     const at=(geo,m)=>{const I=new THREE.InstancedMesh(geo,m,rows.length),o=new THREE.Object3D(),q=C(0);rows.forEach((a,i)=>{o.position.set(a.x,a.low+.25,a.z);o.rotation.y=a.turn;o.updateMatrix();I.setMatrixAt(i,o.matrix);if(m!==this.glow)I.setColorAt(i,q.setHSL(.02+.1*noise(a.x+9,a.z+50,3),.5*noise(a.z+50,a.x+50,7),.78+.2*noise(a.x+50,a.z+50,3)))});I.frustumCulled=false;c.add(m===this.glow?I:shadow(I))};
     /* coloured one by one, so they need a paint of their own */at(shape('row'),Paint.tint||(Paint.tint=mat({},'rock')));at(lit('rowGlow',()=>rowZ.flatMap((z,i)=>[...(i%3!==1?[flat(.75,.95,2.15,1.45,z+.65,W)]:[]),...(i%2?[flat(.6,.95,2.15,3.6,z-.75,W)]:[]),...(i%3===0?[flat(.6,.95,2.15,3.6,z+.65,W)]:[])])),this.glow);
     this.edge=Math.min(70,Math.max(...all.map(a=>Math.hypot(a.x,a.z)-this.plots.wall[0].r))*.6);
-    if(has('fire'))rows.filter((_,i)=>i%Math.ceil(rows.length/12)===0).forEach((a,i)=>{for(let j=0;j<3;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xb4b4b8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:a.low+7.4,o:j/3+i*.17,k:1.2};c.add(m);this.smoke.push(m)}})}
+    if(has('fire')&&!recent())rows.filter((_,i)=>i%Math.ceil(rows.length/12)===0).forEach((a,i)=>{for(let j=0;j<3;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xb4b4b8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:a.low+7.4,o:j/3+i*.17,k:1.2};c.add(m);this.smoke.push(m)}})}
   this.drawLate(c,k,Y,all,kind);if(has('gas'))this.drawLamps(c,k,rows);this.drawCars(c,this.streetsNow||[]);if(b.rail&&Y.track)this.drawRail(c,k,Y)};
 /* the open place round the fire is paved with stones */
 Land.drawSquare=function(c){const P=[],N=[],Q=[],I=[],k=C(0x8d877c),A=40,B=9;this.clearFor({x:0,z:0},7.6);for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){const a=i/A*6.2832,r=1+j/B*(6.9+.5*Math.sin(a*3)),x=Math.cos(a)*r,z=Math.sin(a)*r,s=(j===B?.7:.9)+n2(x,z,3)*.2;P.push(x,ground(x,z)+.045,z);N.push(0,1,0);Q.push(k.r*s,k.g*s,k.b*s);if(i&&j){const v=i*(B+1)+j;I.push(v,v-B-2,v-1,v,v-B-1,v-B-2)}}
@@ -106,14 +106,14 @@ Land.drawRail=function(c,k,Y){const T=Y.track,n=T.length,P=[],N=[],Q=[],I=[],iro
   const s=Y.station,out=[-Math.sin(s.dir)*s.side,Math.cos(s.dir)*s.side];put('station',s.x,s.y,s.z,-Math.atan2(out[1],out[0]));for(let i=-10;i<=10;i+=4)this.clearFor({x:s.x+Math.cos(s.dir)*i+out[0]*4,z:s.z+Math.sin(s.dir)*i+out[1]*4},5);this.solid.push([s.x+out[0]*5.4,s.z+out[1]*5.4,4.5]);
   const e=T[n-1],d=T[n-8]||T[0];put('portal',e[0],e[1]-1.2,e[2],-Math.atan2(d[2]-e[2],d[0]-e[0]));for(let j=0;j<5;j++)this.clearFor({x:e[0]+(e[0]-d[0])*j*.4,z:e[2]+(e[2]-d[2])*j*.4},9);
   /* the train */
-  const cars=['loco','tender','wagon','wagon','wagon'].map(q=>{const m=shadow(new THREE.Mesh(shape(q),paint('plain')));m.rotation.order='YZX';c.add(m);return m}),puffs=[...Array(12)].map((_,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xf0f0f0,transparent:true,depthWrite:false,opacity:0}));m.userData={age:9};c.add(m);return m});
-  this.train={cars,puffs,T,at:this.trainAt!=null?this.trainAt:n+30,way:-1,wait:0,next:0,v:0}};
+  const fast=recent(),cars=(fast?['nose','coachcar','coachcar','coachcar','nose']:['loco','tender','wagon','wagon','wagon']).map((q,i)=>{const m=shadow(new THREE.Mesh(shape(q),paint('plain')));if(fast&&i===4)m.scale.set(-1,1,-1);m.rotation.order='YZX';c.add(m);return m}),puffs=[...Array(12)].map((_,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xf0f0f0,transparent:true,depthWrite:false,opacity:0}));m.userData={age:9};c.add(m);return m});
+  this.train={cars,fast,puffs,T,at:this.trainAt!=null?this.trainAt:n+30,way:-1,wait:0,next:0,v:0}};
 /* along the line: cars in front come first, the engine faces the station */
 const CARS=[0,4.5,9.2,15.1,21];
 Land.liveCity=function(t,dt){const night=this.skyU.uNight.value;if(this.lamps)for(const m of this.lamps)m.material.opacity=night*.8;this.liveLate(t,dt,night);
   const q=this.train;if(!q)return;const T=q.T,n=T.length,stop=5;
-  if(q.wait>0)q.wait-=dt;else{const room=q.way<0?q.at-stop:n+34-q.at,want=Math.min(10,Math.max(.4,Math.sqrt(Math.max(0,room)*2.4)));q.v+=clamp(want-q.v,-dt*4,dt*1.6);q.at+=q.way*q.v*dt;if(q.way<0&&q.at<=stop){q.at=stop;q.way=1;q.wait=16;q.v=0}else if(q.way>0&&q.at>=n+33){q.way=-1;q.wait=20;q.v=0}}this.trainAt=q.at;
+  if(q.wait>0)q.wait-=dt;else{const room=q.way<0?q.at-stop:n+34-q.at,want=Math.min(q.fast?19:10,Math.max(.4,Math.sqrt(Math.max(0,room)*2.4)));q.v+=clamp(want-q.v,-dt*4,dt*1.6);q.at+=q.way*q.v*dt;if(q.way<0&&q.at<=stop){q.at=stop;q.way=1;q.wait=16;q.v=0}else if(q.way>0&&q.at>=n+33){q.way=-1;q.wait=20;q.v=0}}this.trainAt=q.at;
   const on=s=>{const i=clamp(Math.floor(s),0,n-2),k=clamp(s-i,0,1);return[0,1,2].map(j=>lerp(T[i][j],T[i+1][j],k))};
-  q.cars.forEach((m,i)=>{const s=q.at+CARS[i];m.visible=s<n-1;if(!m.visible)return;const p=on(s),a=on(Math.max(0,s-1.6)),b=on(Math.min(n-1,s+1.6)),l=Math.hypot(a[0]-b[0],a[2]-b[2])||1;m.position.set(p[0],p[1]+.24,p[2]);m.rotation.y=-Math.atan2(a[2]-b[2],a[0]-b[0]);m.rotation.z=Math.atan2(a[1]-b[1],l)});
-  q.next-=dt*(q.wait>0?.35:1);if(q.next<0&&dt&&q.cars[0].visible){q.next=.28;const m=q.puffs.sort((a,b)=>b.userData.age-a.userData.age)[0],p=on(Math.max(0,q.at-2.4));m.userData={age:0,x:p[0],y:p[1]+3.9,z:p[2]}}
+  q.cars.forEach((m,i)=>{const s=q.at+(q.fast?i*6:CARS[i]);m.visible=s<n-1;if(!m.visible)return;const p=on(s),a=on(Math.max(0,s-1.6)),b=on(Math.min(n-1,s+1.6)),l=Math.hypot(a[0]-b[0],a[2]-b[2])||1;m.position.set(p[0],p[1]+.24,p[2]);m.rotation.y=-Math.atan2(a[2]-b[2],a[0]-b[0]);m.rotation.z=Math.atan2(a[1]-b[1],l)});
+  q.next-=dt*(q.wait>0?.35:1);if(q.next<0&&dt&&q.cars[0].visible&&!q.fast){q.next=.28;const m=q.puffs.sort((a,b)=>b.userData.age-a.userData.age)[0],p=on(Math.max(0,q.at-2.4));m.userData={age:0,x:p[0],y:p[1]+3.9,z:p[2]}}
   for(const m of q.puffs){const u=m.userData;u.age+=dt;const o=u.age/3.4;m.visible=o<1;if(!m.visible)continue;m.position.set(u.x+o*1.8,u.y+Math.sqrt(o)*3.4,u.z);m.scale.setScalar(1+o*4);m.material.opacity=(1-o)*.8*(1-night*.55)}};

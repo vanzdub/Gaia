@@ -7,8 +7,8 @@ const cityOf=t=>t?t.folk.length+t.more:S.people.filter(p=>p.alive).length+S.more
 /* ---------- the growing city ---------- */
 /* how many a place could feed and house, beyond those we know by name */
 function room(t){const pull=t?.18+(t.id*37%50)/100:1,rail=t?t.rail:S.towns.some(x=>x.rail);
-  return((has('farm')?500:0)+(has('factory')?7000:0)+(rail?16000:0)+(has('gas')?4000:0)+(S.built.power?38000:0)+(has('tall')?26000:0)+(has('line')?40000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
-const MARKS=[1e3,5e3,1e4,25e3,5e4,1e5,2e5];
+  return((has('farm')?500:0)+(has('factory')?7000:0)+(rail?16000:0)+(has('gas')?4000:0)+(S.built.power?38000:0)+(has('tall')?26000:0)+(has('line')?40000:0)+(has('super')?20000:0)+(has('chip')?40000:0)+(has('net')?60000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
+const MARKS=[1e3,5e3,1e4,25e3,5e4,1e5,2e5,3e5,5e5];
 /* once a month */
 function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
     if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<110)continue;o.more=20;
@@ -26,14 +26,16 @@ function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const 
 /* what it is, what it sells, the word in its name, what must be known, how much of it people want, how many such companies there may be */
 const WARE={trade:['Trading company','salt, cloth and spices from far away','Trading','company',1,2],print:['Printing house','books and newspapers','Press','print',.6,2],cloth:['Cloth works','cloth','Cloth','company',1.5,3],iron:['Iron works','iron and tools','Iron','company',1.2,2],pots:['Pottery works','cups and plates','Pottery','company',.8,2],
   food:['Food works','flour, bread and tinned fish','Foods','factory',1.6,3],engine:['Engine works','steam engines','Engines','factory',1.1,2],gas:['Gas company','light for streets and houses','Gas','gas',.8,1],soap:['Soap works','soap','Soap','clean',.6,2],rail:['Railway company','journeys by train','Railway','rail',1.7,1],
-  store:['Department store','everything under one roof','Store','store',1.5,2],phone:['Telephone company','calls from house to house','Telephone','phone',.9,1],power:['Power company','electric light','Electric','power',1.6,1],car:['Car works','cars','Motors','car',1.8,3],film:['Picture company','moving pictures','Pictures','film',.7,2],radio:['Radio works','radios and lamps','Radio','radio',.9,2]};
+  store:['Department store','everything under one roof','Store','store',1.5,2],phone:['Telephone company','calls from house to house','Telephone','phone',.9,1],power:['Power company','electric light','Electric','power',1.6,1],car:['Car works','cars','Motors','car',1.8,3],film:['Picture company','moving pictures','Pictures','film',.7,2],radio:['Radio works','radios and lamps','Radio','radio',.9,2],
+  super:['Supermarkets','food, soap and everything else','Market','super',1.7,2],air:['Airline','journeys by air','Airways','air',1.1,2],computer:['Computer company','computers and phones','Computers','computer',1.4,2],soft:['Software company','programs and games','Software','desk',1.3,2],net:['Internet company','the internet','Net','net',1.4,2],sun:['Solar company','light from the sun','Solar','sun',.9,1]};
 /* how much people want it now: gaslight goes out as electric light comes in, and few can buy a car until many are made */
-const wanted=k=>WARE[k][4]*(k==='gas'?1-homesWith('light')*.9:k==='car'&&!has('line')?.35:1);
+const FADES={gas:()=>1-homesWith('light')*.9,car:()=>has('line')?1:.35,film:()=>1-homesWith('tv')*.5,print:()=>1-homesWith('net')*.5,engine:()=>has('chip')?.4:1,phone:()=>1+homesWith('mobile'),radio:()=>1+homesWith('tv')*.6,store:()=>has('super')?.6:1,computer:()=>.3+homesWith('desk')+homesWith('mobile')*.5,sun:()=>.3+homesWith('sun')};
+const wanted=k=>WARE[k][4]*(FADES[k]?FADES[k]():1);
 /* names the people give them. Nothing here is a real company. */
 const TITLE='Three Hills|Old Lake|Tall Pine|Long Road|Stone Bridge|Early Bell|Far Shore|Quiet Water|High Field|First Fire|Copper Moon|Two Rivers|Wide Valley|Open Gate'.split('|');
 const firmOf=p=>S.firms.find(f=>f.id===p.firm),ownFirm=p=>S.firms.find(f=>f.owner===p.id);
 const wage=()=>has('line')?10:has('factory')?8:5.5,output=()=>has('line')?17.5:has('factory')?14:9;
-const MACHINE=['cloth','iron','pots','food','engine','soap','car','radio'];
+const MACHINE=['cloth','iron','pots','food','engine','soap','car','radio','computer'];
 /* is it a company with chimneys? */
 const smokes=f=>has('factory')&&MACHINE.includes(f.kind);
 function firmName(kind,p){const word=WARE[kind][2],taken=new Set(S.firms.map(f=>f.name)),kids=S.people.filter(q=>q.alive&&q.par.includes(p.id)),k=R(),list=TITLE.map(t=>t+' '+word).filter(n=>!taken.has(n));
@@ -92,7 +94,7 @@ function business(live){const m=S.money;if(!m)return;const people=everyoneElse()
   /* what nobody was there to sell stays in people's purses */
   m.city+=pool;
   if(has('rail')&&S.towns.some(t=>t.rail)&&!S.firms.some(f=>f.kind==='rail'))openFirm(a,'rail');
-  const most=has('factory')?Math.min(has('power')?20:14,5+Math.floor(Math.log2(1+people/250)*1.4)):3;if(S.firms.length<most&&R()<(S.firms.length?.05:.2)*m.trade)openFirm(a)}
+  const most=has('factory')?Math.min(has('chip')?25:has('power')?20:14,5+Math.floor(Math.log2(1+people/250)*1.4)):3;if(S.firms.length<most&&R()<(S.firms.length?.05:.2)*m.trade)openFirm(a)}
 
 /* ---------- the newspaper ----------
    It prints what really happened. Its lines come from the journal, never from the AI, and nothing holy is ever in it. */

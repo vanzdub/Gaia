@@ -82,7 +82,7 @@ function render(){if(!S)return;timeline();starPanel();$('#wait').hidden=!S.star.
   const J=tally().jobs,jobs=Object.keys(JOB).filter(k=>J[k]).map(k=>[JOB[k][0]+(J[k]>1?'s':''),String(J[k])]);$('#jobsH').hidden=$('#jobs').hidden=!jobs.length;list('#jobs',jobs,'');
   const goods=Object.keys(GOODS).filter(k=>S.goods[k]>=1).map(k=>[GOODS[k],String(Math.floor(S.goods[k]))]);$('#goodsH').hidden=$('#goods').hidden=!goods.length;list('#goods',goods,'');
   list('#food',Object.entries(S.store).map(([n,v])=>[n,(v.g/1000).toFixed(1)+' kg']),'Nothing yet.');list('#know',[...KNOW,...LATER].filter(k=>has(k[0])).map(k=>[k[1],'']),'Nothing yet. They have to find everything out.');
-  moneyPanel(live,list);paperPanel();radioPanel();
+  moneyPanel(live,list);paperPanel();radioPanel();feedPanel();
   /* other towns, belief, stories and the chronicle */
   const part=(h,id,show)=>{$(h).hidden=$(id).hidden=!show;return show};
   if(part('#realmsH','#realms',S.realms.length>0)){list('#realms',S.realms.map(r=>[titled(rulerOf(r))+' of '+r.name+(lands(r).length>1?', with '+listed(lands(r).filter(p=>p!==r.seat).map(placeOf)):''),lands(r).reduce((n,p)=>n+cityOf(p?S.towns.find(t=>t.id===p):null),0).toLocaleString('en')+' people']),'');
@@ -104,7 +104,9 @@ function moneyPanel(live,list){const m=S.money;$('#moneyB').hidden=!m;if(!m){$('
   list('#rich',a.slice().sort((x,y)=>y.coins-x.coins).slice(0,5).map(p=>[p.name+(p.job?', '+jobName(p).toLowerCase():''),coins(p.coins)]),'');
   list('#purse',[['In people’s purses',coins(a.reduce((s,p)=>s+p.coins,0))],['In the shops',coins(S.shops.reduce((s,x)=>s+x.coins,0))],['In the common chest',coins(chest)],...(everyoneElse()?[['In the streets of the cities',coins(m.city)],['With the companies',coins(S.firms.reduce((s,f)=>s+f.coins,0))]]:[]),...(S.bank?[['In the bank',coins(S.bank.coins)]]:[]),['People with almost nothing',String(poor)]],'')}
 /* the front page of the newspaper, at the top of the journal */
-function radioPanel(){const r=S.radio;$('#radio').hidden=!r;if(!r)return;$('#radio').replaceChildren(el('h2',0,'On the radio'),el('small',0,dateText(r.d)),...r.lines.map(t=>el('p',0,t)))}
+function radioPanel(){const r=S.radio;$('#radio').hidden=!r;if(!r)return;$('#radio').replaceChildren(el('h2',0,r.tv?'On television':'On the radio'),el('small',0,dateText(r.d)),...r.lines.map(t=>el('p',0,t)))}
+/* what people share. Their words are made in js/modern.js, never by the AI */
+function feedPanel(){const f=S.feed;$('#feed').hidden=!f;if(!f)return;$('#feed').replaceChildren(el('h2',0,'What people share'),el('small',0,dateText(f.d)),...f.posts.map(q=>{const e=el('p');e.append(el('b',0,q.n+', '+q.a),document.createTextNode(q.t));return e}))}
 function paperPanel(){const q=S.paper;$('#paper').hidden=!q||!q.n;if(!q||!q.n)return;$('#paper').replaceChildren(el('h2',0,q.name),el('small',0,'Number '+q.n.toLocaleString('en')+', '+dateText(q.d)),...q.lines.map((t,i)=>el('p',i?'':'lead',t)),el('p','small',q.price))}
 function setSpeed(v){if(S&&S.star.on&&v>1)v=1;if(S&&over())v=0;speed=v;dirty=true;let fast='';document.querySelectorAll('[data-s]').forEach(b=>{const on=+b.dataset.s===v;b.classList.toggle('on',on);if(on&&v>1)fast=b.dataset.n});$('#bFast').classList.toggle('on',!!fast);$('#bFast').textContent=fast||'Fast forward'}
 function wire(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSpeed(+b.dataset.s);menu('');think()});document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));

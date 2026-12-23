@@ -11,6 +11,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/eras.js`: everything after the birth: inventions, money, shops, kingdoms, wars, and the timeline (`ERAS`). No drawing.
 - `js/firms.js`: the machine age: city sizes, companies, the bank, the newspaper. No drawing.
 - `js/electric.js`: the age of electricity: what homes have, the radio, the work in the new companies. No drawing.
+- `js/modern.js`: our own time: the new things in homes, what people share, the work in the newest companies. No drawing.
 - `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
@@ -18,6 +19,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/town.js`: how the later buildings look: shops, stone houses, smithy, school, mill, wall, castle, carts.
 - `js/city.js`: how the machine age looks: brick rows, factories, smoke, the railway and its train, gas lamps, hats and newspapers.
 - `js/lights.js`: how the age of electricity looks: flats, towers, the store, the cinema, the power station, the radio mast, lamps, wires, streets, cars, people on the pavements, and the lights seen from space.
+- `js/glass.js`: how our own time looks: glass towers, screens, shop fronts, the supermarket, solar panels, white mills, new cars, the fast train, aircraft and satellites.
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look.
@@ -27,7 +29,7 @@ The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole ho
 
 ## Rules
 - Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
-- Run `node tests/life.test.js` after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js` or `js/electric.js`.
+- Run `node tests/life.test.js` after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js` or `js/modern.js`.
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - No births between close relatives. That is why strangers arrive.
 - AI calls use the owner's plan. Keep them to at most one every 45 seconds.
