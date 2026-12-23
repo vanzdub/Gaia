@@ -45,7 +45,7 @@ for(const c in p.cond){hurt({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food pois
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);
+if(has('words'))nameAll(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -70,9 +70,17 @@ const cover=k=>Math.min(1,S.goods[k]/tally().n);
 const rank=p=>(p.id===S.leader?100:0)+(p.id<=2?40:0)+p.deeds*20+({healer:8,trader:8,smith:8}[p.job]||0)+(adult(p)?4:0)+p.age/7300;
 const keyPeople=n=>S.people.filter(p=>p.alive).sort((a,b)=>rank(b)-rank(a)).slice(0,n);
 function tell(p,t){if(tally().n>14&&rank(p)<30)return false;note(t);return true}
-/* names for people no mind has named */
-const SOUND='ka ru mi sa to ne la bo di ha ye wo ta lu ma ri ko en ar ul'.split(' ');
-function nameNew(sex){for(let i=0;i<50;i++){const a=SOUND[Math.floor(R()*SOUND.length)],b=SOUND[Math.floor(R()*SOUND.length)];if(a===b)continue;const n=a[0].toUpperCase()+a.slice(1)+b+(R()<.5?'':sex==='f'?['a','li','ne'][Math.floor(R()*3)]:['n','ro','k'][Math.floor(R()*3)]);if(!S.people.some(p=>p.alive&&p.name===n))return n}return(sex==='f'?'Daughter ':'Son ')+S.nid}
+/* Names. Once the people have words, everyone gets one. Bible names are left out on purpose. Add your own to either list. */
+const NAMES={f:'Asha Amara Anuli Ayela Belani Beru Chana Delu Dinara Elani Enya Eshe Fela Halani Hesa Ilari Imani Isaura Kaleni Kesi Kira Lani Lelise Liora Luma Maila Marisa Mela Mirembe Nala Nimba Nima Nuri Olena Orla Pela Rania Resha Rilu Saba Sanari Selam Senna Sola Suri Tala Temira Tiva Umari Vela Wenna Yara Yemi Zala Zuri'.split(' '),
+m:'Abaro Adu Amaru Aren Baro Bekele Boran Dabo Daran Desta Edan Eluno Enzi Faro Garan Hadu Hanu Ibaro Ilan Iru Jaro Kato Kebo Kiran Kofi Lemar Lior Loran Makal Maro Miko Naru Neron Obari Omari Oren Paro Rafi Ruan Runo Sabo Samir Senu Taro Tekle Temu Tobin Ujan Varo Wendo Yaro Yoro Zane Zeko Zuko'.split(' ')};
+const START='Ba Be Da De Fa Ha He Ka Ke La Le Ma Me Na Ne Ra Re Sa Se Ta Te Wa Ya Ye Za Ze'.split(' '),MID='la li lo ma mi na ni no ra ri ro sa ta ya'.split(' '),END={f:'la na ra ya sha li ma'.split(' '),m:'n r k mo ro do ren lan'.split(' ')};
+function nameNew(sex){const pickOne=a=>a[Math.floor(R()*a.length)],taken=new Set(S.people.map(p=>p.name)),free=NAMES[sex].filter(n=>!taken.has(n));if(free.length)return pickOne(free);
+  /* the list is used up: put a new one together */
+  for(let i=0;i<200;i++){const n=pickOne(START)+pickOne(MID)+pickOne(END[sex]);if(!taken.has(n))return n}return pickOne(NAMES[sex])+' the younger'}
+const unnamed=p=>/^(The (wo)?man|(Child|Stranger|Daughter|Son) \d+)$/.test(p.name);
+/* the day they have words, everyone still without a name is given one */
+function nameAll(live){const got=[];for(const p of live)if(p.alive&&unnamed(p)){const old=p.name;p.name=nameNew(p.sex);got.push([old,p.name,p])}if(!got.length)return;
+  if(got.length>3)note('The people give each other names: '+got.slice(0,8).map(g=>g[1]).join(', ')+(got.length>8?' and more':'')+'.');else for(const g of got)note(g[0]+' is now called '+g[1]+'.')}
 function pair(a,b){a.mate=b.id;b.mate=a.id}
 /* partners, births, and strangers for those with no one to marry */
 function families(live){const n=live.length;
@@ -84,7 +92,7 @@ function families(live){const n=live.length;
     const calm=has('village')?(beds()<n?.35:1)*(foodDays()<5?.3:1):1;
     if(R()<.006*calm&&!live.some(c=>c.alive&&c.par[0]===m.id&&c.age<600)){m.preg=270;m.dad=dad.id;m.line=dad.par}}
   if(S.day%365===0&&n<CROWD-2){const single=live.find(p=>p.alive&&!p.mate&&p.age>=18*365&&p.age<45*365&&!live.some(q=>q.alive&&!q.mate&&fit(p,q)));
-    if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),'Stranger '+S.nid);S.people.push(s);S.month.came++;urgent=true;note('A stranger walks in from beyond the hills. They were not alone on this Earth.')}}}
+    if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),has('words')?nameNew(sex):'Stranger '+S.nid);S.people.push(s);S.month.came++;urgent=true;note('A stranger walks in from beyond the hills'+(has('words')?' and gives the name '+s.name:'')+'. They were not alone on this Earth.')}}}
 /* Growth comes from children. Now and then, about once in several years, others come from elsewhere, when there is food to share and a roof to sleep under */
 function newcomers(live){const n=live.length;if(n<30||n>=120||foodDays()<20||beds()<n+4||R()>=(S.built.market?.0008:.0004))return;
   const add=(sex,age,par)=>{const p=person(sex,age,nameNew(sex),par);S.people.push(p);S.month.came++;return p};
@@ -99,8 +107,7 @@ function elect(live){const a=live.filter(p=>p.alive&&adult(p));if(a.length<5)ret
 function lead(live){const l=byId(S.leader),days=foodDays();S.trust=clamp(S.trust+(days>10?.03:-.4),0,100);
   if(!l||!l.alive||S.day-S.since>=5*365||(S.trust<20&&S.day-S.since>90)){if(!l||!l.alive)S.leader=0;elect(live)}
   if(S.leader&&S.day%30===0&&S.day>=S.mindRule+60)setRule(ownRule(live,days));
-  if(dateOf(S.day).d===1){const m=S.month,t=[];if(m.born)t.push(m.born+' born');if(m.died)t.push(m.died+' died');if(m.came)t.push(m.came+' arrived');if(t.length&&live.length>14)note('The past month: '+t.join(', ')+'. '+S.people.filter(p=>p.alive).length+' people live here now.');S.month={born:0,died:0,came:0};
-    const p=live.find(p=>p.alive&&/^(Child|Stranger) /.test(p.name));if(p){const old=p.name;p.name=nameNew(p.sex);tell(p,old+' is now called '+p.name+'.')}}
+  if(dateOf(S.day).d===1){const m=S.month,t=[];if(m.born)t.push(m.born+' born');if(m.died)t.push(m.died+' died');if(m.came)t.push(m.came+' arrived');if(t.length&&live.length>14)note('The past month: '+t.join(', ')+'. '+S.people.filter(p=>p.alive).length+' people live here now.');S.month={born:0,died:0,came:0};}
   const b=S.built;if(!S.town&&live.length>=80&&b.well&&b.granary&&b.workshop&&b.market&&b.hall){S.town=S.day;urgent=true;note('With '+live.length+' people, a well, a granary, a workshop, a market and a hall, this is no longer a village. It is a town.')}}
 /* what a leader without a mind of their own would ask for */
 function ownRule(live,days){if(days<20)return'food';if(beds()<live.length)return'homes';if(live.filter(p=>p.health<60).length>live.length*.15)return'health';if(S.day-S.ruled<365)return S.rule||'learning';const o=['learning','homes'];if(has('weaving'))o.push('crafts');if(has('trade'))o.push('trade');return o[Math.floor(R()*o.length)]}

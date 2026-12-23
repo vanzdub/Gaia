@@ -15,6 +15,7 @@ Big bang, Earth, valley, day and night, seasons, weather, two humans, 14 discove
 
 Step 1, village to town:
 - Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
+- Everyone gets a name on the day the people have words. The lists are `NAMES` in `js/life.js`.
 - Jobs: gatherer, farmer, fisher, hunter, builder, healer, potter, weaver, smith, trader.
 - A leader chosen by the people, who sets what matters most.
 - Homes, fields, well, granary, workshop, docks, market and hall, built over time and visible in the valley. It counts as a town at 80 people with a well, granary, workshop, market and hall.

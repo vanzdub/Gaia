@@ -10,12 +10,11 @@ async function think(){
   const world=S,sign=S.sign;S.think=S.hr;
   try{
     const data={date:dateText(S.day),hour:hourNow(),season:SEASON[seasonOf(S.day)],known:S.know,daysOfFood:Math.round(kcalStored()/(S.people.filter(p=>p.alive).length*2200)),weather:Object.keys(S.fx),strangeEvent:sign,population:S.people.filter(p=>p.alive).length,buildings:Object.fromEntries(Object.entries(S.built).filter(e=>e[1])),beingBuilt:S.site?BUILD[S.site.k][0]:'',goods:Object.fromEntries(Object.entries(S.goods).filter(e=>e[1]>=1).map(([k,v])=>[k,Math.round(v)])),leadersPriority:S.rule,recent:S.log.slice(0,8).map(l=>l.t),people:who.map(p=>({id:p.id,name:p.name,sex:p.sex,age:Math.floor(p.age/365),health:Math.round(p.health),conditions:Object.keys(p.cond),work:p.job||undefined,partner:(byId(p.mate)||{}).name,leader:p.id===S.leader||undefined,lastThought:p.thought}))};
-    const out=await ask('You are the minds of the first humans in a survival simulation. They know only what is listed in "known"; they have no knowledge of our history. Each decides for themself. "craft" is only for potters, weavers and smiths. If one of them is marked leader, that person may also set "priority" for everyone, one of: '+Object.keys(RULE).join(', ')+'. Once "words" is known, unnamed people may invent a short original name. Reply with JSON only: {"people":[{"id":1,"name":"","plan":"'+PLANS.join('|')+'","thought":"one short first-person thought"}],"priority":"","journal":"two sentences in third person about this moment"}. World: '+JSON.stringify(data));
+    const out=await ask('You are the minds of the first humans in a survival simulation. They know only what is listed in "known"; they have no knowledge of our history. Each decides for themself. "craft" is only for potters, weavers and smiths. If one of them is marked leader, that person may also set "priority" for everyone, one of: '+Object.keys(RULE).join(', ')+'. Reply with JSON only: {"people":[{"id":1,"plan":"'+PLANS.join('|')+'","thought":"one short first-person thought"}],"priority":"","journal":"two sentences in third person about this moment"}. World: '+JSON.stringify(data));
     calls++;
     if(S===world){
       for(const o of out.people||[]){const p=who.find(q=>q.id===o.id);if(!p)continue;
-        if(PLANS.includes(o.plan)){p.plan=o.plan;p.mind=S.hr}p.thought=String(o.thought||'').slice(0,200);
-        if(o.name&&has('words')&&/^(The |Child |Stranger )/.test(p.name))p.name=String(o.name).slice(0,20)}
+        if(PLANS.includes(o.plan)){p.plan=o.plan;p.mind=S.hr}p.thought=String(o.thought||'').slice(0,200);}
       if(S.leader&&who.some(p=>p.alive&&p.id===S.leader)&&Object.hasOwn(RULE,String(out.priority))){setRule(String(out.priority));S.mindRule=S.day}
       if(out.journal)note(String(out.journal).slice(0,400),true);
       if(S.sign===sign)S.sign=''}
