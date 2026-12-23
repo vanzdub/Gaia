@@ -1,0 +1,25 @@
+# Gaia: instructions for Claude
+
+Read `docs/PLAN.md` before building anything. The owner is Mark-Anthony. Explain things in plain words.
+
+## How the code is laid out
+Plain scripts, no build step, sharing globals. They load in this order (see `index.html`):
+- `js/terrain.js`: noise and planet shape. `js/space.js` repeats the same maths in its shader, so change both together.
+- `js/life.js`: bodies, food, illness, birth, discovery, calendar and clock. No drawing.
+- `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
+- `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
+- `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
+- `js/land.js`: the valley, people, weather and buildings up close.
+- `js/main.js`: camera, screen controls and the main loop.
+
+The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole hours, `S.day` whole days. `speed` is world seconds per real second.
+
+## Rules
+- Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
+- Run `node tests/life.test.js` after any change to `js/life.js`.
+- Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
+- No births between close relatives. That is why strangers arrive.
+- AI calls use the owner's plan. Keep them to at most one every 45 seconds.
+- Text from the AI is shown with `textContent`, never as HTML.
+- Never put API keys in this repo or in page code.
+- Follow "The birth of Christ" in the plan exactly. Show the owner each scene before adding it.
