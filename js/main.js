@@ -13,7 +13,7 @@ function step(dt){App.t+=dt;const t=App.t;
   if(!Birth.on)tags();clock()}
 function tags(){return App.mode==='land'?Land.asHere(tagsHere):tagsHere()}
 function tagsHere(){const T=$('#tags'),L=[],w=innerWidth,h=innerHeight,P=(v,c,n,on)=>{v.project(c);if(v.z<1)L.push([(v.x+1)*w/2,(1-v.y)*h/2,n,on])};
-  if(App.mode==='land'&&!move&&Land.dist<70)for(const[id,g]of Land.away?[]:Land.folk){const p=S.people.find(q=>q.id===id);if(p&&L.length<14&&(g.visible||Land.follow===id)&&g.position.distanceTo(Land.cam.position)<110&&(App.alive<=14||rank(p)>=20||Land.follow===id))P(g.position.clone().add(V3(0,1.95*g.scale.x,0)),Land.cam,p.name,Land.follow===id)}
+  if(App.mode==='land'&&!move&&(Land.dist<70||Land.follow!=null))for(const[id,g]of Land.away?[]:Land.folk){if(Land.dist>=70&&Land.follow!==id)continue;const p=S.people.find(q=>q.id===id);if(p&&L.length<14&&(g.visible||Land.follow===id)&&(Land.follow===id||g.position.distanceTo(Land.cam.position)<110)&&(App.alive<=14||rank(p)>=20||Land.follow===id))P(g.position.clone().add(V3(0,1.95*g.scale.x,0)),Land.cam,p.name,Land.follow===id)}
   /* which way the towns lie, once you are out in the open */
   if(App.mode==='land'&&!move&&farFromHome()>300)for(const p of Places){const x=p.x-Org.x-Land.look.x,z=p.z-Org.z-Land.look.z,d=Math.hypot(x,z),t=p.id&&townOf(p.id);if(d<300||p.id&&!t)continue;const c=Land.cam.position;P(V3(c.x+x/d*900,c.y+40,c.z+z/d*900),Land.cam,'◦ '+(t?t.name:S.place||'Home')+', '+(d<2000?Math.round(d/100)*100+' m':Math.round(d/1000)+' km'),1)}
   if(App.mode==='space'&&!move){const v=vdir(S.home.lat,S.home.lon);if(v.dot(Space.cam.position)>1.05)P(v,Space.cam,'◦ '+(S.place||'They are here'),1);
@@ -30,25 +30,32 @@ function walking(dt){const on=canWalk();if(on)Land.stride(Math.min(dt,.1));else{
 const ease=k=>k*k*(3-2*k);
 /* `id` is the town to come down in. Without one it is the first people. */
 function descend(id){if(move||App.mode==='land')return;const t=typeof id==='number'&&townOf(id),H=t||S.home,a={la:Space.lat,lo:Space.lon,al:Space.alt};let lo=H.lon;while(lo-a.lo>Math.PI)lo-=6.2832;while(lo-a.lo<-Math.PI)lo+=6.2832;const hop=Math.max(0,Math.min(1.5,vdir(a.la,a.lo).angleTo(vdir(H.lat,lo))*.7)-a.al*.6),veil=$('#veil');
-  move={k:0,d:calm?.4:3.6,f:k=>{const e=ease(k);Space.lat=lerp(a.la,H.lat,ease(Math.min(1,k*1.3)));Space.lon=lerp(a.lo,lo,ease(Math.min(1,k*1.3)));Space.alt=a.al*Math.pow(.05/a.al,e*e)+hop*Math.sin(Math.PI*Math.min(1,k*1.3));veil.style.opacity=sstep(.72,1,k)},end(){App.mode='land';Land.goHome();if(t)Land.standIn(t.id);$('#bWhere').innerHTML='<span>See the </span>Earth';
+  move={k:0,d:calm?.4:3.6,f:k=>{const e=ease(k);Space.lat=lerp(a.la,H.lat,ease(Math.min(1,k*1.3)));Space.lon=lerp(a.lo,lo,ease(Math.min(1,k*1.3)));Space.alt=a.al*Math.pow(.05/a.al,e*e)+hop*Math.sin(Math.PI*Math.min(1,k*1.3));veil.style.opacity=sstep(.72,1,k)},end(){App.mode='land';App.spot=null;Land.goHome();if(t)Land.standIn(t.id);$('#bWhere').innerHTML='<span>See the </span>Earth';
     move={k:0,d:calm?.4:4.6,f:k=>{const e=1-Math.pow(1-k,3);Land.dist=lerp(150,10.5,e);Land.pitch=lerp(1.0,.12,e);Land.yaw=lerp(1.25,.42,e);veil.style.opacity=1-sstep(0,.4,k)}}}}}
-function ascend(){if(move||App.mode!=='land')return;Land.endTrip();const d=Land.dist,p=Land.pitch,veil=$('#veil');move={k:0,d:calm?.3:1.8,f:k=>{Land.dist=lerp(d,190,ease(k));Land.pitch=lerp(p,1.1,ease(k));veil.style.opacity=sstep(.45,1,k)},end(){App.mode='space';const on=Land.latlon();Space.lat=on.lat;Space.lon=on.lon;$('#bWhere').textContent='Find them';
+function ascend(){if(move||App.mode!=='land')return;Land.endTrip();const d=Land.dist,p=Land.pitch,veil=$('#veil');move={k:0,d:calm?.3:1.8,f:k=>{Land.dist=lerp(d,190,ease(k));Land.pitch=lerp(p,1.1,ease(k));veil.style.opacity=sstep(.45,1,k)},end(){App.mode='space';const on=App.spot=Land.latlon();Space.lat=on.lat;Space.lon=on.lon;$('#bWhere').textContent='Find them';
   move={k:0,d:calm?.4:3,f:k=>{Space.alt=.08*Math.pow(2.5/.08,1-Math.pow(1-k,2.5));Space.lat=lerp(on.lat,.2,ease(k));veil.style.opacity=1-sstep(0,.45,k)}}}}}
 /* the begin screen: shown when the page opens, and again after the world is erased */
 function opening(){App.mode='intro';$('#ui').hidden=true;$('#skip').hidden=true;$('#cap').style.opacity=0;$('#line').textContent='Before anything, there was nothing.';const b=$('#begin');b.disabled=true;b.textContent='Preparing the world';$('#intro').classList.remove('gone');sizeUp();Space.poseIntro(0)}
 function beginButton(label,fn){const b=$('#begin');b.textContent=label;b.onclick=()=>{b.disabled=true;fn()};b.disabled=false}
-function restart(){setSpeed(0);menu('');move=null;$('#veil').style.opacity=0;Birth.stop();newWorld();opening();setTimeout(()=>{prepare();render();writeWorld(true);Space.poseIntro(0);beginButton('Begin',startBang)},60)}
+function restart(){App.spot=null;setSpeed(0);menu('');move=null;$('#veil').style.opacity=0;Birth.stop();newWorld();opening();setTimeout(()=>{prepare();render();writeWorld(true);Space.poseIntro(0);beginButton('Begin',startBang)},60)}
 function startBang(){App.mode='bang';App.b=0;$('#ui').hidden=true;$('#skip').hidden=false;$('#intro').classList.add('gone')}
 function endBang(){if(App.mode!=='bang')return;Space.poseIntro(INTRO_END);Space.rest();$('#skip').hidden=true;$('#cap').style.opacity=0;arrive()}
 function arrive(){App.mode='space';$('#ui').hidden=false;S.begun=1;dirty=true;if(innerWidth<=760)fold(true);sizeUp();render();descend()}
 function fold(v){document.body.classList.toggle('folded',v);$('#fold').textContent=v?'Show panel':'Hide panel';$('#fold').setAttribute('aria-expanded',!v);sizeUp()}
 /* Zoom works as in Meridian: one notch of the wheel is always 1.6 times nearer or farther, and the camera glides there in 0.42 seconds.
-   Over the globe it goes toward the pointer. Past the last step in space it flies down to the people, and past the last step in the valley it rises to space. */
-const NOTCH=1.6,NEAR=.15;
+   Over the globe it goes toward the pointer. The camera never zooms by itself: one step past the highest place above the ground is the lowest place in space, through
+   a moment of cloud, and there it stays until the wheel turns again. Only the buttons that say so fly all the way. */
+const NOTCH=1.6,NEAR=.07,TOP=420;
+function throughCloud(f){glide=null;const v=$('#veil');move={k:0,d:calm?.1:.28,f:k=>{v.style.opacity=k},end(){f();move={k:0,d:calm?.1:.4,f:k=>{v.style.opacity=1-k}}}}}
+function risen(){Land.endTrip();throughCloud(()=>{const on=App.spot=Land.latlon();App.mode='space';Space.lat=on.lat;Space.lon=on.lon;Space.alt=NEAR;$('#bWhere').textContent='Find them'})}
+/* down to the town under the pointer. If there is none, back to the place you left, or else to the town nearest to the middle of the view. */
+function landed(x,y){const mid=vdir(Space.lat,Space.lon),far=t=>mid.angleTo(vdir(t.lat,t.lon)),all=[S.home,...S.towns],on=all.map(t=>{const v=vdir(t.lat,t.lon).project(Space.cam);return[Math.hypot((v.x+1)*innerWidth/2-x,(1-v.y)*innerHeight/2-y),t]}).sort((a,b)=>a[0]-b[0])[0],
+  near=all.sort((a,b)=>far(a)-far(b))[0],back=App.spot&&far(App.spot)<far(near)+.003,t=on[0]<60?on[1]:near,spotted=App.spot&&vdir(App.spot.lat,App.spot.lon).angleTo(vdir(t.lat,t.lon))<.0004,stay=back&&(on[0]>=60||spotted);
+  throughCloud(()=>{App.mode='land';if(!stay){Land.goHome();if(t.id)Land.standIn(t.id)}Land.dist=TOP;Land.pitch=Math.max(Land.pitch,.75);Land.tilt=null;Land.wander(0,true);$('#bWhere').innerHTML='<span>See the </span>Earth'})}
 function zoomTo(v,g){if(App.mode==='land')Land.dist=v;else{Space.alt=v;if(g.at)Space.hold(g.at,g.x,g.y)}}
 function zoom(f,x,y,soft){if(move||Birth.on||App.mode!=='land'&&App.mode!=='space')return;const land=App.mode==='land',cur=land?Land.dist:Space.alt;let to=(soft&&glide?glide.to:cur)*f;
-  if(land?to>130&&f>1:to<NEAR&&f<1){glide=null;return land?ascend():descend()}
-  to=land?clamp(to,2.6,130):clamp(to,NEAR,6);const same=glide&&glide.x===x&&glide.y===y,g={from:cur,to,k:0,x,y,at:land?null:same?glide.at:Space.under(x,y)};if(soft&&!calm)glide=g;else{glide=null;zoomTo(to,g)}}
+  if(land?to>TOP&&cur>TOP*.99&&f>1:to<NEAR&&cur<NEAR*1.01&&f<1)return land?risen():landed(x,y);
+  to=land?clamp(to,2.6,TOP):clamp(to,NEAR,6);const same=glide&&glide.x===x&&glide.y===y,g={from:cur,to,k:0,x,y,at:land?null:same?glide.at:Space.under(x,y)};if(soft&&!calm)glide=g;else{glide=null;zoomTo(to,g)}}
 /* how far one turn of the wheel zooms: mice, trackpads and pinching on a trackpad all report it differently */
 const wheelZoom=e=>Math.pow(NOTCH,clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?600:1)*(e.ctrlKey?2.2:1)/100,-1,1));
 function controls(){const v=$('#view'),pts=new Map();let pinch=0,far=0;
@@ -61,7 +68,7 @@ function controls(){const v=$('#view'),pts=new Map();let pinch=0,far=0;
 function pick(x,y){if(move||Land.trip)return;if(App.mode==='space'){let b=null,m=50;for(const t of[S.home,...(Space.alt<1.1?S.towns:[])]){const v=vdir(t.lat,t.lon);if(v.dot(Space.cam.position)<=1.02)continue;v.project(Space.cam);const d=Math.hypot((v.x+1)*innerWidth/2-x,(1-v.y)*innerHeight/2-y);if(d<m){m=d;b=t}}if(b)descend(b.id);return}
   if(Land.away)return;
   let b=null,m=45;for(const[id,g]of Land.folk){if(!g.visible)continue;const v=g.position.clone().add(V3(0,1,0)).project(Land.cam),d=Math.hypot((v.x+1)*innerWidth/2-x,(1-v.y)*innerHeight/2-y);if(v.z<1&&d<m){m=d;b=id}}if(b!=null)choose(b)}
-function choose(id){if(Land.trip)return;glide=null;if(App.mode==='land'&&!Land.folk.has(id)&&(Land.place||Land.away)&&!Land.guest())Land.goHome();if(Land.follow===id){Land.follow=null;Land.free=Land.look.clone()}else Land.follow=id;if(Land.follow!=null&&Land.dist>9)Land.dist=6.5;if(App.mode==='space')descend();tab('people');render()}
+function choose(id){if(Land.trip)return;glide=null;if(App.mode==='land'&&!Land.folk.has(id)&&(Land.place||Land.away)&&!Land.guest())Land.goHome();if(Land.follow===id){Land.follow=null;Land.free=Land.look.clone()}else Land.follow=id;if(App.mode==='space')descend();tab('people');render()}
 /* ---- panel ---- */
 function tab(t){for(const b of document.querySelectorAll('[data-t]')){b.classList.toggle('on',b.dataset.t===t);$('#'+b.dataset.t).hidden=b.dataset.t!==t}}
 function clock(){return App.mode==='land'?Land.asHere(clockHere):clockHere()}
@@ -142,7 +149,7 @@ function wire(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
   $('#bCall').onclick=()=>{$('#bCall').textContent='The year goes by…';$('#bCall').disabled=true;setTimeout(()=>{callBirth();$('#bCall').textContent='Call it now';render();writeWorld()},50)};
   $('#bTime').onclick=()=>showTime(true);$('#bTimeX').onclick=()=>showTime(false);$('#time').onclick=e=>{if(e.target===$('#time'))showTime(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#time').hidden)showTime(false)});
   addEventListener('keydown',e=>{if(!STEPKEYS[e.code]&&!e.code.startsWith('Shift')||e.ctrlKey||e.metaKey||e.altKey)return;if(Land.trip&&STEPKEYS[e.code])Land.endTrip();if(!canWalk())return;if(e.code.startsWith('Arrow')&&e.target.closest&&e.target.closest('aside,#time'))return;if(STEPKEYS[e.code]){e.preventDefault();App.walked=true}Land.keys.add(e.code)});
-  addEventListener('keyup',e=>{Land.keys.delete(e.code);if(e.key==='Meta')Land.keys.clear()});addEventListener('blur',()=>Land.keys.clear());$('#bHome').onclick=()=>{$('#bHome').blur();if(Land.trip)return Land.endTrip();Land.goHome();Land.dist=Math.max(Land.dist,14);Land.sync()};
+  addEventListener('keyup',e=>{Land.keys.delete(e.code);if(e.key==='Meta')Land.keys.clear()});addEventListener('blur',()=>Land.keys.clear());$('#bHome').onclick=()=>{$('#bHome').blur();if(Land.trip)return Land.endTrip();Land.goHome();Land.sync()};
   $('#bWatch').onclick=()=>Birth.watch();$('#bNext').onclick=()=>Birth.next();
   let armed=0;const nw=$('#bNew');nw.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();nw.textContent='Press again to erase this world';setTimeout(()=>nw.textContent='Start a new world',4000);return}armed=0;nw.textContent='Start a new world';restart()};
   $('#bOver').onclick=restart;$('#bWhy').onclick=()=>{tab('journal');fold(false)};

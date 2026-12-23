@@ -155,7 +155,7 @@ Birth.cut=function(){const s=this.shot=this.list[this.n];this.k=0;for(const k in
 /* Shadows of the moon would also put out the lamplight, so they are left out of the lamplit scenes. */
 Birth.dark=function(v){const c=Land.sunL.shadow.camera;c.far=v?1.01:400;c.updateProjectionMatrix()};
 Birth.next=function(){if(Gospel.on)return Gospel.next();if(!this.on||this.fade)return;$('#scene').style.opacity=0;this.dim(()=>{if(S.star.on){this.i=S.star.at;this.start()}else this.end()})};
-Birth.end=function(){this.on=false;document.body.classList.remove('scene');$('#scene').hidden=true;for(const k in this.cast)this.cast[k].visible=false;this.star.visible=false;this.lamp.intensity=this.fill.intensity=0;this.dark(false);Land.hour=null;Land.look.set(0,ground(0,0)+1.15,0);Land.free=null;Land.dist=26;Land.pitch=.3;sizeUp();render();writeWorld(true)};
+Birth.end=function(){this.on=false;document.body.classList.remove('scene');$('#scene').hidden=true;for(const k in this.cast)this.cast[k].visible=false;this.star.visible=false;this.lamp.intensity=this.fill.intensity=0;this.dark(false);Land.hour=null;Land.look.set(0,ground(0,0)+1.15,0);Land.free=null;Land.pitch=.3;sizeUp();render();writeWorld(true)};
 /* a new world was begun while a scene was open */
 Birth.stop=function(){Gospel.stop();this.on=false;this.fade=null;this.cast=null;this.world=null;document.body.classList.remove('scene');$('#scene').hidden=true;if(this.star)this.star.visible=false;this.dark(false);Land.hour=null};
 const kneel=(g,t,hands)=>{const u=g.userData;u.b.position.y=-.46;u.b.rotation.x=.2;u.leg.forEach(l=>{l.rotation.x=-1.35;l.low.rotation.x=2.2});u.arm.forEach((a,j)=>{a.rotation.x=-.8;a.rotation.z=(j?-1:1)*-.12;a.low.rotation.x=hands?-1.35:-.7});u.head.rotation.x=.12+Math.sin(t*.7+u.ph)*.03};

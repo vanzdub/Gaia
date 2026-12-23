@@ -118,7 +118,7 @@ const setTrip=v=>{if(speed!==v){setSpeed(v);speed=S.star.on?speed:v}};
 /* go to the next place on the way */
 Land.nextLeg=function(){const T=this.trip,L=T.legs[++T.i];if(!L)return this.arrive();T.k=0;T.phase='show';T.yaw=null;setTrip(L.rail?600:1440);const len=L.w.len,run=(L.rail?recent()?46:22:6)*SIGHT;let s=clamp(L.s,WAIT0+20,len-WAIT0-20);if(L.last)s-=L.way*run;
   const p=alongWay(L.w,s);this.free=null;this.look.set(p[0]-Org.x,0,p[1]-Org.z);this.whereabouts();this.look.y=ground(this.look.x,this.look.z)+1.15;this.free=this.look.clone();T.s=s;
-  this.wander(0,true);this.layStrips();this.pull=this.lift=null;const q=this.strips.find(q=>q.w===L.w);T.train=L.rail&&q&&q.train?q.train:null;if(T.train)Object.assign(T.train,{s,way:L.way,wait:0,held:true,v:null});this.dist=T.train?30:9;this.pitch=T.train?.17:.13;this.tod=((S.clock%1*24-5.5)/24+1)%1};
+  this.wander(0,true);this.layStrips();this.tilt=null;const q=this.strips.find(q=>q.w===L.w);T.train=L.rail&&q&&q.train?q.train:null;if(T.train)Object.assign(T.train,{s,way:L.way,wait:0,held:true,v:null});this.dist=clamp(this.dist,T.train?16:5,60);this.pitch=T.train?.17:.13;this.tod=((S.clock%1*24-5.5)/24+1)%1};
 Land.tripFrame=function(dt){const T=this.trip,L=T.legs[T.i],veil=$('#veil');T.k+=dt;
   if(L&&T.phase!=='jump')this.tripLook(dt,T,L);
   if(T.phase==='show'){veil.style.opacity=1-Math.min(1,T.k/.45);if(T.k>=SIGHT){T.phase='out';T.k=0}}
@@ -132,5 +132,5 @@ Land.tripLook=function(dt,T,L){const side=L.way*3.1;let p,f;if(T.train){const q=
 Land.endTrip=function(){const T=this.trip;if(!T)return;this.trip=null;$('#veil').style.opacity=0;for(const q of this.strips||[])if(q.train)q.train.held=false;setSpeed(Math.min(T.was,1));this.whereabouts();dirty=true;render()};
 /* the road comes into the town: you stand where the houses begin */
 Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');render()};
-Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.dist=26;this.pitch=.3;this.pull=this.lift=null});this.wander(0,true);this.sync()};
+Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
 const tripTime=d=>{const h=Math.max(1,Math.round(d*24));return h<20?h===1?'an hour':h+' hours':Math.max(1,Math.round(d))===1?'a day':Math.round(d)+' days'};

@@ -16,7 +16,8 @@ Big bang, Earth, valley, day and night, seasons, weather, two humans, 14 discove
 The real Earth and zooming (asked for by the owner on 23 December 2026):
 - The planet is the real Earth: real continents, seas, lakes, mountains, deserts and ice, from NASA's Blue Marble pictures (public domain). The history on it is still the people's own.
 - The first two wake somewhere green, near water and north of the equator, in a different part of the Earth each time. Worlds saved before this move to such a place once, and their other towns keep the same distance and direction (`ontoEarth`).
-- Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. Scrolling on flies down to the people, and scrolling out rises back to space.
+- Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. The same wheel goes all the way from the grass to the whole Earth and back, one notch at a time, with a moment of cloud between the ground and space.
+- Only the player zooms (asked for by the owner on 23 December 2026). The camera never comes nearer or goes farther by itself: not when you scroll past the last step, choose a person, arrive in a town or walk behind a house. When something stands in the way it only looks down more steeply. The buttons See the Earth and Find them, the very first flight down and the scenes still move the camera, because you press for them.
 
 Step 1, village to town:
 - Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
