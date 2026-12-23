@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('terrain.js') + read('life.js') + read('eras.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('eras.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -29,6 +29,20 @@ check(orphans.saved >= 14 && orphans.later >= 12, 'children left alone are usual
 check(orphans.tooClose === 0, 'those who take them in are not family');
 check(orphans.now === 'care' && orphans.after === 'gather', 'a plan from the AI is dropped after three days');
 check(orphans.stands, 'the clock stands still once everyone has died');
+
+console.log('The real Earth');
+const earth = run(`{const D=Math.PI/180,at=(la,lo)=>groundAt(la*D,lo*D),homes=[];for(let i=0;i<200;i++)homes.push(findHome());
+newWorld();const h={lat:-.3,lon:3};S.home={...h};delete S.earth;S.towns=[[.03,.01],[-.02,.03],[.01,-.035],[-.025,-.02]].map(([a,b],i)=>({id:900+i,name:'T'+i,lat:h.lat+a,lon:h.lon+b,road:i%2,folk:[]}));
+const old=JSON.stringify(S),ways=S.towns.map(t=>walk(t)+heading(t)),a=repair(JSON.parse(old)),b=repair(JSON.parse(old)),once=JSON.stringify(a);repair(a);S=a;
+const out={land:[[9,39],[48,2],[-15,-55],[40,-100],[-25,133],[23,78]].every(p=>at(...p)!==-1),sea:[[0,-30],[0,-150],[-30,80],[35,18],[60,-35]].every(p=>at(...p)===-1),
+ good:homes.every(h=>goodLand(h.lat,h.lon)===1&&byWater(h.lat,h.lon)),spread:new Set(homes.map(h=>Math.round(h.lon*2))).size,
+ dry:groundAt(a.home.lat,a.home.lon)!==-1&&a.towns.every(t=>groundAt(t.lat,t.lon)!==-1),same:a.towns.map(t=>walk(t)+heading(t)).join()===ways.join(),steady:JSON.stringify(b)===once&&JSON.stringify(a)===once};out}`);
+check(earth.land && earth.sea, 'continents and oceans are where they are on the real Earth');
+check(earth.good, 'the first two always wake on green land near water');
+check(earth.spread >= 5, 'different worlds begin in different parts of the Earth');
+check(earth.dry, 'an older world moves onto dry land, other towns included');
+check(earth.same, 'its towns keep their distance and direction');
+check(earth.steady, 'it moves once, and always to the same place');
 
 console.log('Calendar');
 const want = ['1 March, year 1', '31 March, year 1', '1 April, year 1', '1 January, year 2', '31 December, year 4', '1 January, year 5'];

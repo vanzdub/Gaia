@@ -4,7 +4,8 @@ Read `docs/PLAN.md` before building anything. The owner is Mark-Anthony. Explain
 
 ## How the code is laid out
 Plain scripts, no build step, sharing globals. They load in this order (see `index.html`):
-- `js/terrain.js`: noise and planet shape. `js/space.js` repeats the same maths in its shader, so change both together.
+- `js/earthmap.js` and `js/earthpic.js`: the real Earth, as a small map for the life rules and as pictures for the globe. Made by `tools/make_earth.py`; never edit them by hand, and do not print them (they are large).
+- `js/terrain.js`: noise, and reading the Earth map (where is land, where can people live). `js/space.js` repeats the same noise in its shader, so change both together.
 - `js/life.js`: bodies, food, illness, birth, discovery, stories, belief, other towns, calendar and clock. No drawing.
 - `js/eras.js`: everything after the birth: inventions, money, shops, kingdoms, wars, and the timeline (`ERAS`). No drawing.
 - `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.

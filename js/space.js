@@ -5,31 +5,26 @@ uniform int uSeed;
 float hash(ivec3 p){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+uint(p.z)*1442695041u+uint(uSeed)*97531u;h=(h^(h>>13))*1274126177u;return float(h^(h>>16))/4294967296.;}
 float noise(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);ivec3 I=ivec3(i);
 return mix(mix(mix(hash(I),hash(I+ivec3(1,0,0)),f.x),mix(hash(I+ivec3(0,1,0)),hash(I+ivec3(1,1,0)),f.x),f.y),mix(mix(hash(I+ivec3(0,0,1)),hash(I+ivec3(1,0,1)),f.x),mix(hash(I+ivec3(0,1,1)),hash(I+ivec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p,float s,int o){float a=.5,t=0.,n=0.;for(int i=0;i<o;i++){t+=a*noise(p*s);n+=a;a*=.52;s*=2.1;}return t/n;}
-float elev(vec3 p){return fbm(p,1.7,10)-.52;}`;
+float fbm(vec3 p,float s,int o){float a=.5,t=0.,n=0.;for(int i=0;i<o;i++){t+=a*noise(p*s);n+=a;a*=.52;s*=2.1;}return t/n;}`;
 const Space={scene:null,cam:null,lat:.2,lon:0,alt:2.4,u:{},intro:null};
+/* the pictures of the real Earth, from js/earthpic.js. Called once, before the first bake. */
+Space.load=function(){return Promise.all(['colour','form'].map(k=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.wrapS=THREE.RepeatWrapping;t.needsUpdate=true;ok(t)};i.onerror=()=>no(new Error('The picture of the Earth did not load'));i.src=EARTHPIC[k]}))).then(a=>{this.pic=a})};
 Space.bake=function(ren,W){
   const H=W/2,sc=new THREE.Scene(),cm=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-  const mat=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,uniforms:{uSeed:{value:S.seed|0},uMode:{value:0}},
+  const mat=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,uniforms:{uSeed:{value:S.seed|0},uMode:{value:0},tPic:{value:this.pic[0]},tForm:{value:this.pic[1]}},
   vertexShader:'out vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`precision highp float;precision highp int;in vec2 q;out vec4 o;uniform int uMode;${NOISE}
+  fragmentShader:`precision highp float;precision highp int;in vec2 q;out vec4 o;uniform int uMode;uniform sampler2D tPic,tForm;${NOISE}
   vec3 D(vec2 u){float a=u.x*6.2831853,t=(1.-u.y)*3.14159265;return vec3(-cos(a)*sin(t),cos(t),sin(a)*sin(t));}
   void main(){vec3 p=D(q);
-  if(uMode==0){float e=elev(p),la=abs(asin(clamp(p.y,-1.,1.))),m=fbm(p+vec3(9,0,0),3.,6),v=fbm(p,30.,5);
-    vec3 sea=mix(vec3(.03,.27,.36),vec3(.008,.055,.15),smoothstep(0.,.075,-e));sea=mix(sea,vec3(.10,.44,.46),smoothstep(-.012,0.,e));
-    float w=m+(v-.5)*.16;vec3 dry=mix(vec3(.72,.56,.35),vec3(.55,.38,.23),v),sav=vec3(.42,.42,.20),jun=mix(vec3(.07,.19,.08),vec3(.13,.27,.10),v);
-    vec3 land=mix(dry,sav,smoothstep(.40,.48,w));land=mix(land,jun,smoothstep(.47,.56,w));
-    land=mix(land,mix(vec3(.10,.20,.12),vec3(.34,.33,.24),v),smoothstep(.65,.95,la+(v-.5)*.3));
-    land=mix(land,vec3(.76,.69,.50),(1.-smoothstep(.0,.006,e))*.7);
-    land=mix(land,mix(vec3(.36,.31,.26),vec3(.50,.46,.41),v),smoothstep(.10,.17,e+(v-.5)*.05));
-    land=mix(land,vec3(.95,.97,1.),smoothstep(.18,.23,e+(v-.5)*.06+la*.06));
-    float ice=smoothstep(1.12,1.22,la+(v-.5)*.35+(m-.5)*.3);float wat=1.-smoothstep(-.0015,.0015,e);
-    vec3 c=mix(land,sea,wat);c=mix(c,vec3(.90,.95,.99),ice);o=vec4(c,wat*(1.-ice));}
-  else if(uMode==1){float d=.0016,c=max(sin((1.-q.y)*3.14159),.05);float e=max(elev(p),0.);
-    float x=max(elev(D(q+vec2(d/6.2831/c,0))),0.)-e,y=max(elev(D(q+vec2(0,d/3.14159))),0.)-e;
-    o=vec4(clamp(vec2(x,y)/d*.16+.5,0.,1.),clamp(elev(p)*2.5+.5,0.,1.),1.);}
+  /* colour, with how much of it is water in the alpha */
+  if(uMode==0){vec3 c=pow(texture(tPic,q).rgb,vec3(.80));float w=smoothstep(.3,.7,texture(tForm,q).g);
+    vec3 sea=mix(vec3(.010,.045,.13),vec3(.03,.25,.38),smoothstep(.12,.62,c.b));c=mix(c*vec3(.98,1.04,.96),sea,w);o=vec4(c,w);}
+  /* slope of the land, and in blue the pattern the lava follows while the planet is young */
+  else if(uMode==1){vec2 d=vec2(1./2048.,1./1024.);float c=max(sin((1.-q.y)*3.14159),.15);
+    float x=texture(tForm,q+vec2(d.x,0.)).r-texture(tForm,q-vec2(d.x,0.)).r,y=texture(tForm,q+vec2(0.,d.y)).r-texture(tForm,q-vec2(0.,d.y)).r;
+    o=vec4(clamp(vec2(x/c,y)*1.1+.5,0.,1.),clamp((fbm(p,1.7,10)-.52)*2.5+.5,0.,1.),1.);}
   else{vec3 w=p+vec3(fbm(p+3.,2.5,4),fbm(p+7.,2.5,4)*.5,fbm(p+11.,2.5,4))*.75;float a=fbm(w*vec3(1,1.9,1),3.2,9),b=fbm(w+20.,11.,6);
-    float k=smoothstep(.50,.72,a+(b-.5)*.34);o=vec4(vec3(k),1.);}}`});
+    float k=smoothstep(.53,.80,a+(b-.5)*.34);o=vec4(vec3(k),1.);}}`});
   const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);q.frustumCulled=false;sc.add(q);
   const old=this.tex||[];
   this.tex=[0,1,2].map(m=>{const t=new THREE.WebGLRenderTarget(W,H,{depthBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:8});
@@ -42,17 +37,19 @@ Space.bake=function(ren,W){
   this.moon.position.copy(h).multiplyScalar(-1.6).addScaledVector(e,-1.5).add(V3(0,1.22,0));
   this.glow.position.copy(this.sun).multiplyScalar(40);this.lat=.2;this.lon=S.home.lon;this.alt=2.5};
 Space.init=function(){
-  const sc=this.scene=new THREE.Scene(),u=this.u={tCol:{value:null},tNor:{value:null},tCld:{value:null},uSun:{value:V3(1,0,0)},uT:{value:0},uLight:{value:1},uMolten:{value:0},uOcean:{value:1},uLife:{value:1},uCloud:{value:1}};
+  const sc=this.scene=new THREE.Scene(),u=this.u={tCol:{value:null},tNor:{value:null},tCld:{value:null},uSun:{value:V3(1,0,0)},uT:{value:0},uLight:{value:1},uMolten:{value:0},uOcean:{value:1},uLife:{value:1},uCloud:{value:1},uNear:{value:0},uSeed:{value:1}};
   this.cam=new THREE.PerspectiveCamera(38,1,.01,200);
   const vs='varying vec3 vN,vP;varying vec2 q;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}';
-  const U='uniform sampler2D tCol,tNor,tCld;uniform vec3 uSun;uniform float uT,uLight,uMolten,uOcean,uLife,uCloud;varying vec3 vN,vP;varying vec2 q;';
-  this.earth=new THREE.Mesh(new THREE.SphereGeometry(1,192,128),new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:U+`
+  const U='uniform sampler2D tCol,tNor,tCld;uniform vec3 uSun;uniform float uT,uLight,uMolten,uOcean,uLife,uCloud,uNear;varying vec3 vN,vP;varying vec2 q;';
+  this.earth=new THREE.Mesh(new THREE.SphereGeometry(1,192,128),new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:U+NOISE+`
   void main(){vec3 N=normalize(vN),E=normalize(vec3(N.z,0.,-N.x)+1e-5),U2=cross(N,E),v=normalize(cameraPosition-vP);
-  vec4 c=texture2D(tCol,q);vec3 n=texture2D(tNor,q).xyz;float wat=c.a*uOcean;vec2 s=(n.xy-.5)*1.5*(1.-wat);
+  /* close up the picture runs out of detail, so noise roughens the coasts and the ground */
+  vec2 Q=q;float grain=0.;if(uNear>0.){Q+=(vec2(fbm(N,420.,4),fbm(N+5.,420.,4))-.5)*vec2(1./4096.,1./2048.)*5.*uNear;grain=(fbm(N+9.,700.,5)-.5)*uNear;}
+  vec4 c=texture2D(tCol,Q);c.a=mix(c.a,smoothstep(.3,.7,c.a),uNear);c.rgb*=1.+grain*.65*(1.1-c.a);vec3 n=texture2D(tNor,q).xyz;float wat=c.a*uOcean;vec2 s=(n.xy-.5)*1.5*(1.-wat);
   vec3 M=normalize(N-E*s.x*1.3-U2*s.y*1.3);float d=dot(M,uSun),g=dot(N,uSun);
   float day=smoothstep(-.10,.22,g)*max(d*.92+.10,0.);
   vec3 rock=mix(vec3(.13,.10,.09),vec3(.36,.29,.25),n.z);vec3 col=mix(rock,c.rgb*1.22,mix(uLife,uOcean,c.a));
-  float sh=texture2D(tCld,q+vec2(uT*.0006,0.)+uSun.xy*.002).r*uCloud;col*=1.-sh*.45;
+  float sh=texture2D(tCld,q+vec2(uT*.0006,0.)+uSun.xy*.002).r*uCloud*(1.-.75*uNear);col*=1.-sh*.45;
   vec3 warm=mix(vec3(1.,.45,.2),vec3(1.),smoothstep(-.02,.35,g));vec3 o=col*day*1.35*warm+col*vec3(.010,.016,.032);
   vec3 h=normalize(uSun+v);o+=wat*(1.-sh)*smoothstep(0.,.2,g)*warm*(pow(max(dot(N,h),0.),180.)*.75+pow(max(dot(N,h),0.),14.)*.10);
   float f=1.-max(dot(N,v),0.);o+=vec3(.22,.48,1.)*(pow(f,2.6)*.85+.055)*smoothstep(-.15,.45,g)*uCloud;
@@ -62,7 +59,7 @@ Space.init=function(){
   this.clouds=new THREE.Mesh(new THREE.SphereGeometry(1.009,160,100),new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:vs,fragmentShader:U+`
   void main(){vec3 N=normalize(vN);float g=dot(N,uSun);vec2 p=q+vec2(uT*.0006,0.);float a=texture2D(tCld,p).r,b=texture2D(tCld,p+uSun.xy*.0016+vec2(.0014,.0014)).r;
   float l=smoothstep(-.12,.4,g)*(1.-.35*clamp(b-a+.25,0.,1.));vec3 w=mix(vec3(1.,.55,.35),vec3(1.),smoothstep(0.,.35,g));
-  gl_FragColor=vec4(w*l*uLight+vec3(.012,.018,.03),a*.94*uCloud);}`}));sc.add(this.clouds);
+  gl_FragColor=vec4(w*l*uLight+vec3(.012,.018,.03),a*.94*uCloud*(1.-.75*uNear));}`}));sc.add(this.clouds);
   this.air=new THREE.Mesh(new THREE.SphereGeometry(1.3,64,48),new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:U+`
   void main(){vec3 r=normalize(vP-cameraPosition);vec3 p=cameraPosition-r*dot(cameraPosition,r);float b=length(p);vec3 n=p/b;float g=dot(n,uSun);
   float k=exp(-max(b-1.,0.)/.028)*.95+exp(-max(b-1.,0.)/.09)*.16;k*=smoothstep(1.3,1.12,b);float s=smoothstep(-.35,.35,g);float back=pow(max(dot(r,uSun),0.),24.);
@@ -104,7 +101,13 @@ Space.poseIntro=function(t){const u=this.u,H=S.home.lon,s=(a,b)=>sstep(a,b,t);
   const m=s(15.6,18);this.moon.visible=m>0;this.moon.scale.setScalar(Math.max(m,.001));
   this.lon=lerp(H+.95+Math.PI+.33,H+Math.PI*2,s(12,21.5))-Math.PI*2*(t>=INTRO_END?1:0);this.lat=lerp(-.12,.2,s(12,21.5));this.alt=lerp(3.3,2.5,s(12,25))};
 Space.rest=function(){const u=this.u;u.uLight.value=u.uOcean.value=u.uLife.value=u.uCloud.value=this.starU.uA.value=1;u.uMolten.value=0;this.bang.visible=this.flash.visible=false;this.earth.visible=this.clouds.visible=this.air.visible=this.moon.visible=true;this.earth.scale.setScalar(1);this.moon.scale.setScalar(1);this.glow.material.opacity=1;this.glow.scale.setScalar(26)};
-Space.frame=function(t){this.u.uT.value=t;const p=vdir(this.lat,this.lon).multiplyScalar(1+this.alt);this.cam.position.copy(p);this.cam.up.set(0,1,0);this.cam.lookAt(0,0,0);this.stars.position.copy(p)};
+Space.aim=function(){const p=vdir(this.lat,this.lon).multiplyScalar(1+this.alt);this.cam.position.copy(p);this.cam.up.set(0,1,0);this.cam.lookAt(0,0,0);this.cam.updateMatrixWorld()};
+Space.frame=function(t){this.u.uT.value=t;this.u.uNear.value=1-sstep(.35,1.1,this.alt);this.aim();this.stars.position.copy(this.cam.position)};
+/* the place on the ground under a point of the screen, or null in open sky and at the very edge */
+Space.under=function(x,y){this.aim();const o=this.cam.position,d=V3(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(this.cam).sub(o).normalize(),b=o.dot(d),h=b*b-o.lengthSq()+1;if(h<0)return null;
+  const p=o.clone().addScaledVector(d,-b-Math.sqrt(h));if(p.dot(o)/o.length()<.35)return null;return{lat:Math.asin(clamp(p.y,-1,1)),lon:Math.atan2(p.z,-p.x)-Math.PI}};
+/* turn the globe until that place is back under the same point */
+Space.hold=function(g,x,y){for(let i=0;i<4;i++){const u=this.under(x,y);if(!u)return;let d=g.lon-u.lon;d-=Math.round(d/(2*Math.PI))*2*Math.PI;this.lon+=clamp(d,-.3,.3);this.lat=clamp(this.lat+g.lat-u.lat,-1.4,1.4)}};
 
 /* roads between the towns, drawn just above the ground */
 Space.roads=function(){const key=S.towns.map(t=>t.id+'-'+t.road).join()+S.seed;if(this.roadKey===key)return;this.roadKey=key;if(this.roadG){this.scene.remove(this.roadG);this.roadG.traverse(o=>o.geometry&&o.geometry.dispose())}const G=this.roadG=new THREE.Group();this.scene.add(G);const a=vdir(S.home.lat,S.home.lon);
