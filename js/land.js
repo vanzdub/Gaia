@@ -282,7 +282,7 @@ Land.frame=function(t,dt){const G=this.G,fx=S.fx,se=seasonOf(S.day);G.uT.value=t
   /* camera */
   this.wander(dt);G.uClear.value=Birth.on?0:clamp(this.dist*.9,2.5,42);G.uLook.value.copy(this.look);
   const fg=this.follow!=null&&this.folk.get(this.follow),tg=fg?fg.position.clone().add(V3(0,1.15,0)):this.free||V3(0,ground(0,0)+1.15,0);this.look.lerp(tg,Math.min(1,dt*3));
-  const cp=Math.cos(this.pitch),o=V3(Math.sin(this.yaw)*cp,Math.sin(this.pitch),Math.cos(this.yaw)*cp).multiplyScalar(this.dist).add(this.look);o.y=Math.max(o.y,ground(o.x,o.z)+.7,.8);this.clearView(o,dt||.05);this.cam.position.copy(o);this.cam.lookAt(this.look.x,this.look.y+this.dist*.09,this.look.z);this.sky.position.copy(o)};
+  const cp=Math.cos(this.pitch),o=V3(Math.sin(this.yaw)*cp,Math.sin(this.pitch),Math.cos(this.yaw)*cp).multiplyScalar(this.dist).add(this.look);o.y=Math.max(o.y,ground(o.x,o.z)+.7,.8);/* no hill may stand in between */if(this.dist<80)for(const k of[.25,.5,.75]){const y=ground(lerp(this.look.x,o.x,k),lerp(this.look.z,o.z,k))+.5;if(this.look.y+(o.y-this.look.y)*k<y)o.y=Math.min(this.look.y+(y-this.look.y)/k,o.y+this.dist)}this.clearView(o,dt||.05);this.cam.position.copy(o);this.cam.lookAt(this.look.x,this.look.y+this.dist*.09,this.look.z);this.sky.position.copy(o)};
 
 /* ---- roads ---- */
 /* the easiest way out of the valley in every direction, worked out once: round the lake, past the houses, along gentle ground */
