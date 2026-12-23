@@ -85,7 +85,7 @@ Birth.place=function(){let best=null,top=1e9;const P=Land.plots,all=[...P.home,.
     /* rising ground behind it, open ground before it, and never where the moon stands */
     let v=(Math.max(...h)-lo)*2.2-clamp(ground(x*1.2,z*1.2)-h[0],-2,7)*.5+Math.max(0,1.6-ground(...f))*6+Math.max(0,Math.abs(ground(...f)-h[0])-2.5)+(z/n<-.35?5:0);if(all.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+10))v+=20;if(road.some(p=>Math.hypot(p[0]-x,p[1]-z)<8))v+=12;if(v<top){top=v;best={x,z}}}
   return best||{x:60,z:30}};
-Birth.build=function(){if(this.world===Land.world)return;this.world=Land.world;this.cast=null;const at=this.at=this.place(),G=this.cave=new THREE.Group(),y=ground(at.x,at.z);G.position.set(at.x,y+.12,at.z);G.rotation.y=Math.atan2(-at.x,-at.z);Land.world.add(G);G.updateMatrixWorld(true);
+Birth.build=function(){if(Land.place||Land.away||this.world===Land.world)return;this.world=Land.world;this.cast=null;const at=this.at=this.place(),G=this.cave=new THREE.Group(),y=ground(at.x,at.z);G.position.set(at.x,y+.12,at.z);G.rotation.y=Math.atan2(-at.x,-at.z);Land.world.add(G);G.updateMatrixWorld(true);
   Land.clearFor({x:at.x,z:at.z},6.4);for(let i=1;i<6;i++)Land.clearFor({x:at.x*(1-i*.05),z:at.z*(1-i*.05)},4.2);
   const bump=(a,b,c)=>1+sstep(-.1,.4,b)*(noise(a*2.6+31,b*2.6+31,c*2.6+31)-.5)*.42+(noise(a*7+11,b*7+11,c*7+11)-.5)*.13;
   /* one shell of rock seen from outside and one from inside, with an arch left open at the front */
@@ -144,7 +144,7 @@ Birth.shots=function(i){const L=(x,y,z)=>this.cave.localToWorld(V3(x,y,z)),at=th
   return[{hour:20.8,sec:16,a:L(-.2,2.05,6.5),b:L(.1,1.9,5.3),la:L(.3,1.1,0),lb:L(.35,1.0,-.2),show:['seated','joseph','kings','ox','donkey'],star:1}]};
 /* ---- playing them ---- */
 const curtain=()=>$('#veil');
-Birth.watch=function(){if(S.star.on===3)return Gospel.watch();if(this.on||!S.star.on)return;if(move)move=null;menu('');this.on=true;this.i=S.star.at;document.body.classList.add('scene');$('#wait').hidden=true;$('#scene').hidden=false;$('#scene').style.opacity=0;Land.follow=null;this.dim(()=>{App.mode='land';sizeUp();this.start()})};
+Birth.watch=function(){if(S.star.on===3)return Gospel.watch();if(this.on||!S.star.on)return;if(move)move=null;menu('');this.on=true;this.i=S.star.at;document.body.classList.add('scene');$('#wait').hidden=true;$('#scene').hidden=false;$('#scene').style.opacity=0;Land.follow=null;this.dim(()=>{App.mode='land';Land.goHome();sizeUp();this.start()})};
 /* close the eyes, change what is there, and open them again */
 Birth.dim=function(f){this.fade={k:0,f}};
 Birth.start=function(){const b=BIRTH[this.i];tellScene(this.i);this.build();this.actors();Land.sync();this.list=this.shots(this.i);this.n=0;this.cut();$('#sceneT').textContent=b.t;$('#sceneQ').hidden=!b.q;if(b.q){$('#sceneQ span').textContent='“'+b.q+'”';$('#sceneQ cite').textContent=b.by}
@@ -161,7 +161,7 @@ Birth.stop=function(){Gospel.stop();this.on=false;this.fade=null;this.cast=null;
 const kneel=(g,t,hands)=>{const u=g.userData;u.b.position.y=-.46;u.b.rotation.x=.2;u.leg.forEach(l=>{l.rotation.x=-1.35;l.low.rotation.x=2.2});u.arm.forEach((a,j)=>{a.rotation.x=-.8;a.rotation.z=(j?-1:1)*-.12;a.low.rotation.x=hands?-1.35:-.7});u.head.rotation.x=.12+Math.sin(t*.7+u.ph)*.03};
 Birth.frame=function(t,dt){
   /* while the world waits, and after nightfall, the star hangs over the cave */
-  if(!this.on&&S.star.on&&S.star.on<3&&App.mode==='land'){this.build();this.actors();if(this.star.parent!==Land.scene)Land.scene.add(this.star);this.star.visible=true;this.hang(t,Land.cam)}else if(!this.on&&this.star&&(!S.star.on||S.star.on===3))this.star.visible=false;
+  if(!this.on&&S.star.on&&S.star.on<3&&App.mode==='land'&&!Land.place&&!Land.away){this.build();this.actors();if(this.star.parent!==Land.scene)Land.scene.add(this.star);this.star.visible=true;this.hang(t,Land.cam)}else if(!this.on&&this.star&&(!S.star.on||S.star.on===3||Land.place||Land.away))this.star.visible=false;
   if(!this.on&&S.star.born&&this.world!==Land.world)this.build();
   if(this.fade){const f=this.fade;f.k+=dt/(calm?.2:.9);curtain().style.background='#000';curtain().style.opacity=f.k<1?f.k:Math.max(0,2-f.k);if(f.k>=1&&f.f){const g=f.f;f.f=null;g()}if(f.k>=2){this.fade=null;curtain().style.opacity=0;curtain().style.background=''}}
   if(!this.on||!this.shot)return;const s=this.shot,c=this.cast;this.k+=dt;const k=calm?1:ease(Math.min(1,this.k/s.sec)),far=innerWidth<innerHeight?(s.show.includes('mary')||s.show.includes('seated')?1.7:1.25):1;

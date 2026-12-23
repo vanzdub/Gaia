@@ -285,6 +285,17 @@ check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
 console.log('What the AI is told');
 // the last check waits for an answer, so it comes at the end
+/* the way to the other towns, from js/travel.js with nothing drawn: true distance, an unbroken road that never runs under water, and the first valley as it always was */
+run(read('land.js').match(/^const n2=.*$/m)[0]+'const PIECE=160,Land={sync(){},stride(){},frame(){}};'+read('travel.js'));
+run(`S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={}`);
+const T = run(`(()=>{const o={steps:0,wet:0,wait:0,off:0,ends:0};const before=[];for(let i=0;i<400;i++){const a=i*2.4,r=i*.48;before.push([Math.cos(a)*r,Math.sin(a)*r])}const flat=before.map(p=>earth(...p));Land.setPlaces();before.forEach((p,i)=>{if(earth(...p)!==flat[i])o.off++});
+  for(const w of Ways){const t=S.towns.find(t=>t.id===w.id),km=wayTo(t).far*6371;if(Math.abs(w.len/1000-km)>km*.02)o.wait++;for(const e of[0,w.len]){const p=alongWay(w,e);if(Math.hypot(p[0]-(e?w.x:0),p[1]-(e?w.z:0))>1)o.ends++}
+    let h=null;for(let s=320;s<w.len-320;s+=s<3000||s>w.len-3000?4:97){const p=alongWay(w,s),y=earth(...p);if(y<1.5)o.wet++;const q=alongWay(w,s+4);if(Math.abs(earth(...q)-y)>.7)o.steps++}}o.ways=Ways.length;o.towns=S.towns.length;return o})()`);
+check(T.ways > 0 && T.ways === T.towns, 'there is a way to every other town');
+check(!T.wait && !T.ends, 'every way is as long as the true distance, and goes from town to town');
+check(!T.wet, 'no road runs under water');
+check(!T.steps, 'no road has a step or a cliff in it');
+check(!T.off, 'the first valley keeps its shape when a town is founded');
 (async () => {
   run(`S=repair(JSON.parse(${JSON.stringify(c.text)}));sum={};speed=1;lastAI=0;busy=false`);
   await run('think()');

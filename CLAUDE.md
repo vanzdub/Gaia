@@ -21,6 +21,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/lights.js`: how the age of electricity looks: flats, towers, the store, the cinema, the power station, the radio mast, lamps, wires, streets, cars, people on the pavements, and the lights seen from space.
 - `js/glass.js`: how our own time looks: glass towers, screens, shop fronts, the supermarket, solar panels, white mills, new cars, the fast train, aircraft and satellites.
 - `js/wild.js`: the open land beyond the valley, made in pieces around the place you look at, grass underfoot, the roads that go on, and walking with W, A, S and D.
+- `js/travel.js`: the other towns at their true distance, the roads and railways to them, and journeys. `earth(x,z)` is the height of the real country, in metres from the first town's fire; `ground(x,z)` is the same in scene coordinates, whose zero (`Org`) moves along with you. `Land.asHere()` shows a town by putting a stand-in for `S` in its place for a moment (`S.guest` is then set): never save or change the world inside it.
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look.
