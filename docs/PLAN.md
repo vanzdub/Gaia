@@ -42,7 +42,16 @@ The open world (`js/wild.js`, asked for by the owner on 23 December 2026):
 - W, A, S and D or the arrow keys walk over the ground, Shift goes faster, and from higher up the same keys cover more ground. Walking stops the camera from following a person. A button brings you back to the people.
 - There is no town wall any more, and none is ever built. An older world takes its wall down when it opens, and the journal says so.
 - The ring of mountains is gone. Hills, woods and lakes go on in every direction for as long as you walk, with a mountain range here and there. The land is made in pieces around the place you look at and always comes out the same for one world, so nothing of it is saved. The valley itself did not change.
-- Roads and the railway go on over the open land. Other towns are still seen from space and in the World tab only.
+- Trees between the eye and the place you look at melt away.
+
+The way to the other towns (`js/travel.js`, asked for by the owner on 23 December 2026):
+- Every other town is a real place at its true distance, usually 100 to 200 km from the first valley. Each has its own valley with a lake, houses, shops, people with their own names, and a station once it has a railway. Its buildings follow from what the world already knows about it, so nothing new is saved.
+- A road and a railway go all the way there, over long, easy slopes through a pass, never under water. Trains, carts and later cars travel on them. Railways to different towns part on a ring outside the first valley.
+- You can walk there with the keys. At real time that takes days, as it would. When time is sped up, you walk faster too once you are out in the open, and slow down again before the next town. Names in the distance show where the towns lie.
+- The World tab has buttons for each town, to walk or to take the train, with how long it takes. You see a few places on the way, and the world's own time passes: days on foot, hours by train. Whoever walks rests at night. A button stops the journey anywhere.
+- From space, pressing a town's name goes down to it.
+- While you are in another town the People tab shows its people. The world's own rules still count only the first town in full; nothing you see in another town changes the world.
+- The birth of Christ and the scenes of his life always bring you back to the first valley.
 
 The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/eras.js`; eras that are not built yet have no moments. `S.when` keeps the days.
 
