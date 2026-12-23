@@ -66,7 +66,16 @@ Step 4, stage 3, electricity and cities (`js/electric.js`, looks in `js/lights.j
 - The radio tells what is really in the journal, and the weather, once a month. Its words never come from the AI, and it never carries anything holy.
 - In the valley: a power station, a department store, a cinema, a radio station, flats and towers, streets with cars, lorries, buses and people on the pavements, electric lamps, wires on poles, lit windows, new clothes and hats. Flats and towers take the place of rows of houses, so nothing older moves.
 - From space the cities shine on the night side. Once there is electric light, the sun goes round the globe with the clock of the valley.
-- Aircraft, television and computers belong to stage 4.
+
+Step 4, stage 4, computers and modern times (`js/modern.js`, looks in `js/glass.js`):
+- Seventeen more inventions, near their real years: flying, television, supermarkets, computers, journeys by air, satellites, very small computers, a walk on the moon, seeing inside the body, solar power, a computer for every home, wind power, the internet, phones in the pocket, a computer in the pocket, electric cars and machines that answer.
+- The World tab also shows how many homes have a television, a computer, the internet, a phone in the pocket, solar panels and an electric car. What is no longer needed, such as the telephone on the wall, slowly goes away.
+- New companies: supermarkets, airlines, computers, software, internet and solar. All names are invented. Films, printed paper and engines sell less as the new things come.
+- The city passes 400,000 people around 2000. Hunters and gatherers stop once there is a supermarket. Once there are trains, they bring fruit in every season, so city people no longer fall ill for want of it.
+- When most homes have a television, the monthly news is told there. Once homes are on the internet, the Journal shows short notes that people share (`S.feed`). Each is made in the code from what is true of that person. They never come from the AI, and they never carry anything holy.
+- In the valley: glass towers that show the sky, new flats, big screens with the news and the companies, lit shop fronts with the shops' names, a supermarket with a car park, solar panels on roofs, white mills on the hills, new cars, buses and lamps, a fast train, new clothes, people looking at phones, less smoke. New towers take the place of older towers, so nothing older moves. The old town inside the wall stays.
+- In the sky: first a small aeroplane, then airliners with propellers, then jets that draw white lines, with lights at night. Satellites cross the stars, and go round the Earth when seen from space.
+- The timeline marks the day their calendar reaches our own year (`THISYEAR`). After that no new inventions come.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
@@ -74,7 +83,7 @@ Not yet proven in real use: AI minds, saving inside the artifact, smoothness on 
 ### 3. The birth of Christ
 See below.
 ### 4. The eras after, on toward modern times
-Stages 1, 2 and 3 are built. Still to come, only when the owner says so: computers and modern times. The life of Christ, the cross and the resurrection are built; see below.
+All four stages are built, up to our own time. The life of Christ, the cross and the resurrection are built; see below.
 
 ## The birth of Christ
 The one event in this world that is meant to happen.

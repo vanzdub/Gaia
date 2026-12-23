@@ -39,7 +39,25 @@ const LATER=[
   ['line','Cars for everyone',['car','power'],1910,8,'{who} lets the car come to the workers, one piece at a time. It is built in an hour and a half, and many can now pay for one.'],
   ['radio','Radio',['phone','power'],1918,8,'{who} sends music through the air with no wire at all. Far away somebody hears it, and begins to dance.'],
   ['cold','Cold boxes',['power'],1922,10,'{who} builds a cupboard where it is always winter. Food keeps for weeks.'],
-  ['cure','Medicine from mould',['xray'],1930,12,'{who} finds a mould that kills what causes fever. Sicknesses that once took whole families are over in a week.']];
+  ['cure','Medicine from mould',['xray'],1930,12,'{who} finds a mould that kills what causes fever. Sicknesses that once took whole families are over in a week.'],
+  /* modern times: js/modern.js */
+  ['plane','Flying',['car'],1905,8,'{who} runs down a hill with wings of cloth and an engine, and does not come down again until the far side of the field.'],
+  ['tv','Television',['radio','film'],1935,10,'{who} sends a moving picture through the air into a box of glass. The whole street comes in to look.'],
+  ['super','Supermarkets',['line','cold'],1945,10,'{who} opens a shop where you walk along the shelves and take what you want yourself. You pay at the door.'],
+  ['computer','Computers',['radio'],1946,8,'{who} builds a machine that can count. It fills a room, and does the work of a hundred clerks before lunch.'],
+  ['air','Journeys by air',['plane','radio'],1948,8,'{who} fills a great aircraft with travellers. They eat supper above the clouds.'],
+  ['satellite','Satellites',['air','computer'],1957,6,'{who} throws a small moon so high that it does not fall. At night it can be seen crossing the stars.'],
+  ['chip','Very small computers',['computer'],1960,8,'{who} puts a whole computer on a piece of stone no bigger than a fingernail.'],
+  ['moon','A walk on the moon',['satellite'],1966,6,'{who} stands on the moon and sees the whole Earth at once. It is blue, and very far away.'],
+  ['scan','Seeing inside the body',['xray','chip'],1972,8,'{who} builds a machine that sees inside a living body without a knife. Many are healed in time.'],
+  ['sun','Solar power',['chip'],1974,10,'{who} lays a sheet of dark glass in the sun, and a lamp begins to shine.'],
+  ['desk','A computer for every home',['chip','tv'],1977,8,'{who} makes a computer small enough for a kitchen table. Nobody knows yet what it is for.'],
+  ['wind','Wind power',['sun'],1980,10,'{who} plants a tall white mill on the hill. It grinds no grain. It makes light.'],
+  ['net','The internet',['desk','phone'],1990,6,'{who} joins all the computers together. Now everyone who knows something can tell everyone who asks.'],
+  ['mobile','Phones in the pocket',['satellite','chip'],1990,8,'{who} walks down the street talking to someone who is not there.'],
+  ['smart','A computer in the pocket',['mobile','net'],2006,5,'{who} puts the map, the letters, the music and the camera into one piece of glass.'],
+  ['ecar','Electric cars',['sun','line'],2008,8,'{who} drives past, and the only sound is the wheels.'],
+  ['mind','Machines that answer',['smart'],2021,4,'{who} asks a machine a question, and it answers in whole sentences.']];
 /* years since the birth */
 const yearsOn=()=>S.star.born?(S.day-S.star.born)/365.25:-1;
 /* a great turn of history: the chronicle never lets go of it */
@@ -49,7 +67,7 @@ function invent(live){const y=yearsOn();if(y<0)return;
     /* the longer it has been possible, the likelier it is */
     if(R()>=2*(y-from+1)/(usual*usual*365)*(k!=='school'&&S.built.school?1.2:1))continue;
     if(k==='crown'){if(!S.leader||!S.towns.length)continue;S.know.push(k);crownDay()}
-    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p)}
+    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p);modernAge(k,p)}
     urgent=true;return}}
 
 /* ---------- money ----------
@@ -160,7 +178,9 @@ const ERAS=[
   ['Kingdoms and castles',[found('crown'),found('law'),['war','The first war',()=>S.wars>0],...['school','mill','stone','castle','paper','clock','compass'].map(found)]],
   ['Machines and factories',[...['print','bank','company'].map(found),['firm','The first company opens',()=>S.firms.length>0||S.when.firm!=null],...['news','farm','steam','factory','vaccine','gas','rail'].map(found),['train','The first train leaves',()=>S.towns.some(t=>t.rail)],found('clean'),['city','A city of 10,000 people',()=>cityOf()>=1e4,()=>cityOf().toLocaleString('en')+' of 10,000 people']]],
   ['Electricity and cities',[...['store','steel','phone','power'].map(found),['lit','The streets are lit by electricity',()=>S.built.power>0],...['tall','car','xray','film','line','radio','cold','cure'].map(found),['metro','A city of 100,000 people',()=>cityOf()>=1e5,()=>cityOf().toLocaleString('en')+' of 100,000 people']]],
-  ['Computers and modern times']];
+  ['Computers and modern times',[...['plane','tv','super','computer','air','satellite','chip','moon','scan','sun','desk','wind','net','mobile','smart','ecar','mind'].map(found),['today','They reach our own year',()=>yearNow()>=THISYEAR,()=>'Year '+yearNow()+' of '+THISYEAR]]]];
+/* the year as the calendar writes it */
+const yearNow=()=>S.star.born?dateOf(S.day).y-dateOf(S.star.born).y+1:0,THISYEAR=new Date().getFullYear();
 /* the day of a moment, where the world itself already keeps it */
 const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born,...Object.fromEntries(LIFE.map((l,i)=>['life'+i,()=>S.life.days[i]]))};
 /* S.when keeps the day each moment first came. -1 means it came before the world kept such dates. */
