@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -172,10 +172,10 @@ console.log('Iron, money and kingdoms');
 setSpeed = () => {};
 const e = run(`{S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};const everyone=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],out={found:LATER.map(l=>l[0]).filter(has),early:0,order:0,coins:0,debt:0,shops:0,ghosts:0,close:0,lost:0,realms:0,wars:0,fell:0,slots:0,texts:[],opened:new Set(),gone:0,least:1e9,holes:0};
 out.before=LATER.filter(l=>has(l[0])).filter(l=>yearsOn()<l[3]).length;const newborn=S.star.born;S.star.born=0;out.never=(()=>{const n=S.know.length;for(let i=0;i<4e3;i++)invent(alive());return S.know.length===n})();S.star.born=newborn;
-const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set();Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
-for(let leap=0;leap<42;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(a)}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
+const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set(),aired=new Set();out.homesBad=0;Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
+for(let leap=0;leap<43;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(a);if(i%30===16&&has('power'))electric()}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
   for(let d=0;d<365;d+=5){advance(5);for(const k of S.know)if(!seen.has(k)){seen.add(k);const l=LATER.find(x=>x[0]===k);if(l){out.found.push(k);if(yearsOn()<l[3])out.early++;if(!l[2].every(has))out.order++}}
-    for(const l of S.log)logs.add(l.t);if(S.war)out.fell=Math.max(out.fell,S.war.lost)}
+    for(const l of S.log)logs.add(l.t);if(S.radio){for(const l of S.radio.lines)aired.add(l)}if(Object.values(S.homes).some(v=>!(v>=0&&v<=1)))out.homesBad++;if(S.war)out.fell=Math.max(out.fell,S.war.lost)}
   for(const f of S.firms){firms.add(f.id);if(S.people.every(p=>p.id!==f.owner||!p.alive)||!(f.coins>=-1e-6)||!(f.debt>=0)||!(f.size>=0))out.firmsBad++}for(const id of hadFirms)if(!S.firms.some(f=>f.id===id))out.folded++;hadFirms=S.firms.map(f=>f.id);
   if(S.bank&&(!(S.bank.coins>=-1e-6)||Math.abs(S.bank.lent-S.firms.reduce((n,f)=>n+f.debt,0))>1))out.bankBad++;if(S.paper)for(const l of S.paper.lines)pages.add(l);if(!(S.more>=0)||S.towns.some(t=>!(t.more>=0)))out.cityBad++;
   const f=everyone();out.least=Math.min(out.least,alive().length);if(worldPop()!==S.census.base+S.census.born+S.census.came-S.census.died)out.lost++;
@@ -184,11 +184,11 @@ for(let leap=0;leap<42;leap++){S.star.born-=Math.round(44*365.25);{const a=alive
     if(S.shops.some(x=>!byId(x.owner)||!byId(x.owner).alive))out.ghosts++;if(new Set(S.shops.map(x=>x.slot)).size!==S.shops.length||S.shops.some(x=>!(x.slot>=0&&x.slot<9)))out.slots++}
   if(S.realms.length&&(!realmOf(S.realm)||S.towns.some(t=>!realmOf(t.realm))||S.realms.some(r=>!lands(r).length||!rulerOf(r))))out.realms++;
   for(const p of S.people)if(p.alive&&p.mate){const m=byId(p.mate);if(m&&kin(p,m))out.close++}}
-out.year=Math.round(yearsOn());out.firms=firms.size;out.city=cityOf();out.others=S.towns.map(t=>cityOf(t));out.rails=S.towns.filter(t=>t.rail).length;out.paper=S.paper&&S.paper.name;out.pages=pages.size;out.print=[...pages].join('\\n');out.wars=S.wars;out.opened=out.opened.size;out.price=S.money&&JSON.stringify(S.money.price);out.shops=S.shops.length;out.built=S.built;out.era=ERAS[eraNow()][0];out.nan=JSON.stringify(S).includes('null,null')||Object.values(S.store).some(x=>!(x.g>=0));
-out.birth=told()===scenes;const known=new Set([...Object.values(FEASTS),CHURCH,REACHED(S.place||'the valley'),...S.towns.map(t=>REACHED(t.name))]);const mine=[...logs].filter(t=>!sacred(t)&&!known.has(t)&&!/ Genna[ .]/.test(t)&&!/others go down to the water and are baptised\\.$/.test(t));out.quiet=JSON.stringify([LATER,QUARREL,SHOP,WANT,COIN,TELL,WARE,PAPERS,Object.keys(BUILD).filter(k=>k!=='church')]);out.said=mine.join('\\n');
+out.year=Math.round(yearsOn());out.firms=firms.size;out.city=cityOf();out.others=S.towns.map(t=>cityOf(t));out.rails=S.towns.filter(t=>t.rail).length;out.paper=S.paper&&S.paper.name;out.pages=pages.size;out.print=[...pages].join('\\n');out.homes=S.homes;out.aired=aired.size;out.air=[...aired].join('\\n');out.wars=S.wars;out.opened=out.opened.size;out.price=S.money&&JSON.stringify(S.money.price);out.shops=S.shops.length;out.built=S.built;out.era=ERAS[eraNow()][0];out.nan=JSON.stringify(S).includes('null,null')||Object.values(S.store).some(x=>!(x.g>=0));
+out.birth=told()===scenes;const known=new Set([...Object.values(FEASTS),CHURCH,REACHED(S.place||'the valley'),...S.towns.map(t=>REACHED(t.name))]);const mine=[...logs].filter(t=>!sacred(t)&&!known.has(t)&&!/ Genna[ .]/.test(t)&&!/others go down to the water and are baptised\\.$/.test(t));out.quiet=JSON.stringify([LATER,QUARREL,SHOP,WANT,COIN,TELL,WARE,PAPERS,HOMEHAS,HALF,WORKAT,Object.keys(BUILD).filter(k=>k!=='church')]);out.said=mine.join('\\n');
 const text=JSON.stringify(S);out.kb=Math.round(text.length/1024);out.same=JSON.stringify(repair(JSON.parse(text)))===text;
-/* a world saved before there was money opens too */const old=JSON.parse(${JSON.stringify(c.text)});for(const k of['money','shops','realms','realm','war','wars'])delete old[k];for(const k of['more','firms','bank','paper'])delete old[k];for(const k of['press','bank','factory','rail','hospital'])delete old.built[k];for(const t of old.towns)for(const k of['more','rail','top'])delete t[k];for(const p of old.people)delete p.coins;for(const t of old.towns)delete t.realm;for(const k of['forge','school','mill','stone','wall','castle'])delete old.built[k];delete old.goods.iron;
-S=repair(old);sum={};const n=worldPop();advance(60);out.older=S.shops.length===0&&S.money===null&&S.built.forge===0&&S.people.every(p=>p.coins===0)&&worldPop()>0&&n>0&&S.firms.length===0&&S.more===0&&S.built.factory===0;out.forced=forced;out}`);
+/* a world saved before there was money opens too */const old=JSON.parse(${JSON.stringify(c.text)});for(const k of['money','shops','realms','realm','war','wars'])delete old[k];for(const k of['more','firms','bank','paper','homes','radio'])delete old[k];for(const k of['store','power','cinema','mast','press','bank','factory','rail','hospital'])delete old.built[k];for(const t of old.towns)for(const k of['more','rail','top'])delete t[k];for(const p of old.people)delete p.coins;for(const t of old.towns)delete t.realm;for(const k of['forge','school','mill','stone','wall','castle'])delete old.built[k];delete old.goods.iron;
+S=repair(old);sum={};const n=worldPop();advance(60);out.older=S.shops.length===0&&S.money===null&&S.built.forge===0&&S.people.every(p=>p.coins===0)&&worldPop()>0&&n>0&&S.firms.length===0&&S.more===0&&S.built.factory===0&&S.built.power===0&&S.radio===null&&!Object.keys(S.homes).length;out.forced=forced;out}`);
 console.log('  Year ' + e.year + ', "' + e.era + '": ' + e.found.join(', ') + '. Never fewer than ' + e.least + ' people in the valley, ' + e.wars + ' wars.');
 check(e.never && !e.before, 'nothing new is invented before the birth');
 check(e.found.length === run('LATER.length') && !e.early && !e.order, 'all ' + e.found.length + ' inventions come, none before its year or before what it needs');
@@ -212,6 +212,13 @@ check(!e.bankBad, 'the bank never pays out more than it has, and knows what it l
 check(['press', 'bank', 'factory', 'rail', 'hospital'].every(k => e.built[k]) && e.rails > 0, 'they build a press, a bank, factories, a hospital and a railway to ' + e.rails + ' towns');
 check(e.pages > 5 && !run('NOTYET').test(e.print) && !/Genna|birth of/.test(e.print), 'the newspaper tells what happened, and nothing holy (' + e.pages + ' stories)');
 check(e.kb < 700, 'the saved world stays small enough to keep');
+
+console.log('Electricity and cities');
+console.log('  Homes that have them: ' + Object.entries(e.homes).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(', ') + '.');
+check(e.city > 1e5, 'the city passes 100,000 people');
+check(['store', 'power', 'cinema', 'mast'].every(k => e.built[k]), 'they build a department store, a power station, a cinema and a radio station');
+check(!e.homesBad && ['light', 'phone', 'car', 'radio', 'cold'].every(k => e.homes[k] > .1), 'light, telephones, cars, radios and cold boxes spread from home to home');
+check(e.aired > 5 && !run('NOTYET').test(e.air) && !/Genna|birth of|Timkat|Fasika|church/i.test(e.air), 'the radio tells what happened, and nothing holy (' + e.aired + ' lines)');
 
 console.log('The timeline');
 const line = run(`{const get=()=>JSON.stringify(S.when);newWorld();const start=[eraNow(),get()],days=[];let back=0,last=0;

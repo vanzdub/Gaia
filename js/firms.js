@@ -7,8 +7,8 @@ const cityOf=t=>t?t.folk.length+t.more:S.people.filter(p=>p.alive).length+S.more
 /* ---------- the growing city ---------- */
 /* how many a place could feed and house, beyond those we know by name */
 function room(t){const pull=t?.18+(t.id*37%50)/100:1,rail=t?t.rail:S.towns.some(x=>x.rail);
-  return((has('farm')?500:0)+(has('factory')?7000:0)+(rail?16000:0)+(has('gas')?4000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
-const MARKS=[1e3,5e3,1e4,25e3,5e4];
+  return((has('farm')?500:0)+(has('factory')?7000:0)+(rail?16000:0)+(has('gas')?4000:0)+(S.built.power?38000:0)+(has('tall')?26000:0)+(has('line')?40000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
+const MARKS=[1e3,5e3,1e4,25e3,5e4,1e5,2e5];
 /* once a month */
 function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
     if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<110)continue;o.more=20;
@@ -16,7 +16,7 @@ function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const 
     const rate=(has('factory')?.058:.03)-(has('factory')&&!has('clean')?.006:0),was=n;
     o.more=Math.max(20,Math.round(n*(1+rate/12*(1-n/most))+(R()-.5)*Math.sqrt(n)*.3+R()*.9));
     for(const k of MARKS)if(was<k&&o.more>=k&&!(o.top>=k)){o.top=k;const text=(t?t.name:S.place||'The city')+' now has more than '+k.toLocaleString('en')+' people.';
-      if(!t)turning(text+({1e3:' Most of them live in rows of new houses.',1e4:' On some streets nobody knows their neighbours.'}[k]||''));else if(k>=5e3)great(text)}}
+      if(!t)turning(text+({1e3:' Most of them live in rows of new houses.',1e4:' On some streets nobody knows their neighbours.',1e5:' At night its lights can be seen from the far side of the lake.'}[k]||''));else if(k>=5e3)great(text)}}
   /* a town whose old families have died out still has its streets: some who live there are now known by name */
   for(const t of S.towns)if(t.folk.length<12&&t.more>60){for(let i=0;i<5;i++){const w=person('f',(20+R()*8)*365|0,nameNew('f')),m=person('m',w.age+R()*900|0,nameNew('m'));pair(w,m);for(const p of[w,m])t.folk.push({id:p.id,name:p.name,sex:p.sex,age:p.age,par:[],gran:[],mate:p.mate,preg:0,bel:-1,word:0})}t.more-=10;S.census.came+=10}}
 
@@ -25,18 +25,21 @@ function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const 
    S.money.city is what the people of the streets hold between them, all towns together. */
 /* what it is, what it sells, the word in its name, what must be known, how much of it people want, how many such companies there may be */
 const WARE={trade:['Trading company','salt, cloth and spices from far away','Trading','company',1,2],print:['Printing house','books and newspapers','Press','print',.6,2],cloth:['Cloth works','cloth','Cloth','company',1.5,3],iron:['Iron works','iron and tools','Iron','company',1.2,2],pots:['Pottery works','cups and plates','Pottery','company',.8,2],
-  food:['Food works','flour, bread and tinned fish','Foods','factory',1.6,3],engine:['Engine works','steam engines','Engines','factory',1.1,2],gas:['Gas company','light for streets and houses','Gas','gas',.8,1],soap:['Soap works','soap','Soap','clean',.6,2],rail:['Railway company','journeys by train','Railway','rail',1.7,1]};
+  food:['Food works','flour, bread and tinned fish','Foods','factory',1.6,3],engine:['Engine works','steam engines','Engines','factory',1.1,2],gas:['Gas company','light for streets and houses','Gas','gas',.8,1],soap:['Soap works','soap','Soap','clean',.6,2],rail:['Railway company','journeys by train','Railway','rail',1.7,1],
+  store:['Department store','everything under one roof','Store','store',1.5,2],phone:['Telephone company','calls from house to house','Telephone','phone',.9,1],power:['Power company','electric light','Electric','power',1.6,1],car:['Car works','cars','Motors','car',1.8,3],film:['Picture company','moving pictures','Pictures','film',.7,2],radio:['Radio works','radios and lamps','Radio','radio',.9,2]};
+/* how much people want it now: gaslight goes out as electric light comes in, and few can buy a car until many are made */
+const wanted=k=>WARE[k][4]*(k==='gas'?1-homesWith('light')*.9:k==='car'&&!has('line')?.35:1);
 /* names the people give them. Nothing here is a real company. */
 const TITLE='Three Hills|Old Lake|Tall Pine|Long Road|Stone Bridge|Early Bell|Far Shore|Quiet Water|High Field|First Fire|Copper Moon|Two Rivers|Wide Valley|Open Gate'.split('|');
 const firmOf=p=>S.firms.find(f=>f.id===p.firm),ownFirm=p=>S.firms.find(f=>f.owner===p.id);
-const wage=()=>has('factory')?8:5.5,output=()=>has('factory')?14:9;
-const MACHINE=['cloth','iron','pots','food','engine','soap'];
+const wage=()=>has('line')?10:has('factory')?8:5.5,output=()=>has('line')?17.5:has('factory')?14:9;
+const MACHINE=['cloth','iron','pots','food','engine','soap','car','radio'];
 /* is it a company with chimneys? */
 const smokes=f=>has('factory')&&MACHINE.includes(f.kind);
 function firmName(kind,p){const word=WARE[kind][2],taken=new Set(S.firms.map(f=>f.name)),kids=S.people.filter(q=>q.alive&&q.par.includes(p.id)),k=R(),list=TITLE.map(t=>t+' '+word).filter(n=>!taken.has(n));
   const own=p.name+(k<.12&&kids.length>1?' and '+(kids.every(q=>q.sex==='f')?'Daughters':kids.every(q=>q.sex==='m')?'Sons':'Family'):' '+word);return kind==='rail'?(S.place||'Valley')+' Railway':k<.5&&!taken.has(own)||!list.length?own:pickOne(list)}
-function openFirm(live,only){const n=k=>S.firms.filter(f=>f.kind===k).length,kinds=Object.keys(WARE).filter(k=>(only?k===only:k!=='rail')&&has(WARE[k][3])&&n(k)<WARE[k][5]);if(!kinds.length)return null;
-  const kind=kinds.sort((a,b)=>n(a)*2-WARE[a][4]-(n(b)*2-WARE[b][4])+(R()-.5))[0],able=live.filter(p=>p.alive&&adult(p)&&p.age<60*365&&p.id!==S.leader&&!shopOf(p)&&!ownFirm(p)&&p.job!=='soldier');
+function openFirm(live,only){const n=k=>S.firms.filter(f=>f.kind===k).length,kinds=Object.keys(WARE).filter(k=>!(k==='gas'&&homesWith('light')>.1)&&(only?k===only:k!=='rail')&&has(WARE[k][3])&&n(k)<WARE[k][5]);if(!kinds.length)return null;
+  const kind=kinds.sort((a,b)=>n(a)*2-wanted(a)-(n(b)*2-wanted(b))+(R()-.5))[0],able=live.filter(p=>p.alive&&adult(p)&&p.age<60*365&&p.id!==S.leader&&!shopOf(p)&&!ownFirm(p)&&p.job!=='soldier');
   const p=able.filter(p=>p.coins>=40).length?pickOne(able.filter(p=>p.coins>=40)):only&&able.length?pickOne(able):null;if(!p)return null;
   const put=Math.min(p.coins,40),f={id:S.nid++,name:firmName(kind,p),kind,owner:p.id,d:S.day,coins:put,debt:0,size:6,towns:[0],liked:1,sales:0,low:0};p.coins-=put;S.firms.push(f);p.job='owner';p.deeds++;lend(f,120);
   if(kind==='rail')f.towns.push(...S.towns.filter(t=>t.rail).map(t=>t.id));
@@ -66,9 +69,9 @@ function business(live){const m=S.money;if(!m)return;const people=everyoneElse()
   m.trade=clamp((m.trade||1)+(R()-.5)*.07+(1-(m.trade||1))*.04,.5,1.4);if(S.firms.length>3&&m.trade>.8&&R()<.0016){m.trade=.52;great('Trade stands still. The shops are full and nobody buys. It will be a hard year for every company.')}
   /* the well-off spend in the city, and everyone in the valley buys something there */
   let pool=m.city*.27*m.trade;m.city-=pool;for(const p of a){const c=Math.max(0,p.coins-10)*.03+Math.max(0,p.coins-300)*.06;p.coins-=c;pool+=c}
-  const kinds=Object.keys(WARE).filter(k=>has(WARE[k][3])),all=kinds.reduce((s,k)=>s+WARE[k][4],0),workers=S.firms.reduce((s,f)=>s+f.size,0),hands=people*.42+20,pull=f=>f.liked*Math.sqrt(f.size)*(.7+.3*f.towns.length),pay=wage(),make=output();
-  const mine=new Map();for(const p of a)if(p.job==='worker'){let f=firmOf(p);if(!f&&S.firms.length){f=S.firms.slice().sort((x,y)=>(smokes(y)?1:0)-(smokes(x)?1:0)||R()-.5)[0];p.firm=f.id}if(f)mine.set(f.id,[...(mine.get(f.id)||[]),p])}else if(p.firm)p.firm=0;
-  for(const f of S.firms.slice()){const same=S.firms.filter(x=>x.kind===f.kind),want=pool*WARE[f.kind][4]/all*pull(f)/same.reduce((s,x)=>s+pull(x),0);
+  const kinds=Object.keys(WARE).filter(k=>has(WARE[k][3])),all=kinds.reduce((s,k)=>s+wanted(k),0),workers=S.firms.reduce((s,f)=>s+f.size,0),hands=people*.42+20,pull=f=>f.liked*Math.sqrt(f.size)*(.7+.3*f.towns.length),pay=wage(),make=output();
+  const mine=new Map();for(const p of a)if(p.job==='worker'){let f=firmOf(p);if(!f&&S.firms.length){f=S.firms.slice().sort((x,y)=>(smokes(y)?1:0)-(smokes(x)?1:0)+(has('power')?(R()-.5)*3:0)||R()-.5)[0];p.firm=f.id}if(f)mine.set(f.id,[...(mine.get(f.id)||[]),p])}else if(p.firm)p.firm=0;
+  for(const f of S.firms.slice()){const same=S.firms.filter(x=>x.kind===f.kind),want=pool*wanted(f.kind)/all*pull(f)/same.reduce((s,x)=>s+pull(x),0);
     f.want=want;}
   const same=f=>S.firms.filter(x=>x.kind===f.kind).length;
   for(const f of S.firms.slice()){const got=Math.min(f.want,f.size*make);pool-=got;f.coins+=got;f.sales=got;
@@ -89,19 +92,21 @@ function business(live){const m=S.money;if(!m)return;const people=everyoneElse()
   /* what nobody was there to sell stays in people's purses */
   m.city+=pool;
   if(has('rail')&&S.towns.some(t=>t.rail)&&!S.firms.some(f=>f.kind==='rail'))openFirm(a,'rail');
-  const most=has('factory')?Math.min(14,5+Math.floor(Math.log2(1+people/250)*1.4)):3;if(S.firms.length<most&&R()<(S.firms.length?.05:.2)*m.trade)openFirm(a)}
+  const most=has('factory')?Math.min(has('power')?20:14,5+Math.floor(Math.log2(1+people/250)*1.4)):3;if(S.firms.length<most&&R()<(S.firms.length?.05:.2)*m.trade)openFirm(a)}
 
 /* ---------- the newspaper ----------
    It prints what really happened. Its lines come from the journal, never from the AI, and nothing holy is ever in it. */
 const PAPERS='Lantern|Messenger|Morning Bell|Town Crier|Lake Post|Window'.split('|');
 function firstPaper(){S.paper={name:'The '+(S.place?S.place+' ':'')+pickOne(PAPERS),n:0,d:S.day,lines:[],price:''}}
-function printPaper(){const q=S.paper,m=S.money;if(!q||!m)return;const first=t=>t.split(/(?<=[.!?”]) /)[0],dull=/^(The past month|Spring|Summer|Autumn|Winter|Word from|While you were away|News of|It is Genna|One year has)/,fresh=S.log.filter(l=>l.d>S.day-31&&!l.ai&&!l.holy&&!dull.test(l.t)&&!NOTYET.test(l.t)),big=new Set(S.chron.filter(c=>c.d>S.day-31).map(c=>c.t));
-  const seen=[],lines=[];for(const l of fresh.sort((x,y)=>big.has(y.t)-big.has(x.t))){const t=first(l.t);if(!seen.includes(t)&&t.length<150){seen.push(t);lines.push(t)}if(lines.length>2)break}
+/* what the journal says happened this month, the great things first. Nothing from the AI, and nothing holy. */
+function headlines(most,long=150){const first=t=>t.split(/(?<=[.!?”]) /)[0],dull=/^(The past month|Spring|Summer|Autumn|Winter|Word from|While you were away|News of|It is Genna|One year has)/,fresh=S.log.filter(l=>l.d>S.day-31&&!l.ai&&!l.holy&&!dull.test(l.t)&&!NOTYET.test(l.t)),big=new Set(S.chron.filter(c=>c.d>S.day-31).map(c=>c.t));
+  const seen=[],lines=[];for(const l of fresh.sort((x,y)=>big.has(y.t)-big.has(x.t))){const t=first(l.t);if(!seen.includes(t)&&t.length<long){seen.push(t);lines.push(t)}if(lines.length>=most)break}return lines}
+function printPaper(){const q=S.paper,m=S.money;if(!q||!m)return;const lines=headlines(3);
   if(!lines.length)lines.push(pickOne(['A quiet month. Nobody complained.','The lake is calm, and so are we.','Lost: one brown goat. She answers to no name.','A reader asks when the road will be mended.']));
   const up=m.price.food/m.was.food-1;q.n++;q.d=S.day;q.lines=lines;q.price='Food for a week costs '+m.price.food.toFixed(1)+' '+m.coin+'s'+(up>.08?', more than last winter':up<-.08?', less than last winter':'')+'.'}
 
 /* every day once machines are near */
-function industry(live){const d=S.day%30;if(d===12)cities();if(d===21&&(has('farm')||has('bank')))business(S.people.filter(p=>p.alive));if(d===1&&has('news'))printPaper()}
+function industry(live){const d=S.day%30;if(d===12)cities();if(d===21&&(has('farm')||has('bank')))business(S.people.filter(p=>p.alive));if(d===1&&has('news'))printPaper();if(d===16&&has('power'))electric()}
 /* what a new invention of this age sets in motion */
 function machineAge(k,p){if(k==='bank')openBank(p);if(k==='news')firstPaper()}
 /* a railway to the next town is finished */
