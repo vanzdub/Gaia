@@ -38,12 +38,23 @@ Step 2, beliefs, writing and roads:
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
 
+The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/eras.js`; eras that are not built yet have no moments. `S.when` keeps the days.
+
+Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
+- Nothing new is invented before the birth. After it, thirteen inventions come at about the pace of real history: iron, wheels, coins, shops, crowns, laws, schools, mills, stone building, castles, paper, clocks and the compass. The list with its years is `LATER`. At 1 year every second, modern times are about 35 minutes away.
+- Coins get a name and only change hands: what everyone holds together always equals `S.money.made`. People are paid for what they make, spend part of it each month, and leave the rest to their family. A share goes to the common chest. Prices follow what is scarce and rise in a war.
+- Up to nine shops, owned by townspeople, passed on to a partner or child, and closed when they fail. No real brands. The Money tab shows prices, shops and who has the most.
+- Kings and queens, handed down in the family, over one town or several. Towns break away or change hands. Wars come about once in a century for each kingdom. They are told in the journal with their dead and never shown up close; those who fall are real people of these towns.
+- In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a wall with gates, a castle, crowns and helmets.
+- Genna is still kept, and nothing new is said about Jesus. There are no churches yet: they need his life, the cross and the resurrection first.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
 ### 3. The birth of Christ
 See below.
-### 4. The era after, on toward modern times
+### 4. The eras after, on toward modern times
+Stage 1 is built. Still to come, one stage at a time and only when the owner says so: machines and factories, electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection have a plan of their own, written with the same care, and are best told before the machines.
 
 ## The birth of Christ
 The one event in this world that is meant to happen.

@@ -7,10 +7,12 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/earthmap.js` and `js/earthpic.js`: the real Earth, as a small map for the life rules and as pictures for the globe. Made by `tools/make_earth.py`; never edit them by hand, and do not print them (they are large).
 - `js/terrain.js`: noise, and reading the Earth map (where is land, where can people live). `js/space.js` repeats the same noise in its shader, so change both together.
 - `js/life.js`: bodies, food, illness, birth, discovery, stories, belief, other towns, calendar and clock. No drawing.
+- `js/eras.js`: everything after the birth: inventions, money, shops, kingdoms, wars, and the timeline (`ERAS`). No drawing.
 - `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
 - `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
+- `js/town.js`: how the later buildings look: shops, stone houses, smithy, school, mill, wall, castle, carts.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/main.js`: camera, screen controls and the main loop.
 
@@ -18,7 +20,7 @@ The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole ho
 
 ## Rules
 - Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
-- Run `node tests/life.test.js` after any change to `js/life.js`.
+- Run `node tests/life.test.js` after any change to `js/life.js` or `js/eras.js`.
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - No births between close relatives. That is why strangers arrive.
 - AI calls use the owner's plan. Keep them to at most one every 45 seconds.

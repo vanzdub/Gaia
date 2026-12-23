@@ -98,7 +98,7 @@ function plotTown(){const used=[[0,0,6.5]],lane=(x,z,r)=>z<-16&&Math.abs(x-z*.45
   for(let i=12;i<HOMES;i++){const a=i*2.4,r=19+Math.sqrt(i-11)*5;home.push(put(Math.cos(a)*r,Math.sin(a)*r,2.9))}
   let z=-15;while(z>-95&&ground(-24,z)>.35)z-=.5;P.docks={x:-24,z:z+1.5,r:2,turn:0};
   /* newer buildings take what ground is left, so nothing older moves */
-  P.shrine={...put(-30,-14,5.5),r:3.2};return P}
+  P.shrine={...put(-30,-14,5.5),r:3.2};plotLater(P,put,used);return P}
 const box=(w,h,d,x=0,y=0,z=0)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),pole=(r,h,x,y,z)=>new THREE.CylinderGeometry(r,r*1.15,h,6).translate(x,y,z);
 /* a pitched roof with its ridge along z */
 function gable(w,h,d,y,x=0){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(x,y,-d/2)}
@@ -132,7 +132,7 @@ const Shape={};const shape=k=>Shape[k]||(Shape[k]=SHAPE[k]());
 Land.clearFor=function(a,r){const k=a.x.toFixed(1)+a.z.toFixed(1);if(this.cleared.has(k))return;this.cleared.add(k);const none=new THREE.Matrix4().makeScale(0,0,0);
   for(const[I,list,pad]of this.plants){let hit=false;list.forEach((o,i)=>{if(Math.abs(o.x-a.x)<r+pad&&Math.hypot(o.x-a.x,o.z-a.z)<r+pad){I.setMatrixAt(i,none);hit=true}});if(hit)I.instanceMatrix.needsUpdate=true}
   this.bushes=this.bushes.filter(o=>Math.hypot(o.x-a.x,o.z-a.z)>r+.4)};
-Land.drawTown=function(){const b=S.built,s=S.site,stage=s?Math.min(3,Math.floor(s.done/s.need*4)):0,far=s&&s.k==='road'?Math.min(11,Math.floor(s.done/s.need*12)):0,key=[...Object.values(b),far,S.towns.map(t=>t.id+'-'+t.road).join('/'),s&&s.k,stage,has('fire'),has('drying'),has('pottery'),has('herding')].join();if(key===this.key)return;this.key=key;
+Land.drawTown=function(){const b=S.built,s=S.site,stage=s?Math.min(3,Math.floor(s.done/s.need*4)):0,far=s&&(s.k==='road'||s.k==='wall')?Math.min(11,Math.floor(s.done/s.need*12)):0,key=[...Object.values(b),far,S.towns.map(t=>t.id+'-'+t.road).join('/'),s&&s.k,stage,has('fire'),has('drying'),has('pottery'),has('herding'),has('wheel'),S.shops.map(x=>x.slot+x.kind).join('/')].join();if(key===this.key)return;this.key=key;
   const c=this.camp,P=this.plots;for(const m of[...c.children]){c.remove(m);if(m.isInstancedMesh)m.dispose();else if(m.userData.own)m.geometry.dispose();if(m.isSprite)m.material.dispose()}this.flames=null;this.smoke=[];this.rising=null;this.boats=[];this.goats=[];this.solid=has('fire')?[[0,0,.85]]:[];
   const turn=a=>a.turn!=null?a.turn:Math.atan2(a.z,-a.x),at=(m,x,z,r=0)=>{m.position.set(x,ground(x,z),z);m.rotation.y=r;c.add(shadow(m));return m},own=l=>{const m=new THREE.Mesh(join(l),paint('plain'));m.userData.own=1;return m};
   const many=(k,list,m=paint('rock'))=>{if(!list.length)return;const I=new THREE.InstancedMesh(k.isBufferGeometry?k:shape(k),m,list.length),o=new THREE.Object3D();list.forEach((a,i)=>{o.position.set(a.x,ground(a.x,a.z),a.z);o.rotation.y=turn(a);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.frustumCulled=false;c.add(m===this.glow?I:shadow(I))};
@@ -142,36 +142,41 @@ Land.drawTown=function(){const b=S.built,s=S.site,stage=s?Math.min(3,Math.floor(
   if(has('drying')){const l=[-1,1].map(s=>[new THREE.CylinderGeometry(.04,.05,1.7,6).translate(s,.85,0),0x6b5140]);l.push([new THREE.CylinderGeometry(.03,.03,2.2,6).rotateZ(1.571).translate(0,1.6,0),0x6b5140]);for(let i=0;i<6;i++)l.push([box(.18,.5,.04,-.8+i*.32,1.32,0),0x9c4f3c]);at(own(l),-4.6,2,.6)}
   if(has('pottery'))for(let i=0;i<4;i++)at(own([[lathe([[0,0],[.14,.02],[.24,.22],[.2,.42],[.12,.5],[.15,.56]]),0xa85f3c]]),2.6+i*.5,2.6+(i%2)*.4);
   /* homes: brick houses take the place of the oldest huts */
-  const homes=P.home.slice(0,b.home),huts=homes.slice(b.brick+(s&&s.k==='brick'&&stage?1:0));homes.forEach(a=>{this.clearFor(a,2.6);this.solid.push([a.x,a.z,2.2])});many('home',huts);many('brick',homes.slice(0,b.brick));
+  const homes=P.home.slice(0,b.home),busy=s&&stage&&(s.k==='brick'||s.k==='stone')?b[s.k]:-1,shops=S.shops.filter(x=>x.slot<b.home),taken=new Set(shops.map(x=>x.slot)),of=(from,to)=>homes.filter((_,i)=>i>=from&&i<to&&i!==busy&&!taken.has(i));
+  const stones=of(0,b.stone),bricks=of(b.stone,b.brick),huts=of(b.brick,b.home);homes.forEach(a=>{this.clearFor(a,2.6);this.solid.push([a.x,a.z,2.2])});many('home',huts);many('brick',bricks);many('stone',stones);
+  for(const k in AWNING)many('shop-'+k,shops.filter(x=>x.kind===k).map(x=>homes[x.slot]));
   this.glow=this.glow||new THREE.MeshBasicMaterial({color:0xff9238,transparent:true,opacity:0});
   const face=(w,h,x,y,z)=>[new THREE.PlaneGeometry(w,h).rotateY(1.571).translate(x,y,z),0xffffff];Shape.hutGlow=Shape.hutGlow||join([[new THREE.SphereGeometry(.625,12,8).scale(.5,1.25,1).translate(1.62,.35,0),0xffffff]]);Shape.houseGlow=Shape.houseGlow||join([face(.5,.5,1.62,1.45,1.25),face(.5,.5,1.62,1.45,-1.25)]);
-  many(Shape.hutGlow,huts,this.glow);many(Shape.houseGlow,homes.slice(0,b.brick),this.glow);
+  many(Shape.hutGlow,huts,this.glow);many(Shape.houseGlow,bricks,this.glow);Shape.tallGlow=Shape.tallGlow||join([[1.1,1.35],[1.1,-1.35],[2.95,1.2],[2.95,0],[2.95,-1.2]].map(([y,z])=>face(.5,.66,1.71,y,z)));many(Shape.tallGlow,stones,this.glow);Shape.shopGlow=Shape.shopGlow||join([face(1.8,1,1.59,1.45,.65),face(.6,.7,1.88,3.5,1.25),face(.6,.7,1.88,3.5,-1.25)]);many(Shape.shopGlow,shops.map(x=>homes[x.slot]),this.glow);
   if(has('fire'))homes.filter((_,i)=>i%4===0).slice(0,8).forEach((a,i)=>{for(let j=0;j<4;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:Space.dot,color:0xd4d6d8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:ground(a.x,a.z)+2.9,o:j/4+i*.13};c.add(m);this.smoke.push(m)}});
   for(const k of['well','granary','workshop','market','hall','docks','shrine'])if(b[k]){const m=one(k,P[k]);if(k==='docks')m.position.y=0}
   if(b.docks)for(const[x,z,r]of[[1.8,-9,.1],[-1.9,-12,-.15]]){const m=shadow(new THREE.Mesh(shape('boat'),paint('plain')));m.position.set(P.docks.x+x,.22,P.docks.z+z);m.rotation.y=r;c.add(m);this.boats.push(m)}
   if(has('herding')){one('pen',P.pen);this.solid.pop();for(let i=0;i<6;i++){const m=shadow(new THREE.Mesh(shape('goat'),paint('plain')));m.userData={a:i*1.05,r:.8+(i%3)*.8};c.add(m);this.goats.push(m)}}
-  this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);
+  this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);this.drawLater(c,{one,many});
   /* fields */
   const wheat=[];P.field.slice(0,b.field).forEach((a,k)=>{this.clearFor(a,a.r);for(let i=0;i<340;i++){const x=a.x-4.4+(i%20)*.45+R()*.12,z=a.z-5+Math.floor(i/20)*.62;if(ground(x,z)>1&&!homes.some(h=>Math.hypot(h.x-x,h.z-z)<2.4))wheat.push([x,z])}});
   if(wheat.length){const m=Paint.wheat||(Paint.wheat=new THREE.MeshLambertMaterial({color:0xe0bd55}));Shape.stalk=Shape.stalk||new THREE.ConeGeometry(.045,1,5).translate(0,.5,0);const I=new THREE.InstancedMesh(Shape.stalk,m,wheat.length),o=new THREE.Object3D();wheat.forEach(([x,z],i)=>{o.position.set(x,ground(x,z),z);o.rotation.set(.1,R()*6,.08);o.scale.setScalar(1+R()*.24);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.frustumCulled=false;c.add(shadow(I))}
   /* whatever is going up now: a frame of poles, timber beside it, and the building rising inside */
-  this.siteAt=null;if(s){const a=s.k==='home'?P.home[b.home]:s.k==='brick'?P.home[b.brick]:s.k==='field'?P.field[b.field]:s.k==='road'?this.roadEnd:P[s.k];if(a){this.siteAt=a;this.clearFor(a,a.r);const r=turn(a),w=s.k==='docks'?1.4:a.r*.8;this.logsAt=[a.x*(1-(a.r+.8)/Math.hypot(a.x,a.z)),a.z*(1-(a.r+.8)/Math.hypot(a.x,a.z))];if(s.k!=='road'){const f=at(new THREE.Mesh(shape('frame'),paint('plain')),a.x,a.z,r);f.scale.set(w,s.k==='field'?.6:1.4+stage*.55,w)}
+  this.siteAt=null;if(s){const a=s.k==='home'?P.home[b.home]:s.k==='brick'?P.home[b.brick]:s.k==='stone'?P.home[b.stone]:s.k==='wall'?{...P.wall[Math.floor(s.done/s.need*P.wall.length)%P.wall.length],r:1.8}:s.k==='field'?P.field[b.field]:s.k==='road'?this.roadEnd:P[s.k];if(a){this.siteAt=a;this.clearFor(a,a.r);const r=turn(a),w=s.k==='docks'?1.4:a.r*.8;this.logsAt=[a.x*(1-(a.r+.8)/Math.hypot(a.x,a.z)),a.z*(1-(a.r+.8)/Math.hypot(a.x,a.z))];if(s.k!=='road'){const f=at(new THREE.Mesh(shape('frame'),paint('plain')),a.x,a.z,r);f.scale.set(w,s.k==='field'?.6:1.4+stage*.55,w)}
     at(new THREE.Mesh(shape('logs'),paint('plain')),...this.logsAt,r+.6);
     /* the walls rise bit by bit: everything above a moving line is left out */
-    if(SHAPE[s.k]&&(s.k!=='brick'||stage)){Paint.rise=Paint.rise||mat({side:THREE.DoubleSide},'rise');const m=at(new THREE.Mesh(shape(s.k),Paint.rise),a.x,a.z,r);if(s.k==='docks')m.position.y=0;m.castShadow=false;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const y=m.position.y;this.rising=[y-.1,y+g.boundingBox.max.y+.05];this.G.uRise.value=lerp(...this.rising,s.done/s.need)}}}};
+    if(SHAPE[s.k]&&(s.k!=='brick'&&s.k!=='stone'||stage)){Paint.rise=Paint.rise||mat({side:THREE.DoubleSide},'rise');const m=at(new THREE.Mesh(shape(s.k),Paint.rise),a.x,a.z,r);if(s.k==='docks')m.position.y=0;m.castShadow=false;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const y=m.position.y;this.rising=[y-.1,y+g.boundingBox.max.y+.05];this.G.uRise.value=lerp(...this.rising,s.done/s.need)}}}};
 /* ---- people ---- */
 const DRAWN=()=>innerWidth<760?16:34; /* the most people drawn at once; the rest live on in the numbers */
 const dress=p=>genna()&&p.word>0?3:has('weaving')?2:has('clothing')?1:0; /* white for Genna */
+/* the same, with a crown (10) or a soldier's helmet (20) */
+const look=p=>dress(p)+(crowned()&&p.id===S.leader?10:p.job==='soldier'&&adult(p)?20:0)+(has('shops')?.5:0);
 const SKIN=[0xa06a47,0xb07a55,0x8c5a3c,0xba8560];
 function lathe(pts,seg=12){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),seg)}
-Land.figure=function(p){const g=new THREE.Group(),b=new THREE.Group(),f=p.sex==='f',sk=SKIN[p.id%4],hair=[0x1d1512,0x2a1a12,0x3a2417][p.id%3],hide=dress(p)===3?0xf3efe4:has('weaving')?[0xb9a27c,0x7d6a86,0x5f7f88,0xa8664a][p.id%4]:has('clothing')?0x8a6642:0x6f7a3c,m=paint('plain'),M=(l)=>shadow(new THREE.Mesh(join(l),m));g.add(b);
+Land.figure=function(p){const g=new THREE.Group(),b=new THREE.Group(),f=p.sex==='f',sk=SKIN[p.id%4],hair=[0x1d1512,0x2a1a12,0x3a2417][p.id%3],hide=dress(p)===3?0xf3efe4:look(p)>=20?0x7c2f35:has('shops')?[0x7a3b4a,0x35566b,0x8a6a2f,0x4d6b45,0x5d4a72,0xb09468][p.id%6]:has('weaving')?[0xb9a27c,0x7d6a86,0x5f7f88,0xa8664a][p.id%4]:has('clothing')?0x8a6642:0x6f7a3c,m=paint('plain'),M=(l)=>shadow(new THREE.Mesh(join(l),m));g.add(b);
   const torso=M([[lathe(f?[[.0,.86],[.155,.88],[.165,.96],[.115,1.12],[.14,1.28],[.15,1.36],[.06,1.44],[.05,1.52]]:[[.0,.86],[.135,.88],[.14,.98],[.135,1.12],[.175,1.3],[.185,1.38],[.07,1.46],[.06,1.54]]).scale(1,1,.72),sk],
     [lathe(f?[[.21,.62],[.2,.72],[.178,.9],[.13,1.12],[.158,1.28],[.162,1.37],[.13,1.40]]:has('clothing')?[[.2,.64],[.19,.74],[.158,.92],[.153,1.12],[.192,1.3],[.196,1.38],[.15,1.42]]:[[.2,.62],[.19,.72],[.158,.9],[.15,1.02]]).scale(1,1,.78),hide,(x,y,z)=>.78+.35*noise(x*20+9,y*9+9,z*20+9)]]);
   const head=M([[new THREE.SphereGeometry(.105,14,12).scale(.88,1.14,.95).translate(0,.1,0),sk],[new THREE.SphereGeometry(.118,14,10,0,6.284,0,1.75).scale(.93,1.1,1).rotateX(-.42).translate(0,.115,-.014),hair],[new THREE.SphereGeometry(.022,6,5).translate(0,.085,.1),sk],[new THREE.SphereGeometry(.011,6,5).translate(.036,.115,.092),0x17100c],[new THREE.SphereGeometry(.011,6,5).translate(-.036,.115,.092),0x17100c],
     ...(f?[[lathe([[.0,-.24],[.07,-.2],[.1,-.05],[.098,.12]]).scale(1,1,.55).translate(0,0,-.062),hair]]:[[new THREE.SphereGeometry(.066,10,8).scale(1,.62,.62).translate(0,-.002,.05),hair]])]);head.position.y=1.54;b.add(torso,head);
   const limb=(r1,r2,l,c)=>[new THREE.CylinderGeometry(r1,r2,l,9).translate(0,-l/2,0),c],ball=(r,y,c,z=0,s=1)=>[new THREE.SphereGeometry(r,9,7).scale(1,1,s).translate(0,y,z),c];
   const mk=(x,y,a,q,c,end)=>{const u=new THREE.Group();u.position.set(x,y,0);u.add(M([limb(a[0],a[1],q,c),ball(a[0],0,c)]));const l=new THREE.Group();l.position.y=-q;l.add(M([limb(a[1],a[2],q*.95,c),ball(a[1],0,c),end]));u.add(l);u.low=l;b.add(u);return u};
-  const w=f?.165:.205;g.userData={b,head,arm:[1,-1].map(s=>mk(s*w,1.36,[.046,.036,.026],.29,sk,ball(.036,-.31,sk))),leg:[1,-1].map(s=>mk(s*.075,.88,[.075,.052,.034],.42,sk,ball(.045,-.42,sk,.045,2.1))),x:0,z:0,yaw:0,wait:1+R()*3,ph:R()*6,act:'idle',carry:'',id:p.id,sex:p.sex,hide:dress(p)};
+  const w=f?.165:.205;g.userData={b,head,arm:[1,-1].map(s=>mk(s*w,1.36,[.046,.036,.026],.29,sk,ball(.036,-.31,sk))),leg:[1,-1].map(s=>mk(s*.075,.88,[.075,.052,.034],.42,sk,ball(.045,-.42,sk,.045,2.1))),x:0,z:0,yaw:0,wait:1+R()*3,ph:R()*6,act:'idle',carry:'',id:p.id,sex:p.sex,hide:look(p)};
+  if(look(p)%20>=10||look(p)>=20){const c=shadow(new THREE.Mesh(shape(look(p)%20>=10?'crown':'helmet'),m));c.position.y=look(p)%20>=10?.215:.1;head.add(c)}
   /* what they may have in their hands. Hidden until it is needed. */
   const kit=g.userData.kit={},hold=(k,to,x,y,z,rx=0)=>{const q=kit[k]=shadow(new THREE.Mesh(shape(k),m));q.position.set(x,y,z);q.rotation.x=rx;q.visible=false;to.add(q)};
   if(p.age>14*365){hold('mallet',g.userData.arm[1].low,0,-.3,.02);hold('genna',g.userData.arm[1].low,0,-.3,.02);hold('spear',b,-.27,1,.12);hold('rod',b,-.12,1.12,.34,.85);hold('log',b,-.2,1.53,0);hold('meat',b,-.2,1.52,0);hold('sack',b,0,1.2,-.2)}
@@ -189,7 +194,10 @@ Land.goal=function(p,me){const u=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r],h=hourNow(
   /* children chase each other */
   if(!adult(p)&&p.age>4*365&&R()<.94){const o=[...this.folk.values()].filter(g=>g.userData.id!==p.id&&g.scale.x<.95&&g.visible);if(o.length){const g=o[Math.floor(R()*o.length)].userData;if(Math.hypot(g.x,g.z)<30)return[g.x+(R()-.5)*3,g.z+(R()-.5)*3,'play']}return[...u(R()*6.28,4+R()*9),'play']}
   if(!adult(p))return big?[...u(R()*6.28,4+R()*8),R()<.4?'sit':'stand']:[...u(R()*6.28,1.9+R()*1.5),'sit'];
-  const pl=planOf(p);
+  const pl=planOf(p),shop=p.job==='shopkeeper'&&shopOf(p);
+  if(shop&&shop.slot<b.home&&R()<.85)return near(P.home[shop.slot],1.6,'stand');
+  if(pl==='teach'&&b.school)return near(P.school,3,'stand');
+  if(pl==='guard'){const g=this.gates&&this.gates.length&&R()<.6?this.gates[Math.floor(R()*this.gates.length)]:null;return g?[g[0]*.95+(R()-.5)*3,g[1]*.95+(R()-.5)*3,'stand']:b.castle?near(P.castle,4,'stand'):near(b.hall?P.hall:P.home[0],3,'stand')}
   if(pl==='fish'){if(b.docks)return[P.docks.x+(R()-.5)*7,P.docks.z+1+R()*2,'fish',[P.docks.x,-130]];for(let i=0;i<40;i++){const x=(R()-.5)*30,z=-15-i*2;if(ground(x,z)<.7)return[x,z+2.5,'fish',[x,z-20]]}}
   if(pl==='farm'){const a=has('herding')&&R()<.2?P.pen:P.field[Math.floor(R()*Math.max(1,b.field))];return[a.x+(R()-.5)*7,a.z+(R()-.5)*8,'crouch']}
   if(pl==='gather'&&this.bushes.length){const b=this.bushes[Math.floor(R()*this.bushes.length)];return[b.x+.9,b.z+.5,'crouch']}
@@ -198,7 +206,7 @@ Land.goal=function(p,me){const u=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r],h=hourNow(
   if(pl==='trade'&&this.roads&&this.roads.length&&me&&R()<.5){const q=this.roads[Math.floor(R()*this.roads.length)],i=Math.min(q.length-1,Math.floor(20+R()*30));me.carry='sack';return[q[i][0]+(R()-.5),q[i][1]+(R()-.5),'stand']}
   if(pl==='hunt'||pl==='explore')return[...u(R()*3.1,(big?40:22)+R()*22),'stand'];
   if(pl==='build')return this.siteAt?(me&&me.kit.log&&R()<.45?[this.logsAt[0]+(R()-.5)*1.6,this.logsAt[1]+(R()-.5)*1.6,'load',this.logsAt]:this.atSite()):[...u(R()*6.28,7+R()*5),'crouch'];
-  if(pl==='craft')return near(b.workshop?P.workshop:this.homeOf(p)||P.well,3,'crouch');
+  if(pl==='craft')return near(p.job==='smith'&&b.forge?P.forge:b.workshop?P.workshop:this.homeOf(p)||P.well,3,'crouch');
   if(pl==='trade'&&b.market)return[P.market.x+(R()-.5)*5,P.market.z+(R()-.5)*5,'stand'];
   if(pl==='care'&&b.home)return near(P.home[Math.floor(R()*b.home)],1.5,'stand');
   return[...u(R()*6.28,1.9+R()*1.5),pl==='experiment'?'crouch':'sit']};
@@ -208,8 +216,8 @@ Land.atSite=function(act='hammer'){const a=this.siteAt,t=Math.atan2(-a.z,-a.x)+(
 /* the level ground where Genna is played, and the ball */
 Land.green=function(){if(this.ballAt)return this.ballAt;let best=null,top=1e9;for(let i=0;i<300;i++){const a=i*2.4,r=8+Math.sqrt(i)*2.2,x=Math.cos(a)*r,z=Math.sin(a)*r,h=[[0,0],[6,0],[-6,0],[0,5],[0,-5]].map(([a,b])=>ground(x+a,z+b)),lo=Math.min(...h);if(lo<1.4)continue;
     const near=[...this.solid||[],...[this.plots.pen,...this.plots.field.slice(0,S.built.field)].map(a=>[a.x,a.z,a.r+1])].filter(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]+7).length+/* the oaks and pines */[...this.plants[0][1],...this.plants[1][1]].filter(o=>Math.hypot(o.x-x,o.z-z)<9).length,v=(Math.max(...h)-lo)*3+near*8+r*.05;if(v<top){top=v;best={x,z}}}return this.ballAt=best||{x:9,z:9}};
-const WAIT={game:.7,aim:1.3,throw:1.4,butcher:7,load:1.6,drop:1.2,play:.6};
-Land.then=function(u){const d=u.prey;
+const WAIT={pass:.01,game:.7,aim:1.3,throw:1.4,butcher:7,load:1.6,drop:1.2,play:.6};
+Land.then=function(u){const d=u.prey;if(u.act==='pass'&&u.after){const a=u.after;u.after=null;return a}
   if(u.act==='load'&&this.siteAt){u.carry='log';return this.atSite('drop')}
   if(u.act==='drop'){u.carry='';return this.siteAt&&planOf(byId(u.id))==='build'?this.atSite():null}
   if(d){if(u.act==='aim'&&d.mode==='graze'&&Math.hypot(d.x-u.x,d.z-u.z)<15){this.cast(u,d);return[u.x,u.z,'throw',d]}
@@ -220,8 +228,8 @@ Land.then=function(u){const d=u.prey;
 Land.sync=function(){if(!S||!this.world)return;const live=S.people.filter(p=>p.alive),ids=new Map(live.map(p=>[p.id,p])),drop=id=>{const g=this.folk.get(id);this.world.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());this.folk.delete(id)};
   App.alive=live.length;if(this.follow!=null&&!ids.has(this.follow))this.follow=null;this.drawTown();
   /* choose who is drawn: whoever you follow, the most important, then the nearest to where you look */
-  let show=live;const most=DRAWN();if(live.length>most){const key=new Set(keyPeople(8).map(p=>p.id)),busy=new Set(['hunt',S.site?'build':'']),far=new Map(live.map(p=>{const g=this.folk.get(p.id),a=g?[g.userData.x,g.userData.z]:this.homeOf(p)?door(this.homeOf(p)):[9,0];return[p.id,Math.hypot(a[0]-this.look.x,a[1]-this.look.z)-(g?g.userData.prey||g.userData.carry?90:8:0)-(key.has(p.id)?1e3:0)-(busy.has(todo(p))?28:0)-(p.id===this.follow?1e6:0)]}));show=live.slice().sort((a,b)=>far.get(a.id)-far.get(b.id)).slice(0,most)}
-  const want=new Set(show.map(p=>p.id));for(const[id,g]of[...this.folk])if(!want.has(id)||g.userData.hide!==dress(ids.get(id)))drop(id);
+  let show=live;const most=DRAWN();if(live.length>most){const key=new Set(keyPeople(8).map(p=>p.id)),busy=new Set(['hunt','guard',S.site?'build':'']),far=new Map(live.map(p=>{const g=this.folk.get(p.id),a=g?[g.userData.x,g.userData.z]:this.homeOf(p)?door(this.homeOf(p)):[9,0];return[p.id,Math.hypot(a[0]-this.look.x,a[1]-this.look.z)-(g?g.userData.prey||g.userData.carry?90:8:0)-(key.has(p.id)?1e3:0)-(busy.has(todo(p))?28:0)-(p.id===this.follow?1e6:0)]}));show=live.slice().sort((a,b)=>far.get(a.id)-far.get(b.id)).slice(0,most)}
+  const want=new Set(show.map(p=>p.id));for(const[id,g]of[...this.folk])if(!want.has(id)||g.userData.hide!==look(ids.get(id)))drop(id);
   let fresh=this.folk.size?5:99;const crowd=live.length>14;
   show.forEach((p,i)=>{let g=this.folk.get(p.id);if(!g){if(fresh--<=0)return;g=this.figure(p);const h=crowd&&this.homeOf(p),a=i<2?(i?.35:2.6):R()*6.28,r=i<2?1.1:3+R()*3,at=h?door(h):[Math.cos(a)*r,Math.sin(a)*r];g.userData.x=at[0];g.userData.z=at[1];g.userData.yaw=i<2?(i?-1.1:1.1)+.45:R()*6;if(crowd)g.userData.wait=R();this.world.add(g);this.folk.set(p.id,g)}g.scale.setScalar(p.age<18*365?.36+.62*Math.pow(p.age/6570,.75):p.sex==='f'?1:1.06)})};
 const SKY=[[-.25,0x04070f,0x0f1a2c,0x000000],[-.06,0x14213f,0x5a4a5e,0xb04a2a],[.06,0x3c6696,0xeeb184,0xff9a4c],[.25,0x3a7cc0,0xc4d8e0,0xffd9a0],[1,0x2467b4,0xb4d3e8,0xfff0d0]];
@@ -235,7 +243,7 @@ Land.frame=function(t,dt){const G=this.G,fx=S.fx,se=seasonOf(S.day);G.uT.value=t
   const ps=new Map(S.people.map(p=>[p.id,p]));for(const[id,g]of this.folk){const u=g.userData,p=ps.get(id),mv=speed>0;if(!p)continue;
     if(mv&&u.act==='walk'&&u.prey&&u.next==='aim'){const d=u.prey,q=Math.hypot(u.x-d.x,u.z-d.z)||1;u.chase+=dt;if(d.mode==='gone'||d.mode==='dead'||u.chase>90){if(d.by===u.id)d.by=0;u.prey=null;u.act='stand';u.wait=1}else{const k=Math.min(1,10.5/q);u.tx=d.x+(u.x-d.x)*k;u.tz=d.z+(u.z-d.z)*k}}
     if(mv){if(u.act==='walk'){const dx=u.tx-u.x,dz=u.tz-u.z,d=Math.hypot(dx,dz),v=(p.health<40?.7:u.next==='play'||u.next==='game'?3.4:u.next==='aim'?(Math.hypot(dx,dz)>14?2.6:1.1):1.5)*g.scale.x*(speed>1?1.6:1)*dt;if(d<Math.max(.15,v)){u.act=u.next;u.wait=WAIT[u.act]||(4+R()*7)*(speed===1?3:1)}else{let nx=u.x+dx/d*v,nz=u.z+dz/d*v;/* walk round buildings, not through them */for(const[sx,sz,r]of this.solid||[]){const ex=nx-sx,ez=nz-sz,q=Math.hypot(ex,ez)||.01;if(q<r&&Math.hypot(u.tx-sx,u.tz-sz)>r){nx=sx+ex/q*r-ez/q*v*.8;nz=sz+ez/q*r+ex/q*v*.8}}if(ground(nx,nz)<.45){u.act='stand';u.wait=2}else{u.x=nx;u.z=nz}let a=Math.atan2(dx,dz)-u.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));u.yaw+=a*Math.min(1,dt*6)}}
-      else{const abed=u.act==='sleep'||u.act==='in',late=speed<=1440&&asleep(hourNow());u.wait-=dt;if(abed!==late||!late&&u.wait<0){if(late){if(u.prey&&u.prey.by===u.id)u.prey.by=0;u.prey=null;u.carry=''}[u.tx,u.tz,u.next,u.face]=!late&&this.then(u)||this.goal(p,u);u.act='walk'}
+      else{const abed=u.act==='sleep'||u.act==='in',late=speed<=1440&&asleep(hourNow());u.wait-=dt;if(abed!==late||!late&&u.wait<0){if(late){if(u.prey&&u.prey.by===u.id)u.prey.by=0;u.prey=null;u.carry=''}let to=!late&&this.then(u)||this.goal(p,u);/* in and out of the town by the gates */if(S.built.wall&&u.act!=='pass'&&this.gates&&this.gates.length&&this.inside(u.x,u.z)!==this.inside(to[0],to[1])){const g=this.gates.slice().sort((a,b)=>Math.hypot(a[0]-u.x,a[1]-u.z)+Math.hypot(a[0]-to[0],a[1]-to[1])-Math.hypot(b[0]-u.x,b[1]-u.z)-Math.hypot(b[0]-to[0],b[1]-to[1]))[0];u.after=to;to=[g[0],g[1],'pass']}[u.tx,u.tz,u.next,u.face]=to;u.act='walk'}
         else if(u.face){const f=u.face.x!=null?[u.face.x,u.face.z]:u.face;let a=Math.atan2(f[0]-u.x,f[1]-u.z)-u.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));u.yaw+=a*Math.min(1,dt*5)}}}g.visible=u.act!=='in';
     const w=mv&&u.act==='walk';u.ph+=dt*(w?6.5*(speed>1?1.4:1):1);const sn=Math.sin(u.ph),E=(o,x,v)=>o.rotation[x]+=(v-o.rotation[x])*Math.min(1,dt*9),cr=(u.act==='crouch'||u.act==='butcher'||u.act==='load')&&mv,hm=u.act==='hammer'&&mv,am=u.act==='aim',th=u.act==='throw',fi=u.act==='fish',pr=u.act==='pray',ld=u.carry==='log'||u.carry==='meat',creep=w&&u.next==='aim'&&u.prey&&Math.hypot(u.prey.x-u.x,u.prey.z-u.z)<22,si=u.act==='sit'&&mv;
     [0,1].forEach(j=>{const q=j?-1:1;E(u.leg[j],'x',w?sn*q*.55:cr?-1.5:si?-1.5:0);E(u.leg[j].low,'x',w?Math.max(0,-Math.cos(u.ph)*q)*.8:cr?2.1:si?.9:.02);E(u.arm[j],'x',w?-sn*q*.45:cr?-1.1+sn*.25*q:si?-.65:.04+sn*.03);E(u.arm[j],'z',q*(cr||si?.12:.1));E(u.arm[j].low,'x',w?-.35:cr?-.5:si?-.7:-.12)});
@@ -250,18 +258,18 @@ Land.frame=function(t,dt){const G=this.G,fx=S.fx,se=seasonOf(S.day);G.uT.value=t
   if(this.glow){const h=hourNow(),v=this.skyU.uNight.value*(speed<=1440&&(h>=22||h<5)?.45:.95);this.glow.opacity=v;this.glow.visible=v>.02}
   (this.boats||[]).forEach((m,i)=>{m.position.y=.2+Math.sin(t*1.1+i*2)*.05;m.rotation.z=Math.sin(t*.9+i)*.05});
   (this.goats||[]).forEach((m,i)=>{const u=m.userData,a=u.a+t*.03*(i%2?1:-1),x=this.plots.pen.x+Math.cos(a)*u.r,z=this.plots.pen.z+Math.sin(a)*u.r;m.position.set(x,ground(x,z),z);m.rotation.y=-a+(i%2?-1.57:1.57)});
-  this.live(t,speed>0?dt:0,day,se);if(this.rising&&S.site)to(G.uRise,lerp(...this.rising,S.site.done/S.site.need),1.5);
+  this.live(t,speed>0?dt:0,day,se);this.liveLater(t,speed>0?dt:0);if(this.rising&&S.site)to(G.uRise,lerp(...this.rising,S.site.done/S.site.need),1.5);
   (this.smoke||[]).forEach(m=>{const u=m.userData,o=(u.o+t*.07)%1;m.position.set(u.x+Math.sin(o*5+u.o*9)*.35+o*1.6,u.y+o*4.5,u.z);m.scale.setScalar(.6+o*2.2);m.material.opacity=Math.sin(o*3.14)*.2*(.25+.75*day)});
   this.birds.forEach(m=>{const j=m.userData.i,a=t*.05+(j%2?1:-1)*Math.ceil(j/2)*.018,r=95+Math.ceil(j/2)*2.2;m.position.set(Math.cos(a)*r,34+Math.sin(t*.3+j)*1.2,Math.sin(a)*r-60);m.rotation.y=-a;const w=Math.sin(t*7+j*.8)*.28,p=m.geometry.attributes.position;p.setY(2,w);p.setY(5,w);p.needsUpdate=true;m.scale.setScalar(1.7);m.visible=day>.3&&grey<.5});
   if(genna()&&hourNow()>=12&&hourNow()<18){if(!this.ball){this.ball=shadow(new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshLambertMaterial({color:0xb8452f})));this.world.add(this.ball)}const q=this.green(),x=q.x+Math.sin(t*.9)*5+Math.sin(t*2.3)*1.2,z=q.z+Math.cos(t*1.27)*3.4;this.ball.position.set(x,ground(x,z)+.09+Math.abs(Math.sin(t*3.1))*.25,z);this.ball.visible=true}else if(this.ball)this.ball.visible=false;
   this.rain.visible=grey>.3;if(this.rain.visible){this.rain.position.set(this.cam.position.x,this.cam.position.y-15-(t*26%8),this.cam.position.z);this.rain.material.opacity=.3*grey}
   /* camera */
   const fg=this.follow!=null&&this.folk.get(this.follow),tg=fg?fg.position.clone().add(V3(0,1.15,0)):this.free||V3(0,ground(0,0)+1.15,0);this.look.lerp(tg,Math.min(1,dt*3));
-  const cp=Math.cos(this.pitch),o=V3(Math.sin(this.yaw)*cp,Math.sin(this.pitch),Math.cos(this.yaw)*cp).multiplyScalar(this.dist).add(this.look);o.y=Math.max(o.y,ground(o.x,o.z)+.7,.8);this.cam.position.copy(o);this.cam.lookAt(this.look.x,this.look.y+this.dist*.09,this.look.z);this.sky.position.copy(o)};
+  const cp=Math.cos(this.pitch),o=V3(Math.sin(this.yaw)*cp,Math.sin(this.pitch),Math.cos(this.yaw)*cp).multiplyScalar(this.dist).add(this.look);o.y=Math.max(o.y,ground(o.x,o.z)+.7,.8);this.clearView(o,dt||.05);this.cam.position.copy(o);this.cam.lookAt(this.look.x,this.look.y+this.dist*.09,this.look.z);this.sky.position.copy(o)};
 
 /* ---- roads ---- */
 /* the easiest way out of the valley in every direction, worked out once: round the lake, past the houses, along gentle ground */
-Land.plotRoads=function(){const N=97,C2=4,o=(N-1)/2,at=i=>[(i%N-o)*C2,(Math.floor(i/N)-o)*C2],plots=[...this.plots.home,...this.plots.field,...['well','market','granary','workshop','hall','pen','shrine'].map(k=>this.plots[k])],
+Land.plotRoads=function(){const N=97,C2=4,o=(N-1)/2,at=i=>[(i%N-o)*C2,(Math.floor(i/N)-o)*C2],plots=[...this.plots.home,...this.plots.field,...['well','market','granary','workshop','hall','pen','shrine','forge','school','mill'].map(k=>this.plots[k]),{...this.plots.castle,r:11}],
   H=new Float32Array(N*N),K=new Float32Array(N*N),D=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1);
   for(let i=0;i<N*N;i++){const[x,z]=at(i);H[i]=ground(x,z);K[i]=H[i]<1.5?400:plots.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+1.3)?25:0}
   const s=o*N+o,heap=[[0,s]];D[s]=0;
@@ -320,7 +328,7 @@ Land.live=function(t,dt,day,season){const o=T3.o||(T3.o=new THREE.Object3D()),fo
     else if(d.mode==='graze'){if(dt&&folk.some(u=>Math.abs(u.x-d.x)<8&&Math.hypot(u.x-d.x,u.z-d.z)<(u.prey?5.5:8)))this.scare(d.x,d.z);
       if(d.tx!=null){const q=Math.hypot(d.tx-d.x,d.tz-d.z);if(q<.4||d.wait<-20){d.tx=null;d.wait=5+R()*10}else{v=.8;turn(d,Math.atan2(d.tz-d.z,d.tx-d.x),2)}}
       else if(d.wait<0){const h=this.herds[d.herd];d.tx=h.x+(R()-.5)*20;d.tz=h.z+(R()-.5)*20;d.wait=0}}
-    if(v&&dt){const x=d.x+Math.cos(d.a)*v*dt,z=d.z+Math.sin(d.a)*v*dt,y=ground(x,z);if(y<1.2||y>34){d.want=(d.want||d.a)+1.3;d.a+=dt*4;d.tx=null}else{d.x=x;d.z=z}}
+    if(v&&dt){const x=d.x+Math.cos(d.a)*v*dt,z=d.z+Math.sin(d.a)*v*dt,y=ground(x,z);if(y<1.2||y>34||S.built.wall&&this.inside(x,z,3)&&!this.inside(d.x,d.z,3)){d.want=(d.want||d.a)+1.3;d.a+=dt*4;d.tx=null}else{d.x=x;d.z=z}}
     d.ph+=dt*(v>2?13:v?5:0);const g=d.g;g.visible=d.mode!=='gone';if(!g.visible)continue;d.lie+=((d.mode==='dead'?1:0)-d.lie)*Math.min(1,dt*5);const run=v>2;
     g.position.set(d.x,ground(d.x,d.z)+(run?Math.abs(Math.sin(d.ph*.5))*.28:0)+d.lie*.24-d.lie*.05,d.z);g.rotation.y=-d.a;g.rotation.x=d.lie*1.45;
     d.legs.forEach((l,i)=>l.rotation.z=v?Math.sin(d.ph+(run?i<2?0:2.4:[0,3.14,3.14,0][i]))*(run?.85:.4):0);
