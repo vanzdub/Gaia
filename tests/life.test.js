@@ -3,9 +3,9 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
 const SEED = Number(process.argv[2]) || 1;
-const box = { console, setSpeed() {}, SEED };
-vm.createContext(box);
-const run = code => vm.runInContext(code, box);
+// run here rather than in a separate context: the same rules, about five times faster
+Object.assign(globalThis, { setSpeed() {}, SEED });
+const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
   + read('terrain.js') + read('life.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
@@ -44,6 +44,61 @@ check(t.built.well && t.built.granary && t.built.home > 4 && t.built.field > 1, 
 check(Object.keys(t.jobs).length >= 5, 'people take up different jobs');
 check(t.lateYears > t.villageYears, 'late discoveries take longer than early ones');
 check(t.nan === 0, 'no broken numbers');
+
+console.log('Beliefs, writing, towns and roads');
+// The same world lives on. The things that should happen are checked, and every person is counted each month.
+const w = run(`{const all=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],start={came:0,born:0,on:0};let lost=0,twice=0,badPairs=0,kinPairs=0,kinBirths=0,nan=0,big=0,moved=0,late=0,seen=new Set(all().map(p=>p.id));
+const fam=new Map(all().map(p=>[p.id,p])),steps=[];let fixed=null,rewritten=0;
+for(let m=0;m<12*50&&alive().length;m++){const was=S.month,mv=was.moved+was.left;advance(30);moved+=Math.max(0,S.month.moved+S.month.left-(S.month===was?mv:0));
+  if(S.towns.length&&!start.on){start.on=S.day;start.came=S.census.came;start.born=S.census.born}
+  const a=all(),c=S.census;if(a.length!==c.base+c.born+c.came-c.died)lost++;if(new Set(a.map(p=>p.id)).size!==a.length)twice++;
+  const by=new Map(a.map(p=>[p.id,p]));for(const p of a){fam.set(p.id,p);if(p.mate){const q=by.get(p.mate);if(!q||q.mate!==p.id)badPairs++;else if(kin(p,q))kinPairs++}
+    if(!seen.has(p.id)){seen.add(p.id);const x=fam.get(p.par[0]),y=fam.get(p.par[1]);if(x&&y&&kin(x,y))kinBirths++}if(!Number.isFinite(p.age+p.bel))nan++}
+  big=Math.max(big,...S.towns.map(t=>t.folk.length));
+  if(has('writing')){const now=new Map(S.tales.map(x=>[x.id,x.t]));if(fixed)for(const[i,t]of now)if(fixed.has(i)&&fixed.get(i)!==t)rewritten++;fixed=now}}
+const f=S.census;({year:Math.round(S.day/365),valley:alive().length,towns:S.towns.map(t=>t.name+' '+t.folk.length),n:S.towns.length,roads:S.towns.filter(t=>t.road).length,road:S.built.road,lost,twice,badPairs,kinPairs,kinBirths,nan,big,cap:TOWNCAP,moved,rewritten,born:f.born-start.born,came:f.came-start.came,writing:has('writing'),chron:S.chron.length,creed:S.creed,shrine:S.built.shrine,promise:S.promise,words:PROMISE,told:S.log.concat(S.chron).map(l=>l.t).join(' ')+S.tales.map(x=>x.t).join(' '),beliefs:[...new Set(alive().filter(p=>p.age>13*365).map(belief))].filter(Boolean).sort().join(),names:all().length-new Set(all().map(p=>p.name)).size,size:JSON.stringify(S).length,keys:Object.keys(S)})}`);
+console.log('  Year ' + w.year + ': ' + w.valley + ' people in the valley, other towns: ' + (w.towns.join(', ') || 'none') + '. Since the second town began, ' + w.born + ' born and ' + w.came + ' strangers. ' + w.moved + ' people moved house. Save is ' + Math.round(w.size / 1024) + ' KB.');
+check(w.n >= 2, 'families leave a full valley and begin new towns');
+check(w.roads >= 1 && w.roads === w.road, 'roads are built to them');
+check(w.lost === 0 && w.twice === 0, 'nobody is lost or counted twice when families move');
+check(w.badPairs === 0, 'partners always live in the same world and point at each other');
+check(w.kinPairs === 0 && w.kinBirths === 0, 'no close relatives marry or have children, even between towns');
+check(w.came * 9 <= w.born, 'strangers are at most 1 in 10 of the people added after the second town');
+check(w.big <= w.cap * 1.35, 'the other towns do not overfill');
+check(w.nan === 0 && w.names === 0, 'no broken numbers, and no two people share a name');
+check(w.creed && w.shrine && w.beliefs === 'Believes,Does not care,Doubts', 'people pray, and some believe, some doubt and some do not care');
+check(w.writing && w.chron > 5, 'writing keeps a chronicle');
+check(w.rewritten === 0, 'written stories never change');
+check(w.promise && w.told.includes(w.words), 'the promise comes, in the words the owner chose');
+check(w.size < 500000, 'the save stays small enough to keep');
+
+console.log('Stories by word of mouth');
+const v = run(`{let changed=0,lost=0,kept=0,moved=0;const people=(n)=>{newWorld();S.know=['fire','tools','words','stories'];learned('stories',S.people[0]);for(let i=0;i<n;i++)S.people.push({...person('f',30*365,'P'+i),tales:S.tales.map(x=>x.id)})};
+for(let k=0;k<20;k++){people(3);const first=S.tales[0].t;for(let m=0;m<240;m++){S.day=m*30;beliefs(alive())}if(S.tales[0].t!==first)changed++;
+  S.know.push('writing');learned('writing',S.people[0]);const now=JSON.stringify(S.tales.map(x=>x.t));for(const p of S.people)p.tales=[];for(let m=0;m<240;m++){S.day+=30;beliefs(alive())}if(JSON.stringify(S.tales.map(x=>x.t))===now)kept++}
+people(0);for(const p of S.people)p.tales=[];S.day=30;beliefs(alive());lost=S.tales.length;
+({changed,kept,lost})}`);
+check(v.changed > 5, 'a story can change in the telling (' + v.changed + ' of 20 did)');
+check(v.lost === 0, 'a story nobody knows is forgotten');
+check(v.kept === 20, 'once written, a story stays the same and is not lost');
+
+console.log('The promise and what must wait');
+const h = run(`{let came=0,most=0;for(let k=0;k<20;k++){newWorld();S.know=['words','fire','stories','village','prayer'];learned('prayer',S.people[0]);for(let i=0;i<20;i++)S.people.push(person('m',40*365,'P'+i));for(S.day=1;S.day<365*26&&!S.promise;S.day++)promise(alive());if(S.promise){came++;most=Math.max(most,S.promise.d/365)}}
+const d=S.promise.d;S.day=d+365*51;promise(alive());({came,most,gen:S.promise.gen,blocks:['Jesus is near','The Messiah has come','born in Bethlehem'].every(t=>NOTYET.test(t)),allows:!NOTYET.test('I hope someone comes. The harvest is good.'),words:PROMISE+JSON.stringify(TELL)+JSON.stringify(CREED)})}`);
+check(h.came === 20, 'it comes in every lasting world, at the latest after ' + h.most.toFixed(0) + ' years of prayer');
+check(h.gen === 2, 'the generations that wait are counted');
+check(h.blocks && h.allows, 'an AI mind cannot bring in the story of Christ early');
+check(!run('NOTYET').test(h.words) && !run('NOTYET').test(w.told) && !w.keys.some(k => /christ|jesus|birth|star/i.test(k)), 'nothing from step 3 is in the world yet');
+
+console.log('A step 1 town, saved before this step');
+// made from the same world by taking away everything this step added
+const g = run(`{newWorld();advance(365*12);const s=JSON.parse(JSON.stringify(S));for(const k of['census','towns','place','creed','tales','chron','promise','hope'])delete s[k];delete s.built.shrine;delete s.built.road;delete s.month.moved;delete s.month.left;
+s.know=KNOW.slice(0,20).map(k=>k[0]);for(const p of s.people){delete p.bel;delete p.tales}const ids=s.people.map(p=>p.id).join(),n=s.people.filter(p=>p.alive).length,log=JSON.stringify(s.log),built=JSON.stringify(s.built);
+S=repair(JSON.parse(JSON.stringify(s)));const same=S.people.map(p=>p.id).join()===ids&&JSON.stringify(S.log)===log&&Object.entries(JSON.parse(built)).every(([k,v])=>S.built[k]===v),base=S.census.base===n,own=new Set(S.people.map(p=>p.tales)).size===S.people.length,again=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
+advance(365*3);const c=S.census;({same,base,own,again,n:alive().length,count:worldPop()===c.base+c.born+c.came-c.died})}`);
+check(g.same && g.base, 'everyone, the journal and every building are still there');
+check(g.own && g.again, 'missing parts are filled in once, and loading twice changes nothing');
+check(g.n > 0 && g.count, 'it lives on, and everyone is counted');
 
 console.log('An older saved world');
 const o = run(`{const P=(id,sex,years,par,more)=>({id,name:id===1?'The woman':id===2?'The man':'Child '+id,sex,age:years*365,par,w:60,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,...more});

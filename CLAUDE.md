@@ -5,11 +5,11 @@ Read `docs/PLAN.md` before building anything. The owner is Mark-Anthony. Explain
 ## How the code is laid out
 Plain scripts, no build step, sharing globals. They load in this order (see `index.html`):
 - `js/terrain.js`: noise and planet shape. `js/space.js` repeats the same maths in its shader, so change both together.
-- `js/life.js`: bodies, food, illness, birth, discovery, calendar and clock. No drawing.
+- `js/life.js`: bodies, food, illness, birth, discovery, stories, belief, other towns, calendar and clock. No drawing.
 - `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
-- `js/land.js`: the valley, people, weather and buildings up close.
+- `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
 - `js/main.js`: camera, screen controls and the main loop.
 
 The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole hours, `S.day` whole days. `speed` is world seconds per real second.
