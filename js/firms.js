@@ -12,7 +12,7 @@ const MARKS=[1e3,5e3,1e4,25e3,5e4,1e5,2e5,3e5,5e5];
 /* once a month */
 function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
     if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<110)continue;o.more=20;
-      if(!t)turning('There is food for more people than ever, and the valley is full. New streets begin beyond the wall. Those who live there are counted now, no longer known one by one.');continue}
+      if(!t)turning('There is food for more people than ever, and the valley is full. New streets begin beyond the old houses. Those who live there are counted now, no longer known one by one.');continue}
     const rate=(has('factory')?.058:.03)-(has('factory')&&!has('clean')?.006:0),was=n;
     o.more=Math.max(20,Math.round(n*(1+rate/12*(1-n/most))+(R()-.5)*Math.sqrt(n)*.3+R()*.9));
     for(const k of MARKS)if(was<k&&o.more>=k&&!(o.top>=k)){o.top=k;const text=(t?t.name:S.place||'The city')+' now has more than '+k.toLocaleString('en')+' people.';

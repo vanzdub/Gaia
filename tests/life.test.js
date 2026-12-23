@@ -198,7 +198,7 @@ check(!e.realms, 'every town belongs to a kingdom with a ruler');
 check(e.wars > 0 && e.fell > 0 && !e.lost, 'wars take lives, and everyone is still counted');
 check(!e.close, 'partners are never close family');
 check(e.least > 100, 'the town never dies out');
-check(['forge', 'school', 'mill', 'wall', 'castle'].every(k => e.built[k]) && e.built.stone > 5, 'they build a smithy, a school, a mill, a wall, a castle and stone houses');
+check(['forge', 'school', 'mill', 'castle'].every(k => e.built[k]) && !e.built.wall && e.built.stone > 5, 'they build a smithy, a school, a mill, a castle and stone houses, and no wall');
 check(e.birth && !e.scenes.includes('0'), 'the chronicle still tells of the birth');
 check(!run('NOTYET').test(e.quiet) && !run('NOTYET').test(e.said), 'the new words say nothing about Jesus');
 check(e.same && e.older, 'this world opens again just as it was, and so does one saved before there was money');

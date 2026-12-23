@@ -1,4 +1,4 @@
-/* How the age of machines looks: brick rows outside the wall, factories and their smoke, the bank, the printing house, the hospital, gaslight, the railway and its train.
+/* How the age of machines looks: brick rows outside the old town, factories and their smoke, the bank, the printing house, the hospital, gaslight, the railway and its train.
    js/town.js calls Land.drawCity() and Land.liveCity(). The streets stand for the people who are only counted in numbers (S.more). */
 const BRICK=0x96503d,DARKBRICK=0x74392d,SOOT=0x3b3a3c,PANE=0x232a32;
 const pane=(w,h,x,y,z,c=PANE)=>flat(w,h,x,y,z,c),rowZ=[-8,-4.8,-1.6,1.6,4.8,8];
@@ -33,7 +33,7 @@ Object.assign(SHAPE,{
 const puff=()=>{if(puff.t)return puff.t;const v=document.createElement('canvas');v.width=v.height=128;const x=v.getContext('2d');for(let i=0;i<26;i++){const a=i*2.4,d=Math.sqrt(i)*6.4,r=26-i*.35,X=64+Math.cos(a)*d,Y=64+Math.sin(a)*d,g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'rgba(255,255,255,.42)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}return puff.t=new THREE.CanvasTexture(v)};
 
 /* ---- where it all stands ---- */
-/* worked out from the older plots, the wall and the roads, so none of those ever move. Up to this age nothing of it is needed, and it is left alone. */
+/* worked out from the older plots, the edge of the town and the roads, so none of those ever move. Up to this age nothing of it is needed, and it is left alone. */
 Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return this.city;
   const P=this.plots,W=P.wall,used=[[0,0,7],...P.home.map(a=>[a.x,a.z,3]),...P.field.map(a=>[a.x,a.z,a.r+.6])];for(const k of['well','market','granary','workshop','hall','pen','shrine','forge','school','mill'])used.push([P[k].x,P[k].z,P[k].r]);used.push([P.castle.x,P.castle.z,10.5],[P.docks.x,P.docks.z,7]);
   if(S.star.born&&typeof Birth!=='undefined'){const a=Birth.place();used.push([a.x,a.z,9])}
@@ -41,8 +41,8 @@ Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id).join();
   const ways=this.roads.flat(),rim=(x,z)=>{const i=Math.round(((Math.atan2(z,x)/6.2832)%1+1)%1*W.length)%W.length;return W[i].r};
   const ok=(x,z,r,steep,gap=2.6)=>{const h=[[0,0],[r,0],[-r,0],[0,r],[0,-r]].map(([a,b])=>ground(x+a,z+b)),lo=Math.min(...h);return lo>1.5&&Math.max(...h)-lo<steep&&!used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+r)&&!ways.some(p=>Math.abs(p[0]-x)<r+gap&&Math.hypot(p[0]-x,p[1]-z)<r+gap)};
   const C1={key,world:this.world,used,ways,rim};
-  /* the railway comes first: it leaves from beside a road, just outside the wall, and runs to a tunnel in the hills */
-  const line=S.towns.find(t=>t.rail)||S.towns.find(t=>t.road),q=line&&this.wayOut[line.id];
+  /* the railway comes first: it leaves from beside a road, just outside the old town, and runs far over the open land to a tunnel */
+  const line=S.towns.find(t=>t.rail)||S.towns.find(t=>t.road),q=line&&this.wayOut[line.id];this.wayOn=this.wayOn||{};
   if(q){/* the road in even steps of a metre, then its bends taken out: a train cannot turn as a cart does */
     const step=p=>{const T=[];let left=0;for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(left<l){T.push([lerp(a[0],b[0],left/l),lerp(a[1],b[1],left/l)]);left+=1}left-=l}return T};
     const road=step(q),from=Math.max(0,road.findIndex(([x,z])=>Math.hypot(x,z)>rim(x,z)+13)),out=road.slice(from);let best=null,top=1e9;
@@ -51,8 +51,12 @@ Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id).join();
       /* it stands straight beside the platform */const J=30,h=p[J],g=p[J+6],l=Math.hypot(g[0]-h[0],g[1]-h[1])||1;p=p.map((v,i)=>i<J?[h[0]-(g[0]-h[0])/l*(J-i),h[1]-(g[1]-h[1])/l*(J-i)]:v);
       for(let n=0;n<40;n++)p=p.map((v,i)=>i>J-6&&i<p.length-1?[(p[i-1][0]+v[0]*2+p[i+1][0])/4,(p[i-1][1]+v[1]*2+p[i+1][1])/4]:v);
       const v=p.reduce((s,[x,z],i)=>s+(ground(x,z)<1.2?6:0)+(used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+3)?4:0)+(i<J&&Math.hypot(x,z)<rim(x,z)+7?30:0)+(i<J&&road.some(r=>Math.hypot(r[0]-x,r[1]-z)<5)?3:0),0)/p.length+p.slice(1).reduce((s,b,i)=>s+Math.abs(ground(...b)-ground(...p[i])),0)*.05;if(v<top){top=v;best={p,side}}}
-    const T=step(best.p);
-    let y=T.map(([x,z])=>Math.max(ground(x,z)+.3,1.2));for(let n=0;n<60;n++)y=y.map((v,i)=>{const s=(y[Math.max(0,i-1)]+v+y[Math.min(y.length-1,i+1)])/3;return Math.max(s,ground(...T[i])+.22)});
+    /* from there it follows the road over the open land */const n0=best.p.length,gap=11*best.side,beyond=this.wayOn[line.id]=this.wayOn[line.id]||this.onward(q);let far=[...best.p,...beyond.slice(6,235).map(([x,z],i)=>{const a=beyond[i+3],b=beyond[i+9],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[x-(b[1]-a[1])/l*gap,z+(b[0]-a[0])/l*gap]})];
+    /* it ends where a hill rises beside it, and turns into the hill */{let at=far.length-1,up=-1;for(let i=far.length-1;i>n0+120;i--){const[x,z]=far[i],[a,b]=far[i-1],l=Math.hypot(x-a,z-b)||1,u=(x-a)/l*.6-(z-b)/l*best.side*.8,v=(z-b)/l*.6+(x-a)/l*best.side*.8,h=ground(x,z),r=h<2?-1:Math.min(ground(x+u*45,z+v*45)-h,26);if(r>up){up=r;at=i}}
+      far.length=at+1;let[x,z]=far[at],[p,o]=far[at-1],t=Math.atan2(z-o,x-p);for(let i=0;i<11;i++){t+=.085*best.side;x+=Math.cos(t)*4;z+=Math.sin(t)*4;far.push([x,z])}}
+   for(let n=0;n<120;n++)far=far.map((v,i)=>i>n0-24&&i<far.length-1?[(far[i-1][0]+v[0]*2+far[i+1][0])/4,(far[i-1][1]+v[1]*2+far[i+1][1])/4]:v);
+    const T=step(far);
+    let y=T.map(([x,z])=>Math.max(this.onGround(x,z)+.3,1.2));const floor=T.map(p=>this.onGround(...p)+.22);for(let n=0;n<60;n++)y=y.map((v,i)=>{const s=(y[Math.max(0,i-1)]+v+y[Math.min(y.length-1,i+1)])/3;return Math.max(s,floor[i])});
     const flatY=Math.max(...y.slice(0,26));y=y.map((v,i)=>i<26?flatY:i<46?lerp(flatY,v,sstep(26,46,i)):v);C1.track=T.map(([x,z],i)=>[x,y[i],z]);const mid=T[13]||T[0],n=T[16]||T[1];let a=Math.atan2(n[1]-mid[1],n[0]-mid[0]);
     /* the platform lies on the side away from the road */
     C1.station={x:mid[0],z:mid[1],y:C1.track[13][1],dir:a,side:best.side,r:12};for(let i=0;i<T.length;i+=3)used.push([T[i][0],T[i][1],3.2]);const s=best.side;for(let k=-11;k<=11;k+=4)used.push([mid[0]+Math.cos(a)*k-Math.sin(a)*5*s,mid[1]+Math.sin(a)*k+Math.cos(a)*5*s,5])}
@@ -112,7 +116,7 @@ Land.drawRail=function(c,k,Y){const T=Y.track,n=T.length,P=[],N=[],Q=[],I=[],iro
 const CARS=[0,4.5,9.2,15.1,21];
 Land.liveCity=function(t,dt){const night=this.skyU.uNight.value;if(this.lamps)for(const m of this.lamps)m.material.opacity=night*.8;this.liveLate(t,dt,night);
   const q=this.train;if(!q)return;const T=q.T,n=T.length,stop=5;
-  if(q.wait>0)q.wait-=dt;else{const room=q.way<0?q.at-stop:n+34-q.at,want=Math.min(q.fast?19:10,Math.max(.4,Math.sqrt(Math.max(0,room)*2.4)));q.v+=clamp(want-q.v,-dt*4,dt*1.6);q.at+=q.way*q.v*dt;if(q.way<0&&q.at<=stop){q.at=stop;q.way=1;q.wait=16;q.v=0}else if(q.way>0&&q.at>=n+33){q.way=-1;q.wait=20;q.v=0}}this.trainAt=q.at;
+  if(q.wait>0)q.wait-=dt;else{const room=q.way<0?q.at-stop:n+34-q.at,want=Math.min((q.fast?19:10)*(1+1.4*sstep(90,260,q.at)),Math.max(.4,Math.sqrt(Math.max(0,room)*2.4)));q.v+=clamp(want-q.v,-dt*4,dt*2.2);q.at+=q.way*q.v*dt;if(q.way<0&&q.at<=stop){q.at=stop;q.way=1;q.wait=16;q.v=0}else if(q.way>0&&q.at>=n+33){q.way=-1;q.wait=20;q.v=0}}this.trainAt=q.at;
   const on=s=>{const i=clamp(Math.floor(s),0,n-2),k=clamp(s-i,0,1);return[0,1,2].map(j=>lerp(T[i][j],T[i+1][j],k))};
   q.cars.forEach((m,i)=>{const s=q.at+(q.fast?i*6:CARS[i]);m.visible=s<n-1;if(!m.visible)return;const p=on(s),a=on(Math.max(0,s-1.6)),b=on(Math.min(n-1,s+1.6)),l=Math.hypot(a[0]-b[0],a[2]-b[2])||1;m.position.set(p[0],p[1]+.24,p[2]);m.rotation.y=-Math.atan2(a[2]-b[2],a[0]-b[0]);m.rotation.z=Math.atan2(a[1]-b[1],l)});
   q.next-=dt*(q.wait>0?.35:1);if(q.next<0&&dt&&q.cars[0].visible&&!q.fast){q.next=.28;const m=q.puffs.sort((a,b)=>b.userData.age-a.userData.age)[0],p=on(Math.max(0,q.at-2.4));m.userData={age:0,x:p[0],y:p[1]+3.9,z:p[2]}}
