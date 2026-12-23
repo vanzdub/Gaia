@@ -10,7 +10,7 @@ const PLANS=['gather','fish','hunt','experiment','explore','build','rest','care'
 const SEASON=['Spring','Summer','Autumn','Winter'];
 let S=null,speed=0,dirty=false,urgent=false;
 function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,word:0,tales:[]}}
-function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,day:0,hr:7,clock:7/24,nid:1,people:[],store:{},know:[],log:[],fx:{},sign:''};repair(S);
+function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,earth:1,day:0,hr:7,clock:7/24,nid:1,people:[],store:{},know:[],log:[],fx:{},sign:''};repair(S);
 S.people.push(person('f',20*365,'The woman'),person('m',21*365,'The man'));S.census.base=2;note('Two people open their eyes on an empty Earth. They have no words, no tools and no food.')}
 function note(t,ai){S.log.unshift({d:S.day,h:S.hr%24,t,ai:!!ai});S.log.length=Math.min(S.log.length,60);dirty=true}
 const has=k=>S.know.includes(k),adult=p=>p.age>=16*365;
@@ -259,8 +259,8 @@ function wayTo(t){const n=t.lat-S.home.lat,e=(t.lon-S.home.lon)*Math.cos(S.home.
 const walk=t=>Math.max(1,Math.round(wayTo(t).far*6371/(t.road?35:25)));
 const heading=t=>{const w=wayTo(t);return['east','north-east','north','north-west','west','south-west','south','south-east'][(Math.round(Math.atan2(w.n,w.e)/(Math.PI/4))+8)%8]};
 /* dry land a few days away, not on top of another town */
-function findPlace(){const h=S.home;let best=null,top=-1e9;for(let i=0;i<400;i++){const a=R()*6.283,d=.016+R()*.03,lat=h.lat+Math.sin(a)*d,lon=h.lon+Math.cos(a)*d/Math.cos(h.lat),e=elev(dir(lat,lon),7);
-    const near=Math.min(...S.towns.map(t=>Math.hypot(t.lat-lat,(t.lon-lon)*Math.cos(lat))),1),s=(e>.012&&e<.09?1:e>.004?.3:-1)+Math.min(near,.02)*40-d*4;if(s>top){top=s;best={lat,lon}}}return best}
+function findPlace(){const h=S.home;let best=null,top=-1e9;for(let i=0;i<400;i++){const a=R()*6.283,d=.016+R()*.03,lat=h.lat+Math.sin(a)*d,lon=h.lon+Math.cos(a)*d/Math.cos(h.lat),e=goodLand(lat,lon);
+    const near=Math.min(...S.towns.map(t=>Math.hypot(t.lat-lat,(t.lon-lon)*Math.cos(lat))),1),s=(e>0?1:e<0?-9:.3)+Math.min(near,.02)*40-d*4;if(s>top){top=s;best={lat,lon}}}return best}
 /* someone, their partner, and the children still at home */
 function household(p,all){const m=p.mate&&all.find(q=>q.id===p.mate);return all.filter(q=>q===p||q===m||q.age<16*365&&q.par.some(i=>i===p.id||m&&i===m.id))}
 /* moving house. Nobody is copied: they leave one list as they join the other. */
@@ -349,6 +349,7 @@ function advance(days){if(S.star.on)return 0;if(over()){S.clock=S.hr/24;setSpeed
 /* fills in anything an older saved world does not have yet. Every new field on S or on a person needs a line here. */
 function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}
+  if(!s.earth){if(s.home)ontoEarth(s);s.earth=1}
   const old=s.built==null,live=s.people.filter(p=>p.alive);
   set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0,star:{}});
   set(s.star,{pick:'let',called:0,on:0,at:0,born:0,kings:0,feast:0,first:[]});
