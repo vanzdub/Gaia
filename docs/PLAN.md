@@ -12,17 +12,19 @@ Only AI lives here. Two real humans start with nothing on a new Earth and build 
 
 ## Built
 Big bang, Earth, valley, day and night, seasons, weather, two humans, 14 discoveries up to the first village, birth, death, strangers, six powers, saving, AI minds.
+
+Step 1, village to town:
+- Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
+- Everyone gets a name on the day the people have words. The lists are `NAMES` in `js/life.js`.
+- Jobs: gatherer, farmer, fisher, hunter, builder, healer, potter, weaver, smith, trader.
+- A leader chosen by the people, who sets what matters most.
+- Homes, fields, well, granary, workshop, docks, market and hall, built over time and visible in the valley. It counts as a town at 80 people with a well, granary, workshop, market and hall.
+- Goods (pots, cloth, copper tools, salt) and trade. Six late discoveries, slowed down so more people does not mean faster ideas.
+- About 200 people at most. The 26 nearest and most important are drawn (14 on a phone); the rest live in the numbers.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
-### 1. Village to town
-- More people, with families and partners; newcomers when there is food and housing.
-- Jobs: farmer, fisher, hunter, builder, potter, weaver, healer, trader, smith.
-- A leader the people choose, who sets priorities.
-- Homes, well, granary, market, hall, workshop, fields and docks, built over time and visible in the valley.
-- Goods and trade. New discoveries: weaving, herding, brick, boats, copper, trade.
-- Draw only the nearest and most important people; keep the rest in the numbers.
-- Slow late discoveries down, since more people means more chances per day.
 ### 2. Beliefs, writing and roads
 Stories, prayer, prophecy, writing, several towns, travel between them.
 ### 3. The birth of Christ
