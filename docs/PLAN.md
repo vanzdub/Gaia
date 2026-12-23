@@ -48,13 +48,23 @@ Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
 - In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a wall with gates, a castle, crowns and helmets.
 - Genna is still kept, and nothing new is said about Jesus. There are no churches yet: they need his life, the cross and the resurrection first.
 
+Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
+- Eleven more inventions, near their real years: printing, the bank, companies, the newspaper, better farming, steam, factories, vaccines, gas light, railways and clean water.
+- The valley keeps about 200 people with full lives. Everyone else in the city is counted in numbers (`S.more`, and `more` on each town) and seen as brick rows and lights. The city passes 10,000 people around 1850.
+- Companies have an owner, workers, a product, coins and sometimes a debt. They grow, open in other towns, pass to an heir, fail or go bankrupt. All names are invented. Coins still only change hands: `held()` counts the city, the companies and the bank too.
+- One bank. It lends to companies, and closes for a while when too many loans go bad.
+- The newspaper prints what is really in the journal, once a month, or a small notice when nothing happened. Its words never come from the AI, and it never carries anything holy.
+- Better medicine and clean water mean fewer deaths; smoke makes people a little less well.
+- In the valley: a printing house, a bank, a hospital, up to four factories with smoke, brick rows outside the wall, gas lamps, a paved square, a station and a train, new clothes and hats, and people reading the paper. From space, cities are grey patches joined by rails.
+- Genna is still kept, and nothing new is said about Jesus.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
 ### 3. The birth of Christ
 See below.
 ### 4. The eras after, on toward modern times
-Stage 1 is built. Still to come, one stage at a time and only when the owner says so: machines and factories, electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection have a plan of their own, written with the same care, and are best told before the machines.
+Stages 1 and 2 are built. Still to come, one stage at a time and only when the owner says so: electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection have a plan of their own: fifteen scenes, approved by the owner on 23 December 2026 with their exact words (https://claude.ai/artifact/NNaPU7smyRZ1vkBfz41K8n). They are built next, and the owner sees a picture of each before it goes in.
 
 ## The birth of Christ
 The one event in this world that is meant to happen.
