@@ -39,12 +39,13 @@ function plotLater(P,put,used){
   P.wall=even.map((r,i)=>{const a=i/N*6.2832;return{x:Math.cos(a)*r,z:Math.sin(a)*r,a,r}})}
 /* is a point inside the old town */
 Land.inside=function(x,z,more=0){const W=this.plots.wall,i=Math.round(((Math.atan2(z,x)/6.2832)%1+1)%1*W.length)%W.length;return Math.hypot(x,z)<W[i].r+more};
-/* the camera is never left inside a house or behind one: close by it comes nearer, further off it looks over the roofs */
-Land.clearView=function(o,dt){const L=this.look,far=sstep(11,16,this.dist),dx=o.x-L.x,dz=o.z-L.z,H=Math.hypot(dx,dz)||1,top=S.shops.length||S.built.stone?7:4;let near=1,up=0;
-  for(const[x,z,r,tall]of this.solid||[]){if(r<1||r>6&&!tall)continue;const s=((x-L.x)*dx+(z-L.z)*dz)/H,off=Math.abs((x-L.x)*dz-(z-L.z)*dx)/H;if(s<r+2.4||s>H+r+.8||off>r+1.2)continue;
-    const k=1-sstep(r*.8,r+1.2,off),h=ground(x,z)+(tall||top);if(L.y+(o.y-L.y)*s/H>h)continue;near=Math.min(near,lerp(1,(s-r-.7)/H,k>.3?1:0));if(r>1.5)up=Math.max(up,(h+.8-L.y)/(s-r*.4)*k)}
-  const a=Math.min(1,dt*7);this.pull=this.pull==null?near:this.pull+(near-this.pull)*a;this.lift=this.lift==null?up:this.lift+(up-this.lift)*a;
-  o.lerpVectors(L,o,lerp(Math.min(1,this.pull),1,far));const y=L.y+H*this.lift;if(y>o.y)o.y=lerp(o.y,y,far)};
+/* how steeply the camera has to look down so that no hill, house or tower stands in the way. Only the angle changes, never how far away it is: zooming is the player's. */
+Land.clearView=function(o){const L=this.look,D=this.dist,dx=o.x-L.x,dz=o.z-L.z,H=Math.hypot(dx,dz)||1,top=S.shops.length||S.built.stone?7:4;let p=this.pitch;
+  for(const k of[.15,.3,.45,.6,.75,.9]){const y=ground(lerp(L.x,o.x,k),lerp(L.z,o.z,k))+.5;p=Math.max(p,Math.atan2(y-L.y,H*k))}
+  for(const[x,z,r,tall]of this.solid||[]){if(r<1||r>6&&!tall)continue;const s=((x-L.x)*dx+(z-L.z)*dz)/H,off=Math.abs((x-L.x)*dz-(z-L.z)*dx)/H;if(s<r+.6||s>H+r+.8||off>r+1.2)continue;
+    const h=ground(x,z)+(tall||top)+.8-L.y;if((o.y-L.y)*s/H>h)continue;
+    /* over the roof, or up and in front of it, whichever is less */p=Math.max(p,lerp(this.pitch,Math.min(Math.atan2(h,Math.max(.1,s-r*.4)),Math.acos(clamp((s-r-.7)/D,0,1))),1-sstep(r*.8,r+1.2,off)))}
+  return Math.min(p,1.4)};
 /* once there is a real town, the herds keep outside it */
 Land.grown=()=>has('crown')&&S.built.market>0;
 Land.herdsOut=function(){if(!this.grown()||!this.deer)return;const wide=this.edge||3,out=o=>{if(!this.inside(o.x,o.z,wide))return;const a0=Math.atan2(o.z,o.x);for(let i=0;i<24;i++){const a=a0+(i%2?-1:1)*Math.ceil(i/2)*.26,r=104+wide-3+i%3*6,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y>1.6&&y<26&&!this.inside(x,z,wide+5)){o.x=x+(o.g?(R()-.5)*14:0);o.z=z+(o.g?(R()-.5)*14:0);o.tx=null;return}}};this.herds.forEach(out);this.deer.forEach(out)};
