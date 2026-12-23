@@ -172,10 +172,10 @@ console.log('Iron, money and kingdoms');
 setSpeed = () => {};
 const e = run(`{S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};const everyone=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],out={found:LATER.map(l=>l[0]).filter(has),early:0,order:0,coins:0,debt:0,shops:0,ghosts:0,close:0,lost:0,realms:0,wars:0,fell:0,slots:0,texts:[],opened:new Set(),gone:0,least:1e9,holes:0};
 out.before=LATER.filter(l=>has(l[0])).filter(l=>yearsOn()<l[3]).length;const newborn=S.star.born;S.star.born=0;out.never=(()=>{const n=S.know.length;for(let i=0;i<4e3;i++)invent(alive());return S.know.length===n})();S.star.born=newborn;
-const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set(),aired=new Set(),shared=new Set();out.homesBad=out.feedBad=0;Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
+const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set(),aired=new Set(),shared=new Set(),named=new Set();out.homesBad=out.feedBad=0;Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
 for(let leap=0;leap<45;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(a);if(i%30===16&&has('power'))electric()}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
   for(let d=0;d<365;d+=5){advance(5);for(const k of S.know)if(!seen.has(k)){seen.add(k);const l=LATER.find(x=>x[0]===k);if(l){out.found.push(k);if(yearsOn()<l[3])out.early++;if(!l[2].every(has))out.order++}}
-    for(const l of S.log)logs.add(l.t);if(S.radio){for(const l of S.radio.lines)aired.add(l)}if(S.feed)for(const q of S.feed.posts){shared.add(q.t);if(!S.people.some(p=>p.name===q.n))out.feedBad++}if(Object.values(S.homes).some(v=>!(v>=0&&v<=1)))out.homesBad++;if(S.war)out.fell=Math.max(out.fell,S.war.lost)}
+    for(const p of S.people)named.add(p.name);/* whoever shared a note may have died or moved away since */for(const l of S.log)logs.add(l.t);if(S.radio){for(const l of S.radio.lines)aired.add(l)}if(S.feed)for(const q of S.feed.posts){shared.add(q.t);if(!named.has(q.n))out.feedBad++}if(Object.values(S.homes).some(v=>!(v>=0&&v<=1)))out.homesBad++;if(S.war)out.fell=Math.max(out.fell,S.war.lost)}
   for(const f of S.firms){firms.add(f.id);if(S.people.every(p=>p.id!==f.owner||!p.alive)||!(f.coins>=-1e-6)||!(f.debt>=0)||!(f.size>=0))out.firmsBad++}for(const id of hadFirms)if(!S.firms.some(f=>f.id===id))out.folded++;hadFirms=S.firms.map(f=>f.id);
   if(S.bank&&(!(S.bank.coins>=-1e-6)||Math.abs(S.bank.lent-S.firms.reduce((n,f)=>n+f.debt,0))>1))out.bankBad++;if(S.paper)for(const l of S.paper.lines)pages.add(l);if(!(S.more>=0)||S.towns.some(t=>!(t.more>=0)))out.cityBad++;
   const f=everyone();out.least=Math.min(out.least,alive().length);if(worldPop()!==S.census.base+S.census.born+S.census.came-S.census.died)out.lost++;
@@ -198,7 +198,7 @@ check(!e.realms, 'every town belongs to a kingdom with a ruler');
 check(e.wars > 0 && e.fell > 0 && !e.lost, 'wars take lives, and everyone is still counted');
 check(!e.close, 'partners are never close family');
 check(e.least > 100, 'the town never dies out');
-check(['forge', 'school', 'mill', 'wall', 'castle'].every(k => e.built[k]) && e.built.stone > 5, 'they build a smithy, a school, a mill, a wall, a castle and stone houses');
+check(['forge', 'school', 'mill', 'castle'].every(k => e.built[k]) && !e.built.wall && e.built.stone > 5, 'they build a smithy, a school, a mill, a castle and stone houses, and no wall');
 check(e.birth && !e.scenes.includes('0'), 'the chronicle still tells of the birth');
 check(!run('NOTYET').test(e.quiet) && !run('NOTYET').test(e.said), 'the new words say nothing about Jesus');
 check(e.same && e.older, 'this world opens again just as it was, and so does one saved before there was money');

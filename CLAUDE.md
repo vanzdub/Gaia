@@ -16,10 +16,11 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
 - `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
-- `js/town.js`: how the later buildings look: shops, stone houses, smithy, school, mill, wall, castle, carts.
+- `js/town.js`: how the later buildings look: shops, stone houses, smithy, school, mill, castle, carts.
 - `js/city.js`: how the machine age looks: brick rows, factories, smoke, the railway and its train, gas lamps, hats and newspapers.
 - `js/lights.js`: how the age of electricity looks: flats, towers, the store, the cinema, the power station, the radio mast, lamps, wires, streets, cars, people on the pavements, and the lights seen from space.
 - `js/glass.js`: how our own time looks: glass towers, screens, shop fronts, the supermarket, solar panels, white mills, new cars, the fast train, aircraft and satellites.
+- `js/wild.js`: the open land beyond the valley, made in pieces around the place you look at, grass underfoot, the roads that go on, and walking with W, A, S and D.
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look.

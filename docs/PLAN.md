@@ -38,6 +38,12 @@ Step 2, beliefs, writing and roads:
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
 
+The open world (`js/wild.js`, asked for by the owner on 23 December 2026):
+- W, A, S and D or the arrow keys walk over the ground, Shift goes faster, and from higher up the same keys cover more ground. Walking stops the camera from following a person. A button brings you back to the people.
+- There is no town wall any more, and none is ever built. An older world takes its wall down when it opens, and the journal says so.
+- The ring of mountains is gone. Hills, woods and lakes go on in every direction for as long as you walk, with a mountain range here and there. The land is made in pieces around the place you look at and always comes out the same for one world, so nothing of it is saved. The valley itself did not change.
+- Roads and the railway go on over the open land. Other towns are still seen from space and in the World tab only.
+
 The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/eras.js`; eras that are not built yet have no moments. `S.when` keeps the days.
 
 Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
@@ -45,7 +51,7 @@ Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
 - Coins get a name and only change hands: what everyone holds together always equals `S.money.made`. People are paid for what they make, spend part of it each month, and leave the rest to their family. A share goes to the common chest. Prices follow what is scarce and rise in a war.
 - Up to nine shops, owned by townspeople, passed on to a partner or child, and closed when they fail. No real brands. The Money tab shows prices, shops and who has the most.
 - Kings and queens, handed down in the family, over one town or several. Towns break away or change hands. Wars come about once in a century for each kingdom. They are told in the journal with their dead and never shown up close; those who fall are real people of these towns.
-- In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a wall with gates, a castle, crowns and helmets.
+- In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a castle, crowns and helmets.
 - Genna is still kept.
 
 Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
@@ -55,7 +61,7 @@ Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
 - One bank. It lends to companies, and closes for a while when too many loans go bad.
 - The newspaper prints what is really in the journal, once a month, or a small notice when nothing happened. Its words never come from the AI, and it never carries anything holy.
 - Better medicine and clean water mean fewer deaths; smoke makes people a little less well.
-- In the valley: a printing house, a bank, a hospital, up to four factories with smoke, brick rows outside the wall, gas lamps, a paved square, a station and a train, new clothes and hats, and people reading the paper. From space, cities are grey patches joined by rails.
+- In the valley: a printing house, a bank, a hospital, up to four factories with smoke, brick rows outside the old town, gas lamps, a paved square, a station and a train, new clothes and hats, and people reading the paper. From space, cities are grey patches joined by rails.
 - Genna and the other feasts are still kept. The new words say nothing about Jesus.
 
 Step 4, stage 3, electricity and cities (`js/electric.js`, looks in `js/lights.js`):
@@ -73,7 +79,7 @@ Step 4, stage 4, computers and modern times (`js/modern.js`, looks in `js/glass.
 - New companies: supermarkets, airlines, computers, software, internet and solar. All names are invented. Films, printed paper and engines sell less as the new things come.
 - The city passes 400,000 people around 2000. Hunters and gatherers stop once there is a supermarket. Once there are trains, they bring fruit in every season, so city people no longer fall ill for want of it.
 - When most homes have a television, the monthly news is told there. Once homes are on the internet, the Journal shows short notes that people share (`S.feed`). Each is made in the code from what is true of that person. They never come from the AI, and they never carry anything holy.
-- In the valley: glass towers that show the sky, new flats, big screens with the news and the companies, lit shop fronts with the shops' names, a supermarket with a car park, solar panels on roofs, white mills on the hills, new cars, buses and lamps, a fast train, new clothes, people looking at phones, less smoke. New towers take the place of older towers, so nothing older moves. The old town inside the wall stays.
+- In the valley: glass towers that show the sky, new flats, big screens with the news and the companies, lit shop fronts with the shops' names, a supermarket with a car park, solar panels on roofs, white mills on the hills, new cars, buses and lamps, a fast train, new clothes, people looking at phones, less smoke. New towers take the place of older towers, so nothing older moves. The old town stays.
 - In the sky: first a small aeroplane, then airliners with propellers, then jets that draw white lines, with lights at night. Satellites cross the stars, and go round the Earth when seen from space.
 - The timeline marks the day their calendar reaches our own year (`THISYEAR`). After that no new inventions come.
 
