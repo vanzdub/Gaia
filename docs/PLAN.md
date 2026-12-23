@@ -13,6 +13,11 @@ Only AI lives here. Two real humans start with nothing on a new Earth and build 
 ## Built
 Big bang, Earth, valley, day and night, seasons, weather, two humans, 14 discoveries up to the first village, birth, death, strangers, six powers, saving, AI minds.
 
+The real Earth and zooming (asked for by the owner on 23 December 2026):
+- The planet is the real Earth: real continents, seas, lakes, mountains, deserts and ice, from NASA's Blue Marble pictures (public domain). The history on it is still the people's own.
+- The first two wake somewhere green, near water and north of the equator, in a different part of the Earth each time. Worlds saved before this move to such a place once, and their other towns keep the same distance and direction (`ontoEarth`).
+- Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. Scrolling on flies down to the people, and scrolling out rises back to space.
+
 Step 1, village to town:
 - Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
 - If only children are left, two travellers usually find them and raise them (`takeIn`). If everyone dies, the days stop and the page says so.
@@ -32,11 +37,6 @@ Step 2, beliefs, writing and roads:
 - Roads to them bring news, goods and marriages. Partners from other towns take the place of strangers, who are now very rare.
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
-
-The real Earth and zooming (asked for by the owner on 23 December 2026):
-- The planet is the real Earth: real continents, seas, lakes, mountains, deserts and ice, from NASA's Blue Marble pictures (public domain). The history on it is still the people's own.
-- The first two wake somewhere green, near water and north of the equator, in a different part of the Earth each time. Worlds saved before this move to such a place once, and their other towns keep the same distance and direction (`ontoEarth`).
-- Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. Scrolling on flies down to the people, and scrolling out rises back to space.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
