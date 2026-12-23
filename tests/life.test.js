@@ -18,6 +18,18 @@ for(let k=0;k<WORLDS;k++){newWorld();for(let d=0;d<365*YEARS&&alive().length;d++
 console.log('  ' + r.survived + ' of ' + r.WORLDS + ' worlds still had people after ' + r.YEARS + ' years. People alive:', r.ends.join(', '));
 check(r.survived >= r.WORLDS / 2, 'at least half the worlds survive');
 
+console.log('When a family is in trouble');
+const orphans = run(`{const go=n=>{for(let d=0;d<n&&!over();d++)advance(1)},WORLDS=20;let saved=0,tooClose=0,later=0;
+for(let k=0;k<WORLDS;k++){newWorld();const[w,m]=S.people;for(let i=0;i<3;i++){const c=person(i%2?'f':'m',(4+i*2)*365,'Child '+S.nid,[w.id,m.id]);S.people.push(c)}
+  const kids=S.people.slice(2);w.alive=m.alive=false;w.mate=m.mate=0;go(100);if(alive().some(adult))saved++;const g=alive().filter(adult);if(g.some(p=>kids.some(c=>kin(p,c))))tooClose++;go(265);if(!over())later++}
+newWorld();const p=S.people[0];p.plan='care';p.mind=S.hr=24*100;const now=(S.store.Hazelnuts={g:1e5},sum={},planOf(p));S.hr+=73;sum={};const after=planOf(p);
+newWorld();for(const p of S.people)p.alive=false;const was=S.hr,n=advance(50);({WORLDS,saved,later,tooClose,now,after,stands:n===0&&S.hr===was&&S.clock===S.hr/24})}`);
+console.log('  ' + orphans.saved + ' of ' + orphans.WORLDS + ' groups of orphans were found, and ' + orphans.later + ' lived on a year later.');
+check(orphans.saved >= 14 && orphans.later >= 12, 'children left alone are usually taken in');
+check(orphans.tooClose === 0, 'those who take them in are not family');
+check(orphans.now === 'care' && orphans.after === 'gather', 'a plan from the AI is dropped after three days');
+check(orphans.stands, 'the clock stands still once everyone has died');
+
 console.log('Calendar');
 const want = ['1 March, year 1', '31 March, year 1', '1 April, year 1', '1 January, year 2', '31 December, year 4', '1 January, year 5'];
 check(run('[0,30,31,306,1401,1402].map(dateText)').join() === want.join(), 'months and leap years are right');
