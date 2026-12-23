@@ -33,6 +33,11 @@ Step 2, beliefs, writing and roads:
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
 
+The real Earth and zooming (asked for by the owner on 23 December 2026):
+- The planet is the real Earth: real continents, seas, lakes, mountains, deserts and ice, from NASA's Blue Marble pictures (public domain). The history on it is still the people's own.
+- The first two wake somewhere green, near water and north of the equator, in a different part of the Earth each time. Worlds saved before this move to such a place once, and their other towns keep the same distance and direction (`ontoEarth`).
+- Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. Scrolling on flies down to the people, and scrolling out rises back to space.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
