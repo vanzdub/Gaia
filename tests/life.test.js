@@ -48,6 +48,15 @@ console.log('Calendar');
 const want = ['1 March, year 1', '31 March, year 1', '1 April, year 1', '1 January, year 2', '31 December, year 4', '1 January, year 5'];
 check(run('[0,30,31,306,1401,1402].map(dateText)').join() === want.join(), 'months and leap years are right');
 
+console.log('Everyday life');
+{const dir=path.join(__dirname,'..','js'),seen={},twice=[];
+for(const f of fs.readdirSync(dir))if(!/^earth/.test(f))for(const m of fs.readFileSync(path.join(dir,f),'utf8').matchAll(/^(?:async function|function|const|let|class) ([A-Za-z0-9_$]+)/gm)){if(seen[m[1]])twice.push(m[1]+' in '+seen[m[1]]+' and '+f);seen[m[1]]=f}
+check(!twice.length,'no two files use the same name for different things'+(twice.length?': '+twice.join(', '):''));
+const days=read('days.js'),line=n=>days.split('\n').find(l=>l.startsWith('const '+n+'=')),miss=run('KNOW.map(k=>k[0])').filter(k=>!['TRY','GIVES'].every(n=>new RegExp('[{,]'+k+':').test(line(n))));
+check(!miss.length,'every early discovery can be tried out, shown and explained'+(miss.length?': '+miss.join(', '):''));
+const f=run(`{newWorld();lastFind=null;let ok=1,n=0;for(let d=0;d<365*4&&!over();d++){const k=S.know.length;advance(1);if(S.know.length>k){n++;if(!lastFind||!has(lastFind.k)||!byId(lastFind.id)||!S.log.some(l=>l.fresh===lastFind.k))ok=0;lastFind=null}}({ok,n})}`);
+check(f.ok&&f.n>0,'each discovery is handed to the camp to act out, with the person who made it')}
+
 console.log('Village to town');
 // one family can die out by bad luck (the first check guards how often), so take the first world that lasts
 const town = () => run(`{newWorld();let born=0,came=0,leaders=new Set(),kinBirths=0,seen=new Set(),nan=0,peak=0,villageDay=0,lastDay=0,known=0;

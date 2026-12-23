@@ -9,6 +9,8 @@ const KNOW=[['fire','Fire',[]],['tools','Stone tools',[]],['words','Spoken words
 const PLANS=['gather','fish','hunt','experiment','explore','build','rest','care','farm','craft','trade','pray'];
 const SEASON=['Spring','Summer','Autumn','Winter'];
 let S=null,speed=0,dirty=false,urgent=false;
+/* the newest discovery and who made it, so that the camp can act it out. Not saved. */
+let lastFind=null;
 function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,word:0,rise:0,tales:[],coins:0,firm:0}}
 function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,earth:1,day:0,hr:7,clock:7/24,nid:1,people:[],store:{},know:[],log:[],fx:{},sign:''};repair(S);
 S.people.push(person('f',20*365,'The woman'),person('m',21*365,'The man'));S.census.base=2;note('Two people open their eyes on an empty Earth. They have no words, no tools and no food.')}
@@ -155,7 +157,7 @@ function trade(live){if(!has('trade'))return;const g=S.goods,n=live.length;for(l
 /* ---------- stories, prayer and the promise ---------- */
 const noMonth=()=>({born:0,died:0,came:0,moved:0,left:0});
 /* something worth remembering: told in the journal, and kept in the chronicle for good once there is writing */
-function great(t){note(t);chronicle(t)}
+function great(t){note(t);S.log[0].big=1;chronicle(t)}
 function chronicle(t,d=S.day){if(!has('writing'))return;S.chron.push({d,t});
   /* the birth is never dropped, nor the great turns of history; the oldest of the rest make room */
   while(S.chron.length>200){const i=S.chron.findIndex(c=>!c.k&&!sacred(c.t));S.chron.splice(Math.max(0,i),1)}}
@@ -188,7 +190,7 @@ const NOTYET=/\b(jesus|christ\w*|messiah|yeshua|iyesus|nazareth|bethlehem|virgin
 /* once the promise has been answered, the AI is not told, so it may not speak of the promise either */
 const barred=t=>NOTYET.test(t)||!!S.star.born&&/\bpromise/i.test(t);
 /* what a new discovery sets in motion */
-function learned(k,p){
+function learned(k,p){lastFind={k,id:p.id};S.log[0].fresh=k;
   if(k==='stories'){tale('first');if(has('fire'))tale('fire',p.name)}
   if(k==='prayer'){S.creed=pickOne(Object.keys(CREED));S.hope=S.day;note('For the first time, the people pray. '+CREED[S.creed][1])}
   if(k==='writing'){for(const x of S.tales)chronicle(x.t,x.d);note(S.tales.length?'The people press their stories into clay. From now on they will be read the same way every time.':'The people press marks into clay. What happens now will be remembered.')}}
@@ -385,5 +387,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   return s}
 /* who goes to the cinema this evening */
 const atPictures=p=>S.built.cinema>0&&p.age>6*365&&(p.id+S.day)%6===0;
-function doing(p){const h=hourNow();if(asleep(h))return'Asleep';if(MEAL.includes(h))return'Eating';if(h===6&&S.built.shrine&&belief(p)==='Believes')return'Praying at the shrine';if(h>=19&&atPictures(p))return'At the pictures';if(h>=19&&S.feed&&p.id%3===0)return'Looking at a phone';if(h>=19&&S.radio&&S.radio.tv&&p.id%3===1)return'Watching television';if(h>=19)return S.radio&&p.id%2?'Listening to the radio':has('stories')?'Telling stories by the fire':'Sitting with the others';if(!adult(p))return'Playing near the camp';const k=planOf(p);return k==='pray'&&p.job==='keeper'?(has('writing')?'Writing down the stories':'Teaching the old stories'):k==='craft'?{potter:'Shaping clay',weaver:'Weaving cloth',smith:'Working copper'}[p.job]:k==='work'&&workAt(p)?workAt(p)[1]:k==='build'&&S.site?'Building: '+BUILD[S.site.k][0].toLowerCase():k==='gather'&&S.built.super?'Shopping for food':DO[k]}
+function doing(p){const h=hourNow();if(asleep(h))return'Asleep';if(MEAL.includes(h))return'Eating';if(h===6&&S.built.shrine&&belief(p)==='Believes')return'Praying at the shrine';if(h>=19&&atPictures(p))return'At the pictures';if(h>=19&&S.feed&&p.id%3===0)return'Looking at a phone';if(h>=19&&S.radio&&S.radio.tv&&p.id%3===1)return'Watching television';if(h>=19)return S.radio&&p.id%2?'Listening to the radio':has('stories')?'Telling stories by the fire':'Sitting with the others';if(!adult(p))return'Playing near the camp';return atWork(p,planOf(p))}
+/* the words for each kind of work */
+function atWork(p,k){return k==='pray'&&p.job==='keeper'?(has('writing')?'Writing down the stories':'Teaching the old stories'):k==='craft'?{potter:'Shaping clay',weaver:'Weaving cloth',smith:'Working copper'}[p.job]:k==='work'&&workAt(p)?workAt(p)[1]:k==='build'&&S.site?'Building: '+BUILD[S.site.k][0].toLowerCase():k==='gather'&&S.built.super?'Shopping for food':DO[k]}
 const DO={gather:'Looking for food',fish:'Fishing',hunt:'Hunting',experiment:'Trying things out',explore:'Exploring',build:'Building',rest:'Resting',care:'Caring for the others',farm:'Working the fields',craft:'Making things',trade:'Trading',pray:'Praying',teach:'Teaching the children',guard:'Keeping watch',work:'At work'};
