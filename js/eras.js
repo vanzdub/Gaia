@@ -14,7 +14,19 @@ const LATER=[
   ['castle','Castles',['stone','crown'],820,80,'{who} draws a house that no army could enter: towers, thick walls and one gate.'],
   ['paper','Paper',['mill'],980,90,'{who} makes sheets from old rags and water. Writing becomes light and cheap.'],
   ['clock','Clocks',['mill','iron'],1180,80,'{who} builds a machine of iron wheels that counts the hours by itself.'],
-  ['compass','The compass',['boats','iron'],1300,80,'{who} floats a thin needle in a bowl of water. It always points the same way.']];
+  ['compass','The compass',['boats','iron'],1300,80,'{who} floats a thin needle in a bowl of water. It always points the same way.'],
+  /* the age of machines: js/firms.js */
+  ['print','Printing',['paper','iron'],1435,25,'{who} presses inked letters onto paper, and has a hundred pages before noon. A book no longer takes a year.'],
+  ['bank','Banks',['law','shops'],1530,35,'{who} keeps other people’s coins safe behind an iron door, and lends some of them out. It is the first bank.'],
+  ['company','Companies',['bank','print'],1595,20,'{who} writes a new kind of promise: many people may own one business together, and it goes on when they die.'],
+  ['news','Newspapers',['print','company'],1610,30,'{who} prints a sheet with everything that happened this month, and sells it at the market.'],
+  ['farm','Better farming',['iron','law'],1690,25,'{who} changes what each field grows every year, and the ground never tires. One farmer now feeds many more.'],
+  ['steam','Steam engines',['iron','clock'],1710,20,'{who} shuts steam in an iron barrel, and it lifts more than ten oxen can.'],
+  ['factory','Factories',['steam','company'],1770,15,'{who} puts one engine and a hundred workers under one roof. The bell now says when the day begins.'],
+  ['vaccine','Vaccination',['print','herbs'],1795,12,'{who} scratches a little of a mild sickness into an arm, and the worse one never comes.'],
+  ['gas','Gaslight',['steam','company'],1810,12,'{who} leads gas through pipes to a lamp in the street. The night is no longer dark.'],
+  ['rail','Railways',['steam','company'],1825,10,'{who} sets a steam engine on wheels, and the wheels on iron rails.'],
+  ['clean','Clean hands',['vaccine'],1850,12,'{who} asks every doctor to wash their hands, and has clean water led to the houses. Far fewer people die.']];
 /* years since the birth */
 const yearsOn=()=>S.star.born?(S.day-S.star.born)/365.25:-1;
 /* a great turn of history: the chronicle never lets go of it */
@@ -24,7 +36,7 @@ function invent(live){const y=yearsOn();if(y<0)return;
     /* the longer it has been possible, the likelier it is */
     if(R()>=2*(y-from+1)/(usual*usual*365)*(k!=='school'&&S.built.school?1.2:1))continue;
     if(k==='crown'){if(!S.leader||!S.towns.length)continue;S.know.push(k);crownDay()}
-    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live)}
+    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));if(k==='coins')firstCoins(live);machineAge(k,p)}
     urgent=true;return}}
 
 /* ---------- money ----------
@@ -35,16 +47,16 @@ const WANT={food:['Food for a week',.5,2,['farmer','fisher','hunter','gatherer']
 /* the kinds of shop, what each sells, and names people give them */
 const SHOP={bakery:['Bakery','food','The Warm Loaf|The Early Oven|Crust and Crumb|The Full Basket'],clothes:['Clothes shop','cloth','The Red Thread|The Good Coat|Needle and Wool|The Blue Sleeve'],potter:['Pottery shop','pots','The Round Jar|Clay and Fire|The Tall Jug'],tools:['Tool shop','tools','The Sharp Edge|Hammer and Nail|The Iron Hand'],inn:['Inn','rest','The Sleeping Goat|The Two Boats|The Long Table|The Lantern'],books:['Bookshop','books','The Open Page|Ink and Paper']};
 const hasMoney=()=>!!S.money;
-function firstCoins(live){S.money={coin:pickOne(COIN),made:0,chest:0,price:Object.fromEntries(Object.entries(WANT).map(([k,w])=>[k,w[2]])),was:null};S.money.was={...S.money.price};
+function firstCoins(live){S.money={coin:pickOne(COIN),made:0,chest:0,city:0,price:Object.fromEntries(Object.entries(WANT).map(([k,w])=>[k,w[2]])),was:null};S.money.was={...S.money.price};
   for(const p of live)if(p.alive&&adult(p)){p.coins=20;S.money.made+=20}note('The coins get a name. The people call one a '+S.money.coin+'.')}
-const held=()=>S.money.chest+S.people.reduce((a,p)=>a+p.coins,0)+S.shops.reduce((a,s)=>a+s.coins,0);
+const held=()=>S.money.chest+(S.money.city||0)+(S.bank?S.bank.coins:0)+S.firms.reduce((a,f)=>a+f.coins,0)+S.people.reduce((a,p)=>a+p.coins,0)+S.shops.reduce((a,s)=>a+s.coins,0);
 /* what someone leaves goes to their partner, then their children, then the common chest */
 function inherit(p,mate){if(!S.money){return}const kids=S.people.filter(q=>q.alive&&q.par.includes(p.id));
   if(p.coins){const to=mate&&mate.alive?[mate]:kids;if(to.length)for(const q of to)q.coins+=p.coins/to.length;else S.money.chest+=p.coins;p.coins=0}
-  const s=S.shops.find(s=>s.owner===p.id);if(s){const q=mate&&mate.alive&&!shopOf(mate)?mate:kids.filter(k=>adult(k)&&!shopOf(k)&&k.id!==S.leader).sort((a,b)=>b.age-a.age)[0];
+  const f=ownFirm(p);if(f)passOn(f,mate,kids);const s=S.shops.find(s=>s.owner===p.id);if(s){const q=mate&&mate.alive&&!shopOf(mate)?mate:kids.filter(k=>adult(k)&&!shopOf(k)&&k.id!==S.leader).sort((a,b)=>b.age-a.age)[0];
     if(q){s.owner=q.id;q.job='shopkeeper';if(S.shops.length<4)note(q.name+' takes over '+s.name+'.')}else shut(s,'closes, because no one is left to run it')}}
 /* people who move away leave their coins in the common chest and sell their shop */
-function sellUp(p){if(!S.money)return;S.money.chest+=p.coins||0;p.coins=0;const s=shopOf(p);if(s)shut(s,'closes, because its owner is moving away')}
+function sellUp(p){if(!S.money)return;S.money.chest+=p.coins||0;p.coins=0;const f=ownFirm(p),s=shopOf(p);if(f)passOn(f);if(s)shut(s,'closes, because its owner is moving away')}
 const shopOf=p=>S.shops.find(s=>s.owner===p.id);
 function shut(s,why){S.money.chest+=s.coins;s.coins=0;S.shops=S.shops.filter(x=>x!==s);const p=byId(s.owner);if(p&&p.job==='shopkeeper')p.job='gatherer';note(s.name+' '+why+'.')}
 /* once a month everyone buys what they need, and the coins end up with whoever made or sold it */
@@ -54,7 +66,7 @@ function market(live){const m=S.money,n=live.length,a=live.filter(adult);if(!a.l
   const days=foodDays(),short={food:clamp(110/Math.max(1,days),.6,6)*m.mood*war,cloth:clamp(1.7-cover('cloth'),.6,2),pots:clamp(1.7-cover('pots'),.6,2),tools:clamp(1.7-toolCover(),.5,2)*war,rest:clamp(110/Math.max(1,days),.7,3)*(2-m.mood),books:has('clock')?.6:1};
   if(dateOf(S.day).m===0)m.was={...m.price};for(const k in WANT)m.price[k]+=(WANT[k][2]*short[k]-m.price[k])*.15;
   /* new coins as the town grows */
-  const want=a.length*PERHEAD;if(m.made<want){const c=Math.min(want-m.made,m.made*.01+5);m.made+=c;m.chest+=c}
+  const want=a.length*PERHEAD,here=S.people.reduce((s,p)=>s+p.coins,0)+m.chest+S.shops.reduce((s,x)=>s+x.coins,0);if(here<want){const c=Math.min(want-here,here*.01+5);m.made+=c;m.chest+=c}
   const pool={},open=Object.keys(WANT).filter(k=>!WANT[k][4]||has(WANT[k][4])),sum=open.reduce((s,k)=>s+WANT[k][1],0),dear=m.price.food/2;let tax=0;
   for(const p of a){const pay=Math.min(p.coins,3*dear+p.coins*.12);p.coins-=pay;const t=pay*.14;tax+=t;for(const k of open)pool[k]=(pool[k]||0)+(pay-t)*WANT[k][1]/sum}
   m.chest+=tax;const share=(list,c)=>{const to=list.length?list:a;for(const p of to)p.coins+=c/to.length};
@@ -70,7 +82,7 @@ function market(live){const m=S.money,n=live.length,a=live.filter(adult);if(!a.l
     if(s.coins>40){const c=(s.coins-40)*.7;s.coins-=c;p.coins+=c}}
   if(has('shops')&&S.shops.length<Math.min(9,Math.floor(n/16))&&R()<.12)openShop(a)}
 function openShop(a){const kinds=Object.keys(SHOP).filter(k=>S.money.price[SHOP[k][1]]&&(k!=='books'||has('paper'))),count=k=>S.shops.filter(s=>s.kind===k).length;
-  const kind=kinds.sort((x,y)=>count(x)*2-WANT[SHOP[x][1]][1]*4-(count(y)*2-WANT[SHOP[y][1]][1]*4)+(R()-.5))[0],p=pickOne(a.filter(p=>p.coins>=25&&p.id!==S.leader&&!shopOf(p)&&p.age<55*365&&p.job!=='soldier')||[]);if(!p)return;
+  const kind=kinds.sort((x,y)=>count(x)*2-WANT[SHOP[x][1]][1]*4-(count(y)*2-WANT[SHOP[y][1]][1]*4)+(R()-.5))[0],p=pickOne(a.filter(p=>p.coins>=25&&p.id!==S.leader&&!shopOf(p)&&!ownFirm(p)&&p.age<55*365&&p.job!=='soldier')||[]);if(!p)return;
   const free=SHOP[kind][2].split('|').filter(x=>!S.shops.some(s=>s.name===x)),name=free.length&&R()<.7?pickOne(free):p.name+'’s '+SHOP[kind][0].toLowerCase(),first=!S.when.shop;
   p.coins-=20;p.job='shopkeeper';p.deeds++;let slot=0;while(S.shops.some(s=>s.slot===slot))slot++;S.shops.push({id:S.nid++,name,kind,slot,owner:p.id,coins:20,d:S.day,low:0,liked:1,sales:0});
   if(first)turning('The first shop opens. It is '+(name.startsWith(p.name)?'':p.name+'’s ')+(name.startsWith(p.name)?name:SHOP[kind][0].toLowerCase()+', '+name)+'.');else note(p.name+' opens '+(name.startsWith(p.name)?'a '+SHOP[kind][0].toLowerCase():name+', a new '+SHOP[kind][0].toLowerCase())+'.')}
@@ -119,7 +131,7 @@ function peace(a,b,w){S.war=null;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).fil
   great('Peace. The war over '+w.why+' lasted '+(yrs===1?'a year':yrs+' years')+', and '+w.lost+(w.lost===1?' person':' people')+' died in it. '+end);if(w.name)tale('war',w.name)}
 
 /* every day of the years after the birth */
-function history(live){invent(live);if(S.money&&S.day%30===9)market(S.people.filter(p=>p.alive));if(S.day%182===20)crowns()}
+function history(live){invent(live);if(S.money&&S.day%30===9)market(S.people.filter(p=>p.alive));if(S.day%182===20)crowns();industry(live)}
 
 /* ---------- the timeline ---------- */
 /* The road from two people to modern times: each era, and its moments as [key, name, done?, how far along]. Eras without moments are not built yet. */
@@ -133,7 +145,8 @@ const ERAS=[
   ['His life, the cross and the resurrection'],
   ['Iron and coins',[...['iron','wheel','coins','shops'].map(found),['shop','The first shop opens',()=>S.shops.length>0]]],
   ['Kingdoms and castles',[found('crown'),found('law'),['war','The first war',()=>S.wars>0],...['school','mill','stone','castle','paper','clock','compass'].map(found)]],
-  ['Machines and factories'],['Electricity and cities'],['Computers and modern times']];
+  ['Machines and factories',[...['print','bank','company'].map(found),['firm','The first company opens',()=>S.firms.length>0||S.when.firm!=null],...['news','farm','steam','factory','vaccine','gas','rail'].map(found),['train','The first train leaves',()=>S.towns.some(t=>t.rail)],found('clean'),['city','A city of 10,000 people',()=>cityOf()>=1e4,()=>cityOf().toLocaleString('en')+' of 10,000 people']]],
+  ['Electricity and cities'],['Computers and modern times']];
 /* the day of a moment, where the world itself already keeps it */
 const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born};
 /* S.when keeps the day each moment first came. -1 means it came before the world kept such dates. */

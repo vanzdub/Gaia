@@ -42,12 +42,12 @@ function plotLater(P,put,used){
 Land.inside=function(x,z,more=0){const W=this.plots.wall,i=Math.round(((Math.atan2(z,x)/6.2832)%1+1)%1*W.length)%W.length;return Math.hypot(x,z)<W[i].r+more};
 /* the camera is never left inside a house or behind one: close by it comes nearer, further off it looks over the roofs */
 Land.clearView=function(o,dt){const L=this.look,far=sstep(11,16,this.dist),dx=o.x-L.x,dz=o.z-L.z,H=Math.hypot(dx,dz)||1,top=S.shops.length||S.built.stone?7:4;let near=1,up=0;
-  for(const[x,z,r]of this.solid||[]){if(r<1||r>6)continue;const s=((x-L.x)*dx+(z-L.z)*dz)/H,off=Math.abs((x-L.x)*dz-(z-L.z)*dx)/H;if(s<r+2.4||s>H+r+.8||off>r+1.2)continue;
-    const k=1-sstep(r*.8,r+1.2,off),h=ground(x,z)+top;if(L.y+(o.y-L.y)*s/H>h)continue;near=Math.min(near,lerp(1,(s-r-.7)/H,k>.3?1:0));if(r>1.5)up=Math.max(up,(h+.8-L.y)/(s-r*.4)*k)}
+  for(const[x,z,r,tall]of this.solid||[]){if(r<1||r>6&&!tall)continue;const s=((x-L.x)*dx+(z-L.z)*dz)/H,off=Math.abs((x-L.x)*dz-(z-L.z)*dx)/H;if(s<r+2.4||s>H+r+.8||off>r+1.2)continue;
+    const k=1-sstep(r*.8,r+1.2,off),h=ground(x,z)+(tall||top);if(L.y+(o.y-L.y)*s/H>h)continue;near=Math.min(near,lerp(1,(s-r-.7)/H,k>.3?1:0));if(r>1.5)up=Math.max(up,(h+.8-L.y)/(s-r*.4)*k)}
   const a=Math.min(1,dt*7);this.pull=this.pull==null?near:this.pull+(near-this.pull)*a;this.lift=this.lift==null?up:this.lift+(up-this.lift)*a;
   o.lerpVectors(L,o,lerp(Math.min(1,this.pull),1,far));const y=L.y+H*this.lift;if(y>o.y)o.y=lerp(o.y,y,far)};
 /* the herds live outside the wall */
-Land.herdsOut=function(){if(!S.built.wall||!this.deer)return;const out=o=>{if(!this.inside(o.x,o.z,3))return;const a0=Math.atan2(o.z,o.x);for(let i=0;i<24;i++){const a=a0+(i%2?-1:1)*Math.ceil(i/2)*.26,r=104+i%3*6,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y>1.6&&y<26&&!this.inside(x,z,8)){o.x=x+(o.g?(R()-.5)*14:0);o.z=z+(o.g?(R()-.5)*14:0);o.tx=null;return}}};this.herds.forEach(out);this.deer.forEach(out)};
+Land.herdsOut=function(){if(!S.built.wall||!this.deer)return;const wide=this.edge||3,out=o=>{if(!this.inside(o.x,o.z,wide))return;const a0=Math.atan2(o.z,o.x);for(let i=0;i<24;i++){const a=a0+(i%2?-1:1)*Math.ceil(i/2)*.26,r=104+wide-3+i%3*6,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y>1.6&&y<26&&!this.inside(x,z,wide+5)){o.x=x+(o.g?(R()-.5)*14:0);o.z=z+(o.g?(R()-.5)*14:0);o.tx=null;return}}};this.herds.forEach(out);this.deer.forEach(out)};
 /* the wall, a piece at a time. `part` is how much of it is built. */
 function drawWall(L,c,part){const W=L.plots.wall,N=W.length,list=[],towers=[],gates=[];L.gates=[];
   const paths=(L.roads||[]).map(q=>q.find(([x,z])=>!L.inside(x,z))).filter(Boolean);
@@ -71,9 +71,10 @@ Land.drawLater=function(c,k){const b=S.built,s=S.site,P=this.plots;this.wheel=nu
   if(b.forge)for(let j=0;j<5;j++){const a=P.forge,m=new THREE.Sprite(new THREE.SpriteMaterial({map:Space.dot,color:0x8d8f92,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:ground(a.x,a.z)+5.8,o:j/5};c.add(m);this.smoke.push(m)}
   if(b.mill){const m=shadow(new THREE.Mesh(shape('wheel'),paint('plain'))),a=P.mill;/* the wheel hangs on the side of the water */m.position.set(a.x-.4,Math.max(ground(a.x,a.z),0)+.9,a.z-3.4);c.add(m);this.wheel=m}
   const part=b.wall?1:s&&s.k==='wall'?s.done/s.need:0;this.gates=[];if(part>.02){const w=drawWall(this,c,part);Shape.tower=Shape.tower||join(tower(1.3,6,0,0));k.many(Shape.tower,w.towers);k.many('gate',w.gates)}
-  if(has('wheel')&&this.roads.length)for(let i=0;i<Math.min(4,1+this.roads.length);i++){const g=new THREE.Group(),A=shadow(new THREE.Mesh(shape('cart'),paint('plain'))),B=shadow(new THREE.Mesh(shape('ox'),paint('plain')));B.position.x=2.5;g.add(A,B);g.userData={road:i%this.roads.length,at:.12+.2*i,way:i%2?1:-1};c.add(g);this.carts.push(g)}};
+  if(has('wheel')&&this.roads.length)for(let i=0;i<Math.min(4,1+this.roads.length);i++){const g=new THREE.Group(),A=shadow(new THREE.Mesh(shape('cart'),paint('plain'))),B=shadow(new THREE.Mesh(shape('ox'),paint('plain')));B.position.x=2.5;g.add(A,B);g.userData={road:i%this.roads.length,at:.12+.2*i,way:i%2?1:-1};c.add(g);this.carts.push(g)}
+  this.drawCity(c,k)};
 /* what moves: carts on the roads and the mill wheel */
-Land.liveLater=function(t,dt){this.herdsOut();if(this.wheel)this.wheel.rotation.z+=dt*.7;
+Land.liveLater=function(t,dt){this.herdsOut();this.liveCity(t,dt);if(this.wheel)this.wheel.rotation.z+=dt*.7;
   for(const g of this.carts||[]){const u=g.userData,q=this.roads[u.road];if(!q)continue;const L=q.length-1;u.at+=u.way*dt*1.15/(L*1.1);if(u.at>.98){u.at=.98;u.way=-1}if(u.at<.05){u.at=.05;u.way=1}
     const f=u.at*L,i=Math.min(L-1,Math.floor(f)),k=f-i,x=lerp(q[i][0],q[i+1][0],k),z=lerp(q[i][1],q[i+1][1],k),dx=(q[i+1][0]-q[i][0])*u.way,dz=(q[i+1][1]-q[i][1])*u.way,l=Math.hypot(dx,dz)||1,y=ground(x,z)+.08,y2=ground(x+dx/l*2.4,z+dz/l*2.4)+.08;
     const want=-Math.atan2(dz,dx);let a=want-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));g.rotation.order='YZX';g.rotation.y+=u.set?a*Math.min(1,dt*3):a;u.set=1;g.rotation.z=Math.atan2(y2-y,2.4);g.position.set(x,y,z)}};
