@@ -8,6 +8,7 @@ Birth.paint=function(w,h,f){const c=document.createElement('canvas');c.width=w;c
 /* a face as the painters draw it: wide almond eyes, brows running into the nose, a small mouth */
 function drawFace(x,cx,cy,s,o={}){const L='#1c100a';x.save();x.translate(cx,cy);x.scale(s,s);x.lineCap=x.lineJoin='round';x.strokeStyle=L;
   x.fillStyle='rgba(190,70,40,.28)';for(const k of[-1,1]){x.beginPath();x.arc(k*27,20,10,0,7);x.fill()}
+  /* eyes closed, for sleep and for death */if(o.shut){x.lineWidth=4;for(const k of[-1,1]){x.beginPath();x.moveTo(k*5,1);x.quadraticCurveTo(k*20,11,k*37,0);x.stroke();x.lineWidth=3.6;x.beginPath();x.moveTo(k*41,-13);x.quadraticCurveTo(k*20,-25,k*6,-13);x.stroke();x.lineWidth=4}}else
   for(const k of[-1,1]){x.fillStyle='#fbf6e8';x.lineWidth=3.4;x.beginPath();x.moveTo(k*5,1);x.quadraticCurveTo(k*20,-13,k*37,0);x.quadraticCurveTo(k*20,11,k*5,1);x.fill();x.stroke();
     x.fillStyle=L;x.beginPath();x.arc(k*20+(o.look||0),-1,6.6,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(k*20+(o.look||0)+2,-3.4,1.6,0,7);x.fill();
     x.lineWidth=3.6;x.beginPath();x.moveTo(k*41,-13);x.quadraticCurveTo(k*20,-27,k*6,-13);x.stroke()}
@@ -53,7 +54,7 @@ Birth.saint=function(o){const g=new THREE.Group(),dy=o.low?-.5:0,skin=o.skin||PI
   if(o.veil!=null){const v=new THREE.SphereGeometry(.19,30,18,Math.PI/2+.95,Math.PI*2-1.9,0,2.3).scale(.92,1.08,1).translate(0,.012,-.022);head.add(this.mesh([[v,o.veil],[new THREE.TorusGeometry(.142,.012,6,30,Math.PI*1.25).rotateZ(-Math.PI*.125).scale(1,1.22,1).translate(0,.0,.075),o.trim||PIG.gold]],.01,true));
     b.add(this.mesh([[lathe([[.24,1.2+dy],[.21,1.33+dy],[.13,1.42+dy],[.1,1.455+dy]],24).scale(1.04,1,.95),o.veil,drape(8,.15)]],.012,true))}
   if(o.halo){const h=new THREE.Group();h.position.set(0,.02,-.12);const disc=(r,c,z)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,44),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.z=z;return m};
-    h.add(disc(.335,PIG.line,-.008),disc(.32,PIG.gold,-.004),disc(.285,PIG.red,0),disc(.27,PIG.gold,.004));
+    h.add(disc(.32,PIG.gold,-.014),disc(.335,PIG.line,-.008),disc(.32,PIG.gold,-.004),disc(.285,PIG.red,0),disc(.27,PIG.gold,.004));
     /* the cross in the halo belongs to Christ alone */if(o.cross)for(const a of[0,Math.PI/2,-Math.PI/2]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.075,.13),new THREE.MeshBasicMaterial({color:PIG.red}));m.position.set(-Math.sin(a)*.2,Math.cos(a)*.2,.007);m.rotation.z=a;h.add(m)}head.add(h)}
   if(o.crown){const l=[[new THREE.CylinderGeometry(.15,.135,.085,18,1,true).translate(0,.135,0),PIG.gold]];for(let i=0;i<7;i++){const a=i*.898;l.push([new THREE.ConeGeometry(.032,.11,5).translate(Math.sin(a)*.14,.225,Math.cos(a)*.13),PIG.gold],[new THREE.SphereGeometry(.018,7,6).translate(Math.sin(a+.45)*.146,.14,Math.cos(a+.45)*.146),o.crown])}l.push([new THREE.SphereGeometry(.13,16,8,0,6.3,0,1.4).translate(0,.13,0),o.crown]);head.add(this.mesh(l,.008,true))}
   if(o.turban)head.add(this.mesh([[new THREE.TorusGeometry(.105,.062,9,22).rotateX(1.45).translate(0,.115,-.01),o.turban,drape(16,.15)],[new THREE.SphereGeometry(.12,14,8,0,6.3,0,1.5).translate(0,.1,-.01),o.turban]],.01));
@@ -143,7 +144,7 @@ Birth.shots=function(i){const L=(x,y,z)=>this.cave.localToWorld(V3(x,y,z)),at=th
   return[{hour:20.8,sec:16,a:L(-.2,2.05,6.5),b:L(.1,1.9,5.3),la:L(.3,1.1,0),lb:L(.35,1.0,-.2),show:['seated','joseph','kings','ox','donkey'],star:1}]};
 /* ---- playing them ---- */
 const curtain=()=>$('#veil');
-Birth.watch=function(){if(this.on||!S.star.on)return;if(move)move=null;menu('');this.on=true;this.i=S.star.at;document.body.classList.add('scene');$('#wait').hidden=true;$('#scene').hidden=false;$('#scene').style.opacity=0;Land.follow=null;this.dim(()=>{App.mode='land';sizeUp();this.start()})};
+Birth.watch=function(){if(S.star.on===3)return Gospel.watch();if(this.on||!S.star.on)return;if(move)move=null;menu('');this.on=true;this.i=S.star.at;document.body.classList.add('scene');$('#wait').hidden=true;$('#scene').hidden=false;$('#scene').style.opacity=0;Land.follow=null;this.dim(()=>{App.mode='land';sizeUp();this.start()})};
 /* close the eyes, change what is there, and open them again */
 Birth.dim=function(f){this.fade={k:0,f}};
 Birth.start=function(){const b=BIRTH[this.i];tellScene(this.i);this.build();this.actors();Land.sync();this.list=this.shots(this.i);this.n=0;this.cut();$('#sceneT').textContent=b.t;$('#sceneQ').hidden=!b.q;if(b.q){$('#sceneQ span').textContent='“'+b.q+'”';$('#sceneQ cite').textContent=b.by}
@@ -153,14 +154,14 @@ Birth.cut=function(){const s=this.shot=this.list[this.n];this.k=0;for(const k in
   if(!this.star.parent||this.star.parent!==Land.scene)Land.scene.add(this.star);this.star.visible=!!s.star;Land.hour=s.hour;this.dark(!s.rise&&this.i>0)};
 /* Shadows of the moon would also put out the lamplight, so they are left out of the lamplit scenes. */
 Birth.dark=function(v){const c=Land.sunL.shadow.camera;c.far=v?1.01:400;c.updateProjectionMatrix()};
-Birth.next=function(){if(!this.on||this.fade)return;$('#scene').style.opacity=0;this.dim(()=>{if(S.star.on){this.i=S.star.at;this.start()}else this.end()})};
+Birth.next=function(){if(Gospel.on)return Gospel.next();if(!this.on||this.fade)return;$('#scene').style.opacity=0;this.dim(()=>{if(S.star.on){this.i=S.star.at;this.start()}else this.end()})};
 Birth.end=function(){this.on=false;document.body.classList.remove('scene');$('#scene').hidden=true;for(const k in this.cast)this.cast[k].visible=false;this.star.visible=false;this.lamp.intensity=this.fill.intensity=0;this.dark(false);Land.hour=null;Land.look.set(0,ground(0,0)+1.15,0);Land.free=null;Land.dist=26;Land.pitch=.3;sizeUp();render();writeWorld(true)};
 /* a new world was begun while a scene was open */
-Birth.stop=function(){this.on=false;this.fade=null;this.cast=null;this.world=null;document.body.classList.remove('scene');$('#scene').hidden=true;if(this.star)this.star.visible=false;this.dark(false);Land.hour=null};
+Birth.stop=function(){Gospel.stop();this.on=false;this.fade=null;this.cast=null;this.world=null;document.body.classList.remove('scene');$('#scene').hidden=true;if(this.star)this.star.visible=false;this.dark(false);Land.hour=null};
 const kneel=(g,t,hands)=>{const u=g.userData;u.b.position.y=-.46;u.b.rotation.x=.2;u.leg.forEach(l=>{l.rotation.x=-1.35;l.low.rotation.x=2.2});u.arm.forEach((a,j)=>{a.rotation.x=-.8;a.rotation.z=(j?-1:1)*-.12;a.low.rotation.x=hands?-1.35:-.7});u.head.rotation.x=.12+Math.sin(t*.7+u.ph)*.03};
 Birth.frame=function(t,dt){
   /* while the world waits, and after nightfall, the star hangs over the cave */
-  if(!this.on&&S.star.on&&App.mode==='land'){this.build();this.actors();if(this.star.parent!==Land.scene)Land.scene.add(this.star);this.star.visible=true;this.hang(t,Land.cam)}else if(!this.on&&this.star&&!S.star.on)this.star.visible=false;
+  if(!this.on&&S.star.on&&S.star.on<3&&App.mode==='land'){this.build();this.actors();if(this.star.parent!==Land.scene)Land.scene.add(this.star);this.star.visible=true;this.hang(t,Land.cam)}else if(!this.on&&this.star&&(!S.star.on||S.star.on===3))this.star.visible=false;
   if(!this.on&&S.star.born&&this.world!==Land.world)this.build();
   if(this.fade){const f=this.fade;f.k+=dt/(calm?.2:.9);curtain().style.background='#000';curtain().style.opacity=f.k<1?f.k:Math.max(0,2-f.k);if(f.k>=1&&f.f){const g=f.f;f.f=null;g()}if(f.k>=2){this.fade=null;curtain().style.opacity=0;curtain().style.background=''}}
   if(!this.on||!this.shot)return;const s=this.shot,c=this.cast;this.k+=dt;const k=calm?1:ease(Math.min(1,this.k/s.sec)),far=innerWidth<innerHeight?(s.show.includes('mary')||s.show.includes('seated')?1.7:1.25):1;

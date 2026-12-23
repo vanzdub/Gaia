@@ -46,7 +46,7 @@ Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
 - Up to nine shops, owned by townspeople, passed on to a partner or child, and closed when they fail. No real brands. The Money tab shows prices, shops and who has the most.
 - Kings and queens, handed down in the family, over one town or several. Towns break away or change hands. Wars come about once in a century for each kingdom. They are told in the journal with their dead and never shown up close; those who fall are real people of these towns.
 - In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a wall with gates, a castle, crowns and helmets.
-- Genna is still kept, and nothing new is said about Jesus. There are no churches yet: they need his life, the cross and the resurrection first.
+- Genna is still kept.
 
 Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
 - Eleven more inventions, near their real years: printing, the bank, companies, the newspaper, better farming, steam, factories, vaccines, gas light, railways and clean water.
@@ -56,7 +56,7 @@ Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
 - The newspaper prints what is really in the journal, once a month, or a small notice when nothing happened. Its words never come from the AI, and it never carries anything holy.
 - Better medicine and clean water mean fewer deaths; smoke makes people a little less well.
 - In the valley: a printing house, a bank, a hospital, up to four factories with smoke, brick rows outside the wall, gas lamps, a paved square, a station and a train, new clothes and hats, and people reading the paper. From space, cities are grey patches joined by rails.
-- Genna is still kept, and nothing new is said about Jesus.
+- Genna and the other feasts are still kept. The new words say nothing about Jesus.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
@@ -64,7 +64,7 @@ Not yet proven in real use: AI minds, saving inside the artifact, smoothness on 
 ### 3. The birth of Christ
 See below.
 ### 4. The eras after, on toward modern times
-Stages 1 and 2 are built. Still to come, one stage at a time and only when the owner says so: electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection have a plan of their own: fifteen scenes, approved by the owner on 23 December 2026 with their exact words (https://claude.ai/artifact/NNaPU7smyRZ1vkBfz41K8n). They are built next, and the owner sees a picture of each before it goes in.
+Stages 1 and 2 are built. Still to come, one stage at a time and only when the owner says so: electricity and cities, computers and modern times. The life of Christ, the cross and the resurrection are built; see below.
 
 ## The birth of Christ
 The one event in this world that is meant to happen.
@@ -76,7 +76,7 @@ The one event in this world that is meant to happen.
 - When the star appears, fast forward stops. The birth waits until the owner is watching.
 - Confirmed by the owner on 23 December 2026: the birth falls on 7 January (Genna), the calendar restarts from it, the scenes are inspired by Ethiopian church art, and Mary and Joseph come by the road as travellers, not as simulated people.
 - Ready means: the valley is a town with two other towns, two finished roads, writing, leaders, and three generations (75 years) of waiting.
-- After the kings leave, nothing new is said about Jesus until his life, the cross and the resurrection have a plan of their own. Herod and the flight to Egypt wait for that plan too.
+- After the kings leave comes his life, the cross and the resurrection, as told in the next part.
 
 The words of the scenes, approved by the owner. They are fixed; `tests/life.test.js` checks that the world uses exactly these.
 1. The star: A new star stands in the sky. It is brighter than all the others.
@@ -88,4 +88,45 @@ The words of the scenes, approved by the owner. They are fixed; `tests/life.test
 
 Quotes on screen, both translated by R. H. Charles: 1 Enoch 48:4 (1917) with the star, and the opening of Jubilees 1:16 (1913) with the birth.
 
-- Handle his life, the cross and the resurrection with the same care.
+## The life of Christ, the cross and the resurrection
+Fifteen scenes, approved by the owner on 23 December 2026 with their exact words, days and quotes (https://claude.ai/artifact/NNaPU7smyRZ1vkBfz41K8n). Rules and words are in `js/christ.js`, the painted scenes in `js/gospel.js`, the church and the feasts up close in `js/church.js`.
+- The same rules hold as for the birth. Jesus never speaks: the words tell what happened. He, Mary, the disciples, Herod, Judas and Pilate are never simulated people. The scenes are painted in the manner of Ethiopian church art. The wounds are not dwelt on.
+- The world stops seven times and waits for the owner: Egypt; Home again; The Jordan and after; The mountain; The holy week; The Mount of Olives; The Holy Spirit. Fast forward ends there.
+- In the World tab the owner can let the next days come or hold them back. Each year held back moves all that follows by a year.
+- A told scene can be watched again from the timeline. A world that was already past these days finds them in its chronicle and its timeline.
+- After the Holy Spirit comes, nothing new is ever told about Jesus. Only the feasts remember him.
+
+The words of the scenes. They are fixed; `tests/life.test.js` checks that the world uses exactly these.
+1. Into Egypt, 1 June, year 3: King Herod hears of the child and wants him dead. An angel warns Joseph in a dream, and the family flees by night to Egypt. Herod has many small children killed, but he does not find him.
+2. Home again, 15 November, year 6: Herod is dead. After more than three years in Egypt, an angel tells Joseph that it is safe to go home. The child grows up in Nazareth.
+3. The Jordan, 19 January, year 31: Jesus is thirty years old. He comes to the river Jordan, and John baptises him. The heavens open, the Holy Spirit comes down like a dove, and the voice of the Father calls him his beloved Son.
+4. The wilderness, 28 February, year 31: He goes alone into the wilderness and eats nothing for forty days. The devil tempts him, and he does not give way.
+5. The wedding at Cana, 2 March, year 31: At a wedding in Cana the wine runs out, and his mother tells him. He turns water into wine. It is the first of his wonders.
+6. Teaching and healing, 3 March, year 31: He chooses twelve disciples and goes from village to village. He teaches about the Kingdom of God, heals the sick, gives sight to the blind, feeds the hungry and raises the dead.
+7. The mountain, 19 August, year 33: He takes Peter, James and John up Mount Tabor. His face shines like the sun and his clothes turn white as light. Moses and Elijah stand beside him, and the voice of the Father comes from a bright cloud.
+8. Hosanna, 31 March, year 34: He rides into Jerusalem on a donkey. The people lay their clothes and palm branches on the road before him, and shout Hosanna.
+9. The last supper, 4 April, year 34: On the last evening he washes his disciples’ feet. Then he gives them bread and wine, his body and his blood.
+10. The garden and the judgement, 4 April, year 34: He prays in a garden while his disciples sleep. Judas, one of the twelve, hands him over. He is beaten and judged, though he has done nothing wrong, and Pilate, the governor, sends him to be crucified.
+11. The cross, 5 April, year 34: Jesus is crucified between two thieves. His mother stands by the cross with John. At noon the sun goes dark. At three in the afternoon he dies, for everyone.
+12. The tomb, 5 April, year 34: Joseph of Arimathea and Nicodemus wrap his body and lay him in a new tomb, and a great stone closes it. His soul goes down to Sheol, and he sets free Adam and all who were waiting there.
+13. The resurrection, 7 April, year 34: On the third day, before sunrise, the women come to the tomb. The stone is rolled away and the tomb is empty. An angel tells them he is not there. Mary Magdalene sees him alive. Christ is risen.
+14. The Mount of Olives, 16 May, year 34: For forty days he comes to his disciples. Thomas, who doubted, sees his wounds and believes. Then, on the Mount of Olives, he blesses them and is taken up to heaven. Two men in white say he will come again in the same way.
+15. The Holy Spirit, 26 May, year 34: The disciples are together in one house. A sound like a great wind fills it, and tongues of fire rest on each of them. The Holy Spirit fills them, and they tell the news in every language. That day about three thousand people are baptised.
+
+Quotes on screen:
+- With The Jordan: And in him dwells the spirit of wisdom, And the spirit which gives insight, And the spirit of understanding and of might, And the spirit of those who have fallen asleep in righteousness. (1 Enoch 49:3, translated by R. H. Charles, 1917)
+- With The tomb: And in those days shall the earth also give back that which has been entrusted to it, And Sheol also shall give back that which it has received, And hell shall give back that which it owes. (1 Enoch 51:1, translated by R. H. Charles, 1917)
+- With The resurrection: For in those days the Elect One shall arise (1 Enoch 51:5, translated by R. H. Charles, 1917)
+
+What the people do with it:
+- The news reaches the valley about two to four months after the last scene, and the other towns by road after that. Everyone hears, believes, doubts or never hears on their own. Children of believers often believe, and some people change their mind.
+- Those who believe say one of these: They say he is alive. I believe the women. My family still tells of the star. Now I know why it came. I was afraid of dying. I am less afraid now. I went down to the water with my children, and we were baptised. He died and he is risen. I say it to myself while I work.
+- Those who doubt say one of these: I buried my own brother. The dead stay where we put them. I was not there. How can I know? I would like it to be true. Someone moved a stone. That is all I can say. People need hope. I need rain.
+- About once a year the new believers are baptised.
+- When at least twenty people, and one in four, believe, they build a church. Those who believe build a church. It is round, with a cross on its roof.
+- The feasts, each kept with one line in the journal and seen in the valley in real time and at an hour every second. Fasika is reckoned as the Ethiopian Church does; Siklet and Fasika need the church.
+  - It is Timkat. The people go down to the water in white and remember his baptism.
+  - It is Hosanna. The people carry palm branches and tie palm crosses on their heads.
+  - It is Siklet, the day of the cross. The church is hung with black, and the people bow down and fast until evening.
+  - It is Fasika. The people pray through the night with candles, and at cockcrow the bells ring out. Christ is risen.
+  - It is Buhe. Young people crack whips and sing from house to house, and the people give them bread.

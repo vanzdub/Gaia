@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('eras.js') + read('firms.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -113,8 +113,9 @@ out.needs=[()=>{S.town=0},()=>{S.towns.length=1},()=>{for(const t of S.towns)t.r
 /* on its own, during one long absence */S=JSON.parse(text);sum={};S.star.pick='let';const left=S.day;let guard=0;while(!ready()&&guard++<400)advance(1);advance(800);out.at=evening();out.within=S.day-left<=800;const hr=S.hr,clk=S.clock;out.still=advance(500)===0&&S.hr===hr&&S.clock===clk&&S.star.born===0;out.logged=S.log.some(l=>l.holy);
 /* the scenes, in order */out.skip=[1,2,5].some(i=>tellScene(i));out.told=[0,1].every(tellScene);out.eve=S.star.born;out.told=out.told&&tellScene(2);out.born=evening();out.wait=advance(9)===0;out.told=out.told&&tellScene(3)&&tellScene(4);out.morning=evening();out.again=[0,1,2,3,4,5].some(i=>tellScene(i))||callBirth();
 out.dates=[S.star.born-1,S.star.born-7,S.star.born-400,S.star.born+362].map(dateText);const born=S.star.born;out.shepherds=S.star.first.length===3&&S.star.first.every(i=>byId(i).word>0);
-/* two years on, the kings */advance(367);out.genna=S.log.concat(S.chron).some(l=>l.t.includes('Genna'));advance(500);out.kingsAt=evening();out.kingsOn=S.star.on;out.kings=tellScene(5);advance(30);out.free=!S.star.on;
-const folk=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];advance(365*3);const f=folk();out.word={yes:f.filter(p=>p.word>0).length,no:f.filter(p=>p.word<0).length,none:f.filter(p=>!p.word).length};out.once=S.star.born===born&&!S.star.on;out.lines=f.every(p=>!p.word||HEARD.yes.concat(HEARD.no).includes(saidOf(p)));
+/* two years on, the kings */advance(367);out.genna=S.log.concat(S.chron).some(l=>l.t.includes('Genna'));advance(500);out.kingsAt=evening();out.kingsOn=S.star.on;out.kings=tellScene(5);out.after=JSON.stringify(S);advance(30);out.free=!S.star.on;
+/* his life is held back for this part, and has its own test below */S.life.hold=1;
+const folk=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];advance(365*3);const f=folk();out.word={yes:f.filter(p=>p.word>0).length,no:f.filter(p=>p.word<0).length,none:f.filter(p=>!p.word).length};out.once=S.star.born===born&&!S.star.on;out.heldLife=S.life.at===0&&S.life.late===3;S.life.hold=0;out.next=dateText(sceneDay(0));advance(366);out.stop=S.star.on===3&&dateText(S.day)===out.next&&!S.life.at;S.star.on=0;S.life.hold=1;out.lines=f.every(p=>!p.word||HEARD.yes.concat(HEARD.no).includes(saidOf(p)));
 out.chron=BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length);out.words=BIRTH.map(b=>b.t);out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name))&&!NAMES.f.concat(NAMES.m).some(n=>NOTYET.test(n));
 out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;out.reload=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
 /* what the AI is sent, just after the kings, and what is kept of its answer */for(const b of BIRTH)holy(b.t);ask=async p=>{globalThis.sent=p;return{people:keyPeople(1).map(p=>({id:p.id,plan:'rest',thought:'Jesus smiled at me.'})),journal:'The promised one spoke to them.'}};out.text=JSON.stringify(S);out}`);
@@ -136,10 +137,40 @@ check(c.words.every(t => plan.includes(': ' + t + '\n')), 'the words are exactly
 check(c.apart && c.count, 'Jesus, Mary and Joseph are not among the simulated people');
 check(c.reload, 'the world opens again just as it was');
 
+console.log('The life of Christ, the cross and the resurrection');
+check(c.heldLife && c.next === '1 June, year 6' && c.stop, 'held back for three years, all that follows comes three years later');
+const l = run(`{const K=${JSON.stringify(c.after)};S=repair(JSON.parse(K));sum={};const out={stops:[],days:[],wrong:0,early:0};setSpeed=v=>{speed=v};speed=86400;let g=0;
+const heard=()=>[...S.people,...S.towns.flatMap(t=>t.folk)].some(p=>p.rise)||S.log.some(x=>!sacred(x.t)&&/risen|Timkat|Fasika|baptised/.test(x.t));
+/* one long absence after another: each ends at the next stop */while(S.life.at<LIFE.length&&g++<20){if(advance(366*30)<1||S.star.on!==3||speed!==1){out.wrong++;break}if(heard())out.early++;const h=S.hr;out.stops.push(S.life.at);if(advance(400)!==0||S.hr!==h||tellLife(S.life.at+1)||tellLife(S.life.at-1))out.wrong++;speed=86400;
+  while(S.star.on){const i=S.life.at;if(!tellLife(i)||tellLife(i))out.wrong++;out.days.push(dateText(S.day)+' '+S.hr%24)}}
+out.want=LIFE.map(x=>x.d+' '+MONTH[x.m]+', year '+x.y+' '+x.h);out.quiet=!heard();
+/* the news, the church and the feasts */const kept={};let y=0;while(y++<14&&!(S.built.church&&Object.keys(kept).length===5))for(let d=0;d<366;d++){advance(1);const f=feast();if(f&&!kept[f])kept[f]=dateText(S.day);if(!S.life.news&&heard())out.early++}
+out.church=S.built.church;out.kept=kept;out.free=!S.star.on;out.news=S.life.news-S.life.days[14];
+const f=[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];out.say={yes:f.filter(p=>p.rise>0).length,no:f.filter(p=>p.rise<0).length,none:f.filter(p=>!p.rise).length};out.lines=f.every(p=>!p.rise||(p.rise>0?RISEN.yes:RISEN.no).includes(saidOf(p)));out.bap=S.people.some(p=>p.bap);
+out.towns=S.towns.filter(t=>t.heard).length;out.chron=LIFE.map(b=>S.chron.filter(x=>x.t===b.t).length);out.timeline=LIFE.every((b,i)=>S.when['life'+i]===S.life.days[i]);
+out.fasika=[2024,2025,2026].map(y=>{const b=S.star.born;S.star.born=dayOn(1,0,7);const a=dateOf(fasika(y));S.star.born=b;return a.d+' '+MONTH[a.m]});
+out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name));out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;
+const text=out.text=JSON.stringify(S);out.reload=JSON.stringify(repair(JSON.parse(text)))===text;out.life=LIFE.map(x=>({...x,month:MONTH[x.m]}));out.words=[...Object.values(FEASTS),CHURCH,...RISEN.yes,...RISEN.no];
+/* worlds saved before any of this was built */const past=years=>{const o=JSON.parse(K);delete o.life;for(const p of[...o.people,...o.towns.flatMap(t=>t.folk)]){delete p.rise;delete p.bap}delete o.built.church;let b=o.star.born-Math.round(years*365.2425)-3;S=o;while(!(dateOf(b).m===0&&dateOf(b).d===7))b++;o.star.kings-=o.star.born-b;o.star.born=b;S=repair(o);sum={};return[S.life.at,LIFE.filter(b=>S.chron.filter(x=>x.t===b.t).length===1).length,S.chron.every((x,i,a)=>!i||a[i-1].d<=x.d),believers().length>0,S.star.on]};
+out.old=[0,20,60].map(past);advance(400);out.calm=!S.star.on&&S.life.at===LIFE.length;out}`);
+check(!l.wrong && l.stops.join() === '0,1,2,6,7,13,14', 'the world stops seven times and waits, also after a long absence, and each scene is told once and in order');
+check(l.days.join() === l.want.join(), 'every scene falls on its day and hour');
+check(!l.early && l.quiet && l.news >= 45, 'nobody speaks of it before it happens, and the news takes ' + l.news + ' days to come by road');
+check(l.say.yes > 20 && l.say.no > 5 && l.lines && l.towns > 0, 'some believe that he is risen (' + l.say.yes + '), some doubt (' + l.say.no + ') and some have not heard (' + l.say.none + ')');
+check(l.bap && l.church && l.free, 'believers are baptised and build a church');
+check(Object.keys(l.kept).length === 5 && l.kept.timkat.startsWith('19 January') && l.kept.buhe.startsWith('19 August'), 'the five feasts are kept: ' + Object.entries(l.kept).map(([k, d]) => k + ' ' + d).join('; '));
+check(l.fasika.join() === '5 May,20 April,12 April', 'Fasika falls where the Ethiopian Church keeps it: ' + l.fasika.join(', ') + ' in 2024 to 2026');
+check(l.life.every((x, i) => plan.includes((i + 1) + '. ' + x.name + ', ' + x.d + ' ' + x.month + ', year ' + x.y + ': ' + x.t + '\n') && (!x.q || plan.includes(x.q.replace(/\n/g, ' ')) && plan.includes(x.by.split(',')[0]))), 'the words, the days and the quotes are exactly the ones the owner approved');
+check(l.words.every(t => plan.includes(t)), 'the lines of the people and the feasts are the ones in the plan');
+check(l.chron.every(n => n === 1) && l.timeline, 'the chronicle keeps each scene once, and the timeline knows its day');
+check(l.apart && l.count, 'Jesus, Mary, the disciples, Herod, Judas and Pilate are not among the simulated people');
+check(l.reload, 'the world opens again just as it was');
+check(l.old[0].slice(0, 2).join() === '0,0' && l.old[1].slice(0, 2).join() === '2,2' && l.old[2].slice(0, 2).join() === '15,15' && l.old.every(o => (o[2] || !o[0]) && !o[4]) && l.old[2][3] && l.calm, 'a world saved past these days has them in its chronicle, and is not stopped for them');
+
 console.log('Iron, money and kingdoms');
 // The world of the test above goes on. To keep this short it is watched for one year in every 45: the birth is moved back in between, and only the inventing goes on.
 setSpeed = () => {};
-const e = run(`{S=repair(JSON.parse(${JSON.stringify(c.text)}));sum={};const everyone=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],out={found:[],early:0,order:0,coins:0,debt:0,shops:0,ghosts:0,close:0,lost:0,realms:0,wars:0,fell:0,slots:0,texts:[],opened:new Set(),gone:0,least:1e9,holes:0};
+const e = run(`{S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};const everyone=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],out={found:LATER.map(l=>l[0]).filter(has),early:0,order:0,coins:0,debt:0,shops:0,ghosts:0,close:0,lost:0,realms:0,wars:0,fell:0,slots:0,texts:[],opened:new Set(),gone:0,least:1e9,holes:0};
 out.before=LATER.filter(l=>has(l[0])).filter(l=>yearsOn()<l[3]).length;const newborn=S.star.born;S.star.born=0;out.never=(()=>{const n=S.know.length;for(let i=0;i<4e3;i++)invent(alive());return S.know.length===n})();S.star.born=newborn;
 const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set();Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
 for(let leap=0;leap<42;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(a)}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
@@ -154,7 +185,7 @@ for(let leap=0;leap<42;leap++){S.star.born-=Math.round(44*365.25);{const a=alive
   if(S.realms.length&&(!realmOf(S.realm)||S.towns.some(t=>!realmOf(t.realm))||S.realms.some(r=>!lands(r).length||!rulerOf(r))))out.realms++;
   for(const p of S.people)if(p.alive&&p.mate){const m=byId(p.mate);if(m&&kin(p,m))out.close++}}
 out.year=Math.round(yearsOn());out.firms=firms.size;out.city=cityOf();out.others=S.towns.map(t=>cityOf(t));out.rails=S.towns.filter(t=>t.rail).length;out.paper=S.paper&&S.paper.name;out.pages=pages.size;out.print=[...pages].join('\\n');out.wars=S.wars;out.opened=out.opened.size;out.price=S.money&&JSON.stringify(S.money.price);out.shops=S.shops.length;out.built=S.built;out.era=ERAS[eraNow()][0];out.nan=JSON.stringify(S).includes('null,null')||Object.values(S.store).some(x=>!(x.g>=0));
-out.birth=told()===scenes;const mine=[...logs].filter(t=>!BIRTH.some(b=>b.t===t));out.quiet=JSON.stringify([LATER,QUARREL,SHOP,WANT,COIN,TELL,WARE,PAPERS,Object.values(BUILD).map(b=>b.slice?b.slice(-1):b)]);out.said=mine.join('\\n');
+out.birth=told()===scenes;const known=new Set([...Object.values(FEASTS),CHURCH,REACHED(S.place||'the valley'),...S.towns.map(t=>REACHED(t.name))]);const mine=[...logs].filter(t=>!sacred(t)&&!known.has(t)&&!/ Genna[ .]/.test(t)&&!/others go down to the water and are baptised\\.$/.test(t));out.quiet=JSON.stringify([LATER,QUARREL,SHOP,WANT,COIN,TELL,WARE,PAPERS,Object.keys(BUILD).filter(k=>k!=='church')]);out.said=mine.join('\\n');
 const text=JSON.stringify(S);out.kb=Math.round(text.length/1024);out.same=JSON.stringify(repair(JSON.parse(text)))===text;
 /* a world saved before there was money opens too */const old=JSON.parse(${JSON.stringify(c.text)});for(const k of['money','shops','realms','realm','war','wars'])delete old[k];for(const k of['more','firms','bank','paper'])delete old[k];for(const k of['press','bank','factory','rail','hospital'])delete old.built[k];for(const t of old.towns)for(const k of['more','rail','top'])delete t[k];for(const p of old.people)delete p.coins;for(const t of old.towns)delete t.realm;for(const k of['forge','school','mill','stone','wall','castle'])delete old.built[k];delete old.goods.iron;
 S=repair(old);sum={};const n=worldPop();advance(60);out.older=S.shops.length===0&&S.money===null&&S.built.forge===0&&S.people.every(p=>p.coins===0)&&worldPop()>0&&n>0&&S.firms.length===0&&S.more===0&&S.built.factory===0;out.forced=forced;out}`);
@@ -172,6 +203,7 @@ check(e.birth && !e.scenes.includes('0'), 'the chronicle still tells of the birt
 check(!run('NOTYET').test(e.quiet) && !run('NOTYET').test(e.said), 'the new words say nothing about Jesus');
 check(e.same && e.older, 'this world opens again just as it was, and so does one saved before there was money');
 
+if(process.env.SHOW)console.log((e.quiet+e.said).split('\n').filter(t=>run('NOTYET').test(t)).slice(0,5),l.old);
 console.log('Machines and factories');
 console.log('  ' + e.city.toLocaleString('en') + ' people in the city, the other towns ' + e.others.map(n => n.toLocaleString('en')).join(', ') + '. ' + e.firms + ' companies so far. Newspaper: ' + e.paper + '. Save is ' + e.kb + ' KB.');
 check(e.city > 5000 && e.others.every(n => n > 1000) && !e.cityBad, 'the towns grow into cities');
@@ -241,6 +273,9 @@ console.log('What the AI is told');
   const said = run('({log:S.log[0].ai,thoughts:S.people.map(p=>p.thought).join(" ")})');
   check(globalThis.sent && !run('BIRTH').some(b => sent.includes(b.t)) && !sent.includes('thePromise"') && !/the birth|Genna/.test(sent.split('World: ')[1]), 'nothing about the birth is sent to it');
   check(!said.log && !/Jesus/.test(said.thoughts), 'anything it says about him is thrown away');
+  run(`S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};speed=1;lastAI=0;busy=false;sent=''`);
+  await run('think()');
+  check(globalThis.sent && !run('LIFE').some(b => sent.includes(b.t)) && !l.words.some(t => sent.includes(t)) && !/crucif|risen|church|bapti|Timkat|Fasika/i.test(sent.split('World: ')[1]) && !/Jesus/.test(run('S.log[0].ai?S.log[0].t:""') + run('S.people.map(p=>p.thought).join(" ")')), 'nothing about his life, the cross or the resurrection is sent to it either');
   if(process.env.SHOW)console.log(sent);
   console.log(bad ? 'FAILED' : 'OK'); process.exit(bad ? 1 : 0);
 })();
