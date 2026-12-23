@@ -21,6 +21,7 @@ aside section{overflow-y:auto;padding:4px 18px 18px;flex:1}aside h2{font-size:20
 .who q{display:block;margin:6px 0;font-size:16px}.who div{color:var(--dim);font-size:14px}.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}.bars span{font-size:13px}.bars i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:4px}.bars b{display:block;height:100%;background:var(--leaf)}.bars .low{background:var(--ember)}
 .who .lead{color:var(--ember)}.more{padding-top:14px}#site{margin-top:10px}#site .bars{display:block;margin:0}#site p{margin:0 0 6px}
 .entry{padding:10px 0;border-bottom:1px solid var(--line)}.entry small{display:block;color:var(--dim);font-size:13px}.entry.ai{font-family:Marcellus,Georgia,serif;font-size:17px}
+.promise{display:block;margin:14px 0 8px;font:18px/1.4 Marcellus,Georgia,serif}#towns .item{gap:14px}#towns .item span:last-child{flex:none}
 .item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}.item span:last-child{color:var(--dim)}
 footer{left:16px;bottom:16px;display:flex;gap:8px;padding:8px}.seg{display:flex;gap:2px}.seg button{border:0;background:none}.seg button.on{background:var(--ink);color:#141a1a}
 #powers,#fast{left:16px;bottom:86px;padding:8px;display:grid;grid-template-columns:repeat(3,auto);gap:6px}

@@ -20,13 +20,20 @@ Step 1, village to town:
 - A leader chosen by the people, who sets what matters most.
 - Homes, fields, well, granary, workshop, docks, market and hall, built over time and visible in the valley. It counts as a town at 80 people with a well, granary, workshop, market and hall.
 - Goods (pots, cloth, copper tools, salt) and trade. Six late discoveries, slowed down so more people does not mean faster ideas.
-- About 200 people at most. The 26 nearest and most important are drawn (14 on a phone); the rest live in the numbers.
+- About 200 people at most. The 34 nearest and most important are drawn (16 on a phone); the rest live in the numbers.
+
+Step 2, beliefs, writing and roads:
+- Stories of great events pass from parents to children. They change in the telling or are forgotten, until writing fixes them. The chronicle then keeps what happens. The texts are `TELL` in `js/life.js`.
+- Prayer, a shrine, storykeepers, and what the people pray to, which they choose themselves. Each person believes, doubts or does not care.
+- The promise: spoken within 25 years of the first prayer in any world that lasts. The owner chose the words (`PROMISE`), and they never change. The generations that wait are counted in `S.promise.gen`. Nothing answers it yet; that is step 3.
+- Up to four more towns. When the valley reaches 130 people, some families leave and found one. Everyone there has a name and a family, but lives by a monthly rule. They show on the globe and in the World tab, not up close.
+- Roads to them bring news, goods and marriages. Partners from other towns take the place of strangers, who are now very rare.
+- `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
+- A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
-### 2. Beliefs, writing and roads
-Stories, prayer, prophecy, writing, several towns, travel between them.
 ### 3. The birth of Christ
 See below.
 ### 4. The era after, on toward modern times
