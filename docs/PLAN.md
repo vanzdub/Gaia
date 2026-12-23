@@ -46,5 +46,18 @@ The one event in this world that is meant to happen.
 - Ready only when there are towns, roads, writing, rulers and a people who have waited on a promise for generations.
 - Owner's panel: see how close the world is, let it come on its own (default), hold it back, or call it once ready.
 - When the star appears, fast forward stops. The birth waits until the owner is watching.
-- Proposed, not yet confirmed: the birth falls on 7 January (Genna), the calendar restarts from it, and the scene is inspired by Ethiopian church art.
+- Confirmed by the owner on 23 December 2026: the birth falls on 7 January (Genna), the calendar restarts from it, the scenes are inspired by Ethiopian church art, and Mary and Joseph come by the road as travellers, not as simulated people.
+- Ready means: the valley is a town with two other towns, two finished roads, writing, leaders, and three generations (75 years) of waiting.
+- After the kings leave, nothing new is said about Jesus until his life, the cross and the resurrection have a plan of their own. Herod and the flight to Egypt wait for that plan too.
+
+The words of the scenes, approved by the owner. They are fixed; `tests/life.test.js` checks that the world uses exactly these.
+1. The star: A new star stands in the sky. It is brighter than all the others.
+2. The road: Mary and Joseph come along the road. Mary is a virgin, and she is expecting a child by the Holy Spirit. Every house is full, so they shelter in a cave where animals are kept.
+3. The birth: In the night, Mary gives birth to her son. She wraps him and lays him in a manger. His name is Jesus.
+4. The shepherds: An angel tells the shepherds not to be afraid. The one who was promised has been born. The angels sing, and the shepherds go to the cave and find the child with his mother.
+5. The morning: The people waited for generations. This morning the waiting is over.
+6. The three kings, two years later: Three kings come from far away, following the star. They bring gold for a king, incense for God, and myrrh for the death he will die.
+
+Quotes on screen, both translated by R. H. Charles: 1 Enoch 48:4 (1917) with the star, and the opening of Jubilees 1:16 (1913) with the birth.
+
 - Handle his life, the cross and the resurrection with the same care.
