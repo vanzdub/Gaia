@@ -25,6 +25,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look.
+- `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds. The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
 - `js/main.js`: camera, screen controls and the main loop.
 
 The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole hours, `S.day` whole days. `speed` is world seconds per real second.

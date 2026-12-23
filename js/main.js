@@ -10,7 +10,7 @@ function step(dt){App.t+=dt;const t=App.t;
   if(glide){if(move)glide=null;else{const g=glide;g.k=Math.min(1,g.k+dt/.42);zoomTo(g.from*Math.pow(g.to/g.from,1-Math.pow(1-g.k,3)),g);if(g.k>=1)glide=null}}
   walking(dt);
   if(Gospel.on&&Gospel.G){Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;if(Gospel.G)Gospel.frame(Math.min(dt,.1))}else if(App.mode==='land'){Land.frame(t,Math.min(dt,.1));Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;ren.render(Land.scene,Land.cam)}else{if(App.mode==='space'&&!move&&!App.drag&&!glide&&Space.alt>1.1&&performance.now()-(App.touched||-1e9)>15000)Space.lon+=dt*.006;Space.roads();Space.frame(t);ren.render(Space.scene,Space.cam)}
-  if(!Birth.on)tags();clock()}
+  if(!Birth.on)tags();clock();Sound.frame(dt)}
 function tags(){return App.mode==='land'?Land.asHere(tagsHere):tagsHere()}
 function tagsHere(){const T=$('#tags'),L=[],w=innerWidth,h=innerHeight,P=(v,c,n,on)=>{v.project(c);if(v.z<1)L.push([(v.x+1)*w/2,(1-v.y)*h/2,n,on])};
   if(App.mode==='land'&&!move&&(Land.dist<70||Land.follow!=null))for(const[id,g]of Land.away?[]:Land.folk){if(Land.dist>=70&&Land.follow!==id)continue;const p=S.people.find(q=>q.id===id);if(p&&L.length<14&&(g.visible||Land.follow===id)&&(Land.follow===id||g.position.distanceTo(Land.cam.position)<110)&&(App.alive<=14||rank(p)>=20||Land.follow===id))P(g.position.clone().add(V3(0,1.95*g.scale.x,0)),Land.cam,p.name,Land.follow===id)}
@@ -36,8 +36,8 @@ function ascend(){if(move||App.mode!=='land')return;Land.endTrip();const d=Land.
   move={k:0,d:calm?.4:3,f:k=>{Space.alt=.08*Math.pow(2.5/.08,1-Math.pow(1-k,2.5));Space.lat=lerp(on.lat,.2,ease(k));veil.style.opacity=1-sstep(0,.45,k)}}}}}
 /* the begin screen: shown when the page opens, and again after the world is erased */
 function opening(){App.mode='intro';$('#ui').hidden=true;$('#skip').hidden=true;$('#cap').style.opacity=0;$('#line').textContent='Before anything, there was nothing.';const b=$('#begin');b.disabled=true;b.textContent='Preparing the world';$('#intro').classList.remove('gone');sizeUp();Space.poseIntro(0)}
-function beginButton(label,fn){const b=$('#begin');b.textContent=label;b.onclick=()=>{b.disabled=true;fn()};b.disabled=false}
-function restart(){App.spot=null;setSpeed(0);menu('');move=null;$('#veil').style.opacity=0;Birth.stop();newWorld();opening();setTimeout(()=>{prepare();render();writeWorld(true);Space.poseIntro(0);beginButton('Begin',startBang)},60)}
+function beginButton(label,fn){const b=$('#begin');b.textContent=label;b.onclick=()=>{b.disabled=true;Sound.start();fn()};b.disabled=false}
+function restart(){App.spot=null;setSpeed(0);menu('');move=null;$('#veil').style.opacity=0;Birth.stop();const{sound,mute}=S;newWorld();S.sound=sound;S.mute=mute;Sound.volume();opening();setTimeout(()=>{prepare();render();writeWorld(true);Space.poseIntro(0);beginButton('Begin',startBang)},60)}
 function startBang(){App.mode='bang';App.b=0;$('#ui').hidden=true;$('#skip').hidden=false;$('#intro').classList.add('gone')}
 function endBang(){if(App.mode!=='bang')return;Space.poseIntro(INTRO_END);Space.rest();$('#skip').hidden=true;$('#cap').style.opacity=0;arrive()}
 function arrive(){App.mode='space';$('#ui').hidden=false;S.begun=1;dirty=true;if(innerWidth<=760)fold(true);sizeUp();render();descend()}
@@ -153,6 +153,8 @@ function wire(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
   $('#bWatch').onclick=()=>Birth.watch();$('#bNext').onclick=()=>Birth.next();
   let armed=0;const nw=$('#bNew');nw.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();nw.textContent='Press again to erase this world';setTimeout(()=>nw.textContent='Start a new world',4000);return}armed=0;nw.textContent='Start a new world';restart()};
   $('#bOver').onclick=restart;$('#bWhy').onclick=()=>{tab('journal');fold(false)};
+  $('#bSound').onclick=()=>Sound.toggle();$('#vol').oninput=e=>Sound.set(e.target.value/100);addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#ui').hidden)Sound.toggle()});
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))Sound.play('tap',.16,0,{echo:0,sec:.3})});document.addEventListener('visibilitychange',()=>{const x=Sound.ctx;if(!x)return;if(document.hidden)x.suspend().catch(()=>{});else Sound.wake()});
   addEventListener('resize',sizeUp)}
 function prepare(){Space.bake(ren,App.bake||(innerWidth<760?2048:4096));Land.build();Land.sync();Land.wander(0,true);Land.tod=.055}
 async function boot(){try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e){$('#line').textContent='This world needs WebGL, which this browser has turned off.';return}
@@ -160,7 +162,7 @@ async function boot(){try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e)
   Space.init();Land.init();Space.starU.uPx.value=Space.bangU.uPx.value=ren.getPixelRatio();wire();controls();sizeUp();
   const s=await readWorld();if(s){S=repair(s);seed=S.seed;home=S.home}else newWorld();
   try{await Space.load()}catch(e){$('#line').textContent=e.message+'. Please open the page again.';return}
-  await new Promise(r=>setTimeout(r,30));prepare();const old=S.day>0||S.log.length>1||!!S.begun;
+  Sound.volume();await new Promise(r=>setTimeout(r,30));prepare();const old=S.day>0||S.log.length>1||!!S.begun;
   if(old){Space.rest();$('#line').textContent='Your world is waiting, on '+dateText(S.day)+'.';Space.frame(0)}else Space.poseIntro(0);
   beginButton(old?'Return':'Begin',()=>{if(old){$('#intro').classList.add('gone');arrive();if(S.live&&S.last){let d=(Date.now()-S.last)/864e5;const from=S.clock,gone=d>0?advance(d):0;d=S.clock-from;if(gone>0)note('While you were away, '+(d<1?Math.max(1,Math.round(d*24))+' hours':(Math.round(d*10)/10)+' days')+' went by.');setSpeed(1);render();think()}}else startBang()});
   connectMinds().then(render).catch(()=>{});let last=performance.now();(function loop(n){requestAnimationFrame(loop);if(App.halt)return;const dt=Math.min((n-last)/1000,.1);last=n;if(!document.hidden)step(Math.max(dt,0))})(last);
