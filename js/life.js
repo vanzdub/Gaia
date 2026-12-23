@@ -46,7 +46,7 @@ for(const c in p.cond){hurt({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food pois
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -95,11 +95,16 @@ function families(live){const n=live.length;
     if(R()<.006*calm&&!live.some(c=>c.alive&&c.par[0]===m.id&&c.age<600)){m.preg=270;m.dad=dad.id;m.line=dad.par}}
   if(S.day%365===0&&n<CROWD-2){const single=live.find(p=>p.alive&&!p.mate&&p.age>=18*365&&p.age<45*365&&!live.some(q=>q.alive&&!q.mate&&fit(p,q))&&!S.towns.some(t=>t.folk.some(q=>!q.mate&&fit(p,q))));
     if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),has('words')?nameNew(sex):'Stranger '+S.nid);S.people.push(s);S.month.came++;S.census.came++;urgent=true;note('A stranger walks in from beyond the hills'+(has('words')?' and gives the name '+s.name:'')+'. They were not alone on this Earth.')}}}
+/* someone from beyond the hills joins the people */
+function comes(sex,age,par){const p=person(sex,age,has('words')?nameNew(sex):'Stranger '+S.nid,par);S.people.push(p);S.month.came++;S.census.came++;return p}
+/* If only children are left, travellers usually find them before they starve, and raise them. Otherwise one hard winter would end the story. */
+function takeIn(live){const kids=live.filter(p=>p.alive);if(!kids.length||kids.some(adult)||R()>=.08)return;
+  const w=comes('f',(22+R()*8)*365|0),m=comes('m',w.age+Math.floor(R()*4*365));pair(w,m);urgent=true;for(const[n,g]of[['Rosehips',3000],['Hazelnuts',12000]])(S.store[n]||(S.store[n]={g:0})).g+=g;
+  great('Two travellers, '+w.name+' and '+m.name+', find '+(kids.length>1?'the children':kids[0].name)+' alone by a cold fire. They share their food, and stay.')}
 /* Growth comes from children. Now and then, about once in several years, others come from elsewhere, when there is food to share and a roof to sleep under. Once the people have towns of their own, hardly ever. */
 function newcomers(live){const n=live.length;if(n<30||n>=120||foodDays()<20||beds()<n+4||R()>=(S.built.market?.0008:.0004)*(S.towns.length?.2:1))return;
-  const add=(sex,age,par)=>{const p=person(sex,age,nameNew(sex),par);S.people.push(p);S.month.came++;S.census.came++;return p};
-  if(R()<.4){const p=add(R()<.5?'f':'m',(18+R()*17)*365|0);note(p.name+' comes over the hills and asks to stay.');return}
-  const w=add('f',(20+R()*14)*365|0),m=add('m',w.age+Math.floor((R()*6-1)*365));pair(w,m);const kids=Math.floor(R()*4);for(let i=0;i<kids;i++)add(R()<.5?'f':'m',Math.floor(R()*Math.min(12*365,w.age-18*365)),[w.id,m.id]);
+  if(R()<.4){const p=comes(R()<.5?'f':'m',(18+R()*17)*365|0);note(p.name+' comes over the hills and asks to stay.');return}
+  const w=comes('f',(20+R()*14)*365|0),m=comes('m',w.age+Math.floor((R()*6-1)*365));pair(w,m);const kids=Math.floor(R()*4);for(let i=0;i<kids;i++)comes(R()<.5?'f':'m',Math.floor(R()*Math.min(12*365,w.age-18*365)),[w.id,m.id]);
   note(w.name+' and '+m.name+' arrive'+(kids?' with '+(kids===1?'a child':kids+' children'):'')+' and ask to stay.')}
 /* the leader: chosen by voices, replaced after five years, at death, or when trust is gone */
 function elect(live){const a=live.filter(p=>p.alive&&adult(p));if(a.length<5)return;
@@ -313,7 +318,8 @@ const dateText=day=>{const a=dateOf(day),b=S&&S.star&&S.star.born,n=b?dateOf(b).
 const hourNow=()=>S.hr%24,asleep=h=>h>=21||h<6,MEAL=[7,12,18],WORK=h=>h>=8&&h<18&&h!==12;
 const FOODWORK=['gather','fish','hunt','farm'],PLANNEEDS={fish:'fishing',hunt:'spears',farm:'farming',trade:'trade',pray:'prayer'};
 /* what someone does today: their own mind's choice for three days, then their work. Hunger comes before everything. */
-function planOf(p){const T=tally();let plan=p.job&&S.hr-(p.mind||-99)>72?JOB[p.job][1]:p.plan;
+/* a plan from the AI is for the next three days. After that they go back to their own work, or a fast forward would leave them on one plan for years. */
+function planOf(p){const T=tally();let plan=S.hr-(p.mind||-99)<=72?p.plan:p.job?JOB[p.job][1]:'gather';
   if(PLANNEEDS[plan]&&!has(PLANNEEDS[plan])||plan==='craft'&&!MAKES[p.job])plan='gather';if(T.food<T.n*4400&&!FOODWORK.includes(plan))plan='gather';return plan}
 /* wild land, water and fields each feed only so many workers */
 function share(plan){const w=tally().plans[plan]||1;return Math.min(1,(plan==='gather'?25:plan==='hunt'?8:plan==='fish'?(S.built.docks?24:has('boats')?14:8):S.built.field*6)/w)}
@@ -337,7 +343,9 @@ function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();dirty=true;const live
     p.water=clamp(p.water-(nap?0:3)+(!nap&&h%3===1?(S.fx.drought&&!S.built.well?8:12):0),0,100);p.energy=clamp(p.energy+(nap?9:p.plan==='rest'?-2:-5),0,100)}
   if(h===20)starRises()}
 /* move the world on by a number of days, hour by hour. It stands still while the star waits for the owner. */
-function advance(days){if(S.star.on)return 0;S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)&&S.people.some(p=>p.alive)){hourTick();n++;if(S.star.on){S.clock=S.hr/24;break}}return n}
+/* true once nobody in the valley is alive: the days stop there */
+const over=()=>!S.people.some(p=>p.alive);
+function advance(days){if(S.star.on)return 0;if(over()){S.clock=S.hr/24;setSpeed(0);return 0}S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)&&!over()){hourTick();n++;if(S.star.on)break}if(S.star.on||over())S.clock=S.hr/24;return n}
 /* fills in anything an older saved world does not have yet. Every new field on S or on a person needs a line here. */
 function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}

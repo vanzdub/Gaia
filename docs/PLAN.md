@@ -15,6 +15,8 @@ Big bang, Earth, valley, day and night, seasons, weather, two humans, 14 discove
 
 Step 1, village to town:
 - Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
+- If only children are left, two travellers usually find them and raise them (`takeIn`). If everyone dies, the days stop and the page says so.
+- A plan from the AI lasts three days. After that people go back to their own work, so a fast forward cannot leave them on an old plan.
 - Everyone gets a name on the day the people have words. The lists are `NAMES` in `js/life.js`.
 - Jobs: gatherer, farmer, fisher, hunter, builder, healer, potter, weaver, smith, trader.
 - A leader chosen by the people, who sets what matters most.
