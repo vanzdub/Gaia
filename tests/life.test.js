@@ -122,6 +122,17 @@ check(c.words.every(t => plan.includes(': ' + t + '\n')), 'the words are exactly
 check(c.apart && c.count, 'Jesus, Mary and Joseph are not among the simulated people');
 check(c.reload, 'the world opens again just as it was');
 
+console.log('The timeline');
+const line = run(`{const get=()=>JSON.stringify(S.when);newWorld();const start=[eraNow(),get()],days=[];let back=0,last=0;
+for(let d=0;d<365*12&&!over();d++){advance(1);const e=eraNow();if(e<last)back++;last=e}
+const w=S.when,own=ERAS.flatMap(e=>e[1]||[]).filter(m=>w[m[0]]!=null),wrong=own.filter(m=>!m[2]()||w[m[0]]<0||w[m[0]]>S.day).length,missed=ERAS.flatMap(e=>e[1]||[]).filter(m=>m[2]()&&w[m[0]]==null).length;
+const text=JSON.stringify(S),again=get(),old=JSON.parse(text);delete old.when;repair(old);const lost=Object.keys(w).filter(k=>old.when[k]==null).length,bad=Object.keys(w).filter(k=>old.when[k]>=0&&old.when[k]!==w[k]).length;
+S=repair(JSON.parse(text));sum={};({start,n:own.length,wrong,missed,back,same:get()===again,lost,bad,era:ERAS[last][0]})}`);
+console.log('  After 12 years: ' + line.n + ' moments, now in "' + line.era + '"');
+check(line.start[0] === 0 && line.start[1] === '{"wake":0}', 'a new world starts with only its first two people');
+check(line.n > 4 && !line.wrong && !line.missed && !line.back, 'every moment gets its day, and the eras never go back');
+check(line.same && !line.lost && !line.bad, 'the days are kept when the world opens again, and an older world gets them as well as it can');
+
 console.log('Stories by word of mouth');
 const v = run(`{let changed=0,lost=0,kept=0,moved=0;const people=(n)=>{newWorld();S.know=['fire','tools','words','stories'];learned('stories',S.people[0]);for(let i=0;i<n;i++)S.people.push({...person('f',30*365,'P'+i),tales:S.tales.map(x=>x.id)})};
 for(let k=0;k<20;k++){people(3);const first=S.tales[0].t;for(let m=0;m<240;m++){S.day=m*30;beliefs(alive())}if(S.tales[0].t!==first)changed++;

@@ -46,7 +46,7 @@ for(const c in p.cond){hurt({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food pois
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();mark(S.day);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -346,6 +346,22 @@ function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();dirty=true;const live
 /* true once nobody in the valley is alive: the days stop there */
 const over=()=>!S.people.some(p=>p.alive);
 function advance(days){if(S.star.on)return 0;if(over()){S.clock=S.hr/24;setSpeed(0);return 0}S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)&&!over()){hourTick();n++;if(S.star.on)break}if(S.star.on||over())S.clock=S.hr/24;return n}
+/* ---------- the timeline ---------- */
+/* The road from two people to modern times: each era, and its moments as [key, name, done?, how far along]. Eras without moments are not built yet. */
+const found=k=>[k,KNOW.find(x=>x[0]===k)[1],()=>has(k)];
+const ERAS=[
+  ['First people',[['wake','Two people wake in the valley',()=>true],found('tools'),found('fire'),found('words')]],
+  ['Settling down',[found('shelter'),found('farming'),found('village')]],
+  ['Town builders',[found('trade'),found('copper'),['town','The village becomes a town',()=>S.town>0,()=>Math.min(80,S.people.filter(p=>p.alive).length)+' of 80 people']]],
+  ['Towns and writing',[found('writing'),['second','A second town',()=>S.towns.length>0,()=>S.people.filter(p=>p.alive).length+' of 130 people'],['road','The first road between towns',()=>S.towns.some(t=>t.road)]]],
+  ['The birth of Christ',[['promise','The promise is spoken',()=>!!S.promise],['birth','Jesus is born',()=>S.star.born>0,()=>signs().filter(s=>s[1]).length+' of 5 signs ready']]],
+  ['His life, the cross and the resurrection'],['Iron, money and kingdoms'],['Machines and factories'],['Electricity and cities'],['Computers and modern times']];
+/* the day of a moment, where the world itself already keeps it */
+const known={wake:()=>0,town:()=>S.town,promise:()=>S.promise.d,birth:()=>S.star.born};
+/* S.when keeps the day each moment first came. -1 means it came before the world kept such dates. */
+function mark(day){for(const[,m]of ERAS)for(const[k,,done]of m||[])if(S.when[k]==null&&done())S.when[k]=known[k]?known[k]():day}
+/* the first era with something still to come: this is how far the people are */
+const eraNow=()=>{const i=ERAS.findIndex(([,m])=>!m||m.some(([k])=>S.when[k]==null));return i<0?ERAS.length-1:i};
 /* fills in anything an older saved world does not have yet. Every new field on S or on a person needs a line here. */
 function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}
@@ -359,6 +375,10 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
     const wed=(a,b)=>{const x=live.find(p=>p.id===a),y=live.find(p=>p.id===b);if(x&&y&&!x.mate&&!y.mate){x.mate=b;y.mate=a}};
     for(const p of live){if(p.preg){const dad=s.people.find(q=>q.id===p.dad);p.line=dad?dad.par:[];wed(p.id,p.dad)}}
     for(const p of s.people)if(p.par.length===2)wed(p.par[0],p.par[1])}
+  if(!s.when){s.when={};const was=S;S=s;
+    /* the journal and the chronicle may still tell when something was discovered */
+    for(const l of[...s.log].reverse().concat(s.chron)){const k=KNOW.find(k=>l.t.endsWith(' discovers something new: '+k[1].toLowerCase()+'.'));if(k&&s.when[k[0]]==null)s.when[k[0]]=l.d}
+    mark(-1);S=was}
   return s}
 function doing(p){const h=hourNow();if(asleep(h))return'Asleep';if(MEAL.includes(h))return'Eating';if(h===6&&S.built.shrine&&belief(p)==='Believes')return'Praying at the shrine';if(h>=19)return has('stories')?'Telling stories by the fire':'Sitting with the others';if(!adult(p))return'Playing near the camp';const k=planOf(p);return k==='pray'&&p.job==='keeper'?(has('writing')?'Writing down the stories':'Teaching the old stories'):k==='craft'?{potter:'Shaping clay',weaver:'Weaving cloth',smith:'Working copper'}[p.job]:k==='build'&&S.site?'Building: '+BUILD[S.site.k][0].toLowerCase():DO[k]}
 const DO={gather:'Looking for food',fish:'Fishing',hunt:'Hunting',experiment:'Trying things out',explore:'Exploring',build:'Building',rest:'Resting',care:'Caring for the others',farm:'Working the fields',craft:'Making things',trade:'Trading',pray:'Praying'};

@@ -33,6 +33,8 @@ Step 2, beliefs, writing and roads:
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
 
+The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/life.js`; eras that are not built yet have no moments. `S.when` keeps the days.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next

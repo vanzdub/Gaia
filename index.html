@@ -6,10 +6,12 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="view"></div><div id="tags"></div><div id="veil"></div>
 <div id="intro"><h1>Gaia</h1><p id="line">Before anything, there was nothing.</p><button id="begin" class="main" disabled>Preparing the world</button></div>
+<div id="time" role="dialog" aria-modal="true" aria-labelledby="timeH" hidden><div><header><div><h2 id="timeH">Timeline</h2><p id="timeP"></p></div><button id="bTimeX">Close</button></header><ol id="eras"></ol></div></div>
 <p id="cap" aria-live="polite"></p><button id="skip" hidden>Skip</button>
 <div id="scene" hidden><p id="sceneT" aria-live="polite"></p><blockquote id="sceneQ"><span></span><cite></cite></blockquote><button id="bNext">Continue</button></div>
 <div id="ui" hidden>
 <header><strong id="when"></strong><span id="how"></span></header>
+<button id="bTime" aria-haspopup="dialog"></button>
 <button id="fold" aria-expanded="true">Hide panel</button>
 <aside><nav><button data-t="people" class="on">People</button><button data-t="journal">Journal</button><button data-t="world">World</button></nav>
 <section id="people"></section><section id="journal" hidden></section>
