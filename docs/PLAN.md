@@ -19,6 +19,13 @@ The real Earth and zooming (asked for by the owner on 23 December 2026):
 - Scrolling zooms as in Meridian: each notch is 1.6 times nearer or farther, glides for 0.42 seconds and goes toward the pointer. The same wheel goes all the way from the grass to the whole Earth and back, one notch at a time, with a moment of cloud between the ground and space.
 - Only the player zooms (asked for by the owner on 23 December 2026). The camera never comes nearer or goes farther by itself: not when you scroll past the last step, choose a person, arrive in a town or walk behind a house. When something stands in the way it only looks down more steeply. The buttons See the Earth and Find them, the very first flight down and the scenes still move the camera, because you press for them.
 
+Sound (`js/sound.js`, asked for by the owner on 23 December 2026):
+- Wind, leaves, water, birds, crickets, an owl, rain and thunder; the fire, people talking without words, mallets, sheep, footsteps on grass, snow and sand; cars, factories, steam trains with their whistle and fast trains with their horn; the big bang and a deep breath in space; a small chime when something is discovered.
+- What is near the camera is loud, what is far is soft, and it comes from the side where it is. Birds sing most on spring mornings, crickets on warm nights.
+- The church bell rings at six, noon and six, but not on the day of the cross.
+- The scenes of the birth and the life of Christ are silent. No sound may be added to them before the owner has heard it.
+- A button and the M key turn the sound off, and the World tab has a slider for how loud it is. Both are kept with the world. Above one day a minute only wind, water and weather are heard.
+
 Step 1, village to town:
 - Families and partners. The people grow mainly through births; outsiders are rare, and come when someone has no one to marry or when there is food and housing to spare.
 - If only children are left, two travellers usually find them and raise them (`takeIn`). If everyone dies, the days stop and the page says so.

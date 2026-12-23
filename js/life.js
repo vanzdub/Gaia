@@ -360,7 +360,7 @@ const over=()=>!S.people.some(p=>p.alive);
 function advance(days){if(S.star.on)return 0;if(over()){S.clock=S.hr/24;setSpeed(0);return 0}S.clock+=days;let n=0;while(S.hr<Math.floor(S.clock*24+1e-7)){hourTick();n++;if(S.star.on||S.hr%24===0&&over())break}if(S.star.on||over())S.clock=S.hr/24;return n}
 /* fills in anything an older saved world does not have yet. Every new field on S or on a person needs a line here. */
 function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
-  if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}
+  if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}set(s,{sound:.7,mute:0});
   if(!s.earth){if(s.home)ontoEarth(s);s.earth=1}
   const old=s.built==null,live=s.people.filter(p=>p.alive);
   set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0,star:{},money:null,shops:[],realms:[],realm:0,war:null,wars:0,more:0,firms:[],bank:null,paper:null,homes:{},radio:null,feed:null,arrived:0});
