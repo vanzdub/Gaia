@@ -20,7 +20,7 @@ function flood(live){const b=S.built,part=(b.granary?.15:.35)+R()*.25;for(const 
   urgent=true;great('The lake climbs over its banks. '+(b.granary?'The granary stands on its posts, but some of the grain is lost':'Much of the food is washed away')+(field?', and a field is gone':'')+'.');tale('flood');leaveFold('the flood');highFlood(live)}
 /* hunger that lasts is remembered, and so is its end */
 function hunger(live){const K=S.sky,d=foodDays();if(!K.lean){K.low=live.length>=20&&has('village')&&d<7?(K.low||0)+1:0;if(K.low>=8){K.lean=S.day;K.dead=0;K.low=0;urgent=true;great('There is not enough to eat. Everyone who can walk goes out to look for food.');tale('hunger');leaveFold('the hunger')}}
-  else if(d>12){const m=Math.max(1,Math.round((S.day-K.lean)/30));great('The hungry time is over. It lasted '+(m===1?'a month':m+' months')+(K.dead?', and '+K.dead+(K.dead===1?' person':' people')+' died of it.':'. Nobody died of it, because they shared.'));K.lean=0;afterHunger(K.dead,live)}}
+  else if(d>12){const m=Math.max(1,Math.round((S.day-K.lean)/30));great('The hungry time is over. It lasted '+(m===1?'a month':m+' months')+(K.dead?', and '+K.dead+(K.dead===1?' person':' people')+' died of it.':'. Nobody died of it, because they shared.'));K.lean=0;speak('fed',witness());afterHunger(K.dead,live)}}
 
 /* ---------- sickness that spreads ----------
    One falls ill, then those around them. Healers, and family who sit with the sick, save many. Whoever has had it does not get it again. */
@@ -38,7 +38,7 @@ function outbreak(live){const q=S.plague;live=live.filter(p=>p.alive);
     /* family and healers sit with them */let room=Math.ceil(live.length*.1);const near=new Set(sick.flatMap(p=>[p.mate,...p.par,...live.filter(c=>c.par.includes(p.id)).map(c=>c.id)]));
     for(const p of live){const on=adult(p)&&!p.away&&!p.cond[q.k]&&(p.job==='healer'||near.has(p.id)&&room-->0);p.nurse=on?(p.nurse||0)+1:0;if(p.nurse===4){happened(p,'n',q.k);q.who=q.who||p.name}}return}
   S.plague=null;for(const p of S.people){p.nurse=0;p.bad=0}
-  const t=q.k[0].toUpperCase()+q.k.slice(1)+' is over. '+(q.n===1?'One person was':q.n+' people were')+' ill'+(q.dead?', and '+q.dead+' died':', and all of them lived')+'.'+(q.who?' '+q.who+' sat with the sick day and night.':'');(q.n>9?great:note)(t);if(q.dead>5)leaveFold('the sickness');afterSickness(q,live)}
+  const t=q.k[0].toUpperCase()+q.k.slice(1)+' is over. '+(q.n===1?'One person was':q.n+' people were')+' ill'+(q.dead?', and '+q.dead+' died':', and all of them lived')+'.'+(q.who?' '+q.who+' sat with the sick day and night.':'');(q.n>9?great:note)(t);if(q.n>4)speak('well',witness());if(q.dead>5)leaveFold('the sickness');afterSickness(q,live)}
 
 /* ---------- flocks ----------
    Goats and sheep that belong to a family. Milk goes to everyone's store, and wool to the weavers. */
@@ -53,7 +53,7 @@ function flocks(live){if(!has('herding'))return;const grass=[1,1,.7,.35][seasonO
   if(F.length>most&&R()<.2)S.flocks=F.slice(1);
   else if(F.length<most&&R()<.35){const p=pickOne(live.filter(p=>p.alive&&adult(p)&&p.mate&&!flockOf(p))||[]);if(p){S.flocks.push({id:S.nid++,who:p.id,goats:2+Math.floor(R()*3),sheep:0});if(S.flocks.length===1)note(p.name+'’s family begins a flock of its own, with a few goats.')}}
   const g=S.goods,n=live.length;if(g.cloth<n*1.5)g.cloth+=herdSize('sheep')*.05;
-  if(S.flocks.length&&!S.built.factory&&R()<.012){const f=S.flocks[Math.floor(R()*S.flocks.length)],k=f.sheep?'sheep':'goats',c=Math.min(f[k],1+Math.floor(R()*3));if(c){f[k]-=c;note('Wolves come down from the hills at night, and '+(byId(f.who)||{}).name+' loses '+c+' '+(c===1&&k==='goats'?'goat':k)+'.')}}}
+  if(S.flocks.length&&!S.built.factory&&R()<.012*guarded()){const f=S.flocks[Math.floor(R()*S.flocks.length)],k=f.sheep?'sheep':'goats',c=Math.min(f[k],1+Math.floor(R()*3));if(c){f[k]-=c;note('Wolves come down from the hills at night, and '+(byId(f.who)||{}).name+' loses '+c+' '+(c===1&&k==='goats'?'goat':k)+'.');today('bad','Wolves took '+c+' '+(c===1&&k==='goats'?'goat':k))}}}
 
 /* ---------- the mine, and better metal ---------- */
 const METAL=[['steel','Steel'],['iron','Iron'],['bronze','Bronze'],['copper','Copper'],['tools','Stone']];
@@ -73,10 +73,10 @@ function caravans(live){for(const c of S.caravans.slice()){const t=S.towns.find(
   for(const t of S.towns){if(t.rail||S.caravans.some(c=>c.to===t.id)||S.caravans.length>1||R()>=(t.road?.06:.03))continue;
     const a=live.filter(p=>p.alive&&adult(p)&&!p.away&&!(p.preg>0)&&p.health>70&&p.age<55*365&&p.id!==S.leader&&(p.job==='trader'||p.job==='gatherer')&&!live.some(c=>c.par.includes(p.id)&&c.age<3*365)).sort((x,y)=>(y.job==='trader')-(x.job==='trader')||R()-.5).slice(0,2+Math.floor(R()*2));if(a.length<2)continue;
     const load=CARRY.filter(k=>k!=='salt'&&g[k]>n*.25+3).sort((x,y)=>g[y]-g[x]).slice(0,2);if(!load.length)continue;for(const k of load)g[k]-=Math.min(6,g[k]*.08);
-    const c={id:S.nid++,to:t.id,name:t.name,d:S.day,go:walk(t),who:a.map(p=>p.id),load,home:[]};for(const p of a)p.away=c.id;c.home=['salt',...CARRY.filter(k=>!load.includes(k)&&k!=='salt'&&(k!=='iron'||has('iron'))&&(k!=='copper'||has('copper')))].sort((x,y)=>g[x]-g[y]).slice(0,2);S.caravans.push(c);sum={};
+    const c={id:S.nid++,to:t.id,name:t.name,d:S.day,go:onHorse(walk(t)),who:a.map(p=>p.id),load,home:[]};for(const p of a)p.away=c.id;c.home=['salt',...CARRY.filter(k=>!load.includes(k)&&k!=='salt'&&(k!=='iron'||has('iron'))&&(k!=='copper'||has('copper')))].sort((x,y)=>g[x]-g[y]).slice(0,2);S.caravans.push(c);sum={};
     note(listed(a.map(p=>p.name))+' set out for '+t.name+' with '+listed(load.map(goodName))+'. They will be gone about '+(c.go*2+3)+' days.')}}
 const goodName=k=>k==='copper'?has('bronze')?'bronze tools':'copper tools':GOODS[k].toLowerCase();
-function homecoming(c,t){S.caravans=S.caravans.filter(x=>x!==c);const g=S.goods,a=c.who.map(byId).filter(p=>p&&p.alive);for(const p of a){p.away=0;if(t)happened(p,'h',t.name)}sum={};if(!a.length||!t)return;
+function homecoming(c,t){S.caravans=S.caravans.filter(x=>x!==c);const g=S.goods,a=c.who.map(byId).filter(p=>p&&p.alive);for(const p of a){p.away=0;if(t)happened(p,'h',t.name)}for(let i=1;i<a.length;i++)getOn(a[0],a[i],1.6);sum={};if(!a.length||!t)return;
   const n=tally().n;for(const k of c.home)g[k]=Math.max(g[k],Math.min(n*(k==='salt'?2:1.5),g[k]+5));if(foodDays()<20)(S.store.Wheat||(S.store.Wheat={g:0})).g+=60000;
   const l=t.folk.find(p=>p.id===t.lead),young=t.folk.filter(p=>p.age<365).length,news=pickOne([l&&l.name+' leads them now',t.folk.length+t.more>20&&(t.folk.length+t.more).toLocaleString('en')+' people live there now',young&&young+(young===1?' child was':' children were')+' born there this year',t.shrine&&'they keep a shrine of their own'].filter(Boolean));
   note(listed(a.map(p=>p.name))+(a.length>1?' come':' comes')+' home from '+t.name+' with '+listed(c.home.map(goodName))+(news?', and with news: '+news:'')+'.');carryTale(t);if(!has('clean')&&!S.plague&&S.day-S.ill>6*365&&R()<.02)breakOut(S.people.filter(p=>p.alive),t.name)}

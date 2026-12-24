@@ -12,13 +12,13 @@ const SEASON=['Spring','Summer','Autumn','Winter'];
 let S=null,speed=0,dirty=false,urgent=false;
 /* the newest discovery and who made it, so that the camp can act it out. Not saved. */
 let lastFind=null;
-function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,word:0,rise:0,tales:[],coins:0,firm:0,craft:'',lit:0,away:0,nurse:0,had:0,bad:0}}
+function person(sex,age,name,par){return{id:S.nid++,name,sex,age,par:par||[],w:age<365?3.4:sex==='f'?60:70,water:90,energy:90,vitc:80,pro:80,health:100,cond:{},alive:true,plan:'gather',thought:'',preg:0,kcal:0,mate:0,gran:[],job:'',deeds:0,mind:0,bel:-1,word:0,rise:0,tales:[],coins:0,firm:0,craft:'',lit:0,away:0,nurse:0,had:0,bad:0,grown:age>=16*365?3:0}}
 function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,earth:1,day:0,hr:7,clock:7/24,nid:1,people:[],store:{},know:[],log:[],fx:{},sign:''};repair(S);
 S.people.push(person('f',20*365,'The woman'),person('m',21*365,'The man'));S.census.base=2;S.site={k:'lean',done:0,need:BUILD.lean[1]};note('Two people open their eyes on an empty Earth. They have no words, no tools and no food.')}
 function note(t,ai){S.log.unshift({d:S.day,h:S.hr%24,t,ai:!!ai});S.log.length=Math.min(S.log.length,60);dirty=true}
 const has=k=>S.know.includes(k),adult=p=>p.age>=16*365;
 function ill(p,k,days){if(!p.cond[k]){p.cond[k]=days;fellIll(p,k);tell(p,p.name+' has '+k+'.')}}
-function die(p,why){p.alive=false;ended(p,why);if(sickOf(p))S.plague.dead++;if(why==='hunger'||why==='starvation')S.sky.dead++;const m=byId(p.mate);if(m)m.mate=0;inherit(p,m);p.mate=0;S.month.died++;S.census.died++;if(p.id===S.leader||p.id<=2)tale('death',p.name);S.trust=clamp(S.trust-(why==='old age'?0:60/tally().n),0,100);if(tell(p,p.name+' has died at age '+Math.floor(p.age/365)+' ('+why+').')&&(p.id===S.leader||p.id<=2||tally().n<=14))urgent=true}
+function die(p,why){p.alive=false;ended(p,why);today('died',p.name+', aged '+Math.floor(p.age/365)+', of '+why);{const m=byId(p.mate);if(m&&(rank(p)>30||tally().n<=14)&&R()<.5)speak('death',m,p)}if(sickOf(p))S.plague.dead++;if(why==='hunger'||why==='starvation')S.sky.dead++;const m=byId(p.mate);if(m)m.mate=0;inherit(p,m);p.mate=0;S.month.died++;S.census.died++;if(p.id===S.leader||p.id<=2)tale('death',p.name);S.trust=clamp(S.trust-(why==='old age'?0:60/tally().n),0,100);if(tell(p,p.name+' has died at age '+Math.floor(p.age/365)+' ('+why+').')&&(p.id===S.leader||p.id<=2||tally().n<=14))urgent=true}
 const byId=id=>id?S.people.find(p=>p.id===id):undefined;
 /* close family: parents, grandparents, brothers, sisters, uncles, aunts and cousins */
 function kin(a,b){const f=p=>[p.id,...p.par,...p.gran],k=f(b);return f(a).some(i=>i&&k.includes(i))}
@@ -33,7 +33,7 @@ for(const p of live){if(!adult(p))continue;
 const plan=todo(p);
 if(FOODWORK.includes(plan)){if(R()<.004)ill(p,R()<.25?'a broken bone':'a deep cut',R()<.25?50:12)}
 /* more people do not mean faster ideas: past six adults the chance is shared out, and late ideas often come to nothing */
-const odds=({experiment:.035,explore:.015,build:.012,craft:.012}[plan]||.004)*(S.rule==='learning'?1.5:1)*(dreaming(p)?2:1)*Math.min(1,6/T.adults);
+const odds=({experiment:.035,explore:.015,build:.012,craft:.012}[plan]||.004)*(S.rule==='learning'?1.5:1)*(dreaming(p)?2:1)*(isLike(p,'curious')?1.12:.98)*Math.min(1,6/T.adults);
 const find=k=>{S.know.push(k[0]);p.deeds++;happened(p,'d',k[1]);urgent=true;if(k[0]==='farming')b.field=Math.max(b.field,1);great(p.name+' discovers something new: '+k[1].toLowerCase()+'.');learned(k[0],p)};
 if(R()<odds*(fx.sign?2:1)){const open=KNOW.filter(k=>!has(k[0])&&k[2].every(has));if(open.length){const k=open[Math.floor(R()*open.length)];if(R()<1/(k[3]||1))find(k)}}
 /* whoever sleeps in the open thinks about little else: stone tools and the first hut come within months, not years */
@@ -52,7 +52,7 @@ for(const c in p.cond){hurt(({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food poi
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();mark(S.day);
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();dailyBonds(S.people.filter(p=>p.alive));dailyWander(S.people.filter(p=>p.alive));mark(S.day);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -95,12 +95,12 @@ const unnamed=p=>/^(The (wo)?man|(Child|Stranger|Daughter|Son) \d+)$/.test(p.nam
 /* the day they have words, everyone still without a name is given one */
 function nameAll(live){const got=[];for(const p of live)if(p.alive&&unnamed(p)){const old=p.name;p.name=nameNew(p.sex);got.push([old,p.name,p])}if(!got.length)return;
   if(got.length>3)note('The people give each other names: '+got.slice(0,8).map(g=>g[1]).join(', ')+(got.length>8?' and more':'')+'.');else for(const g of got)note(g[0]+' is now called '+g[1]+'.')}
-function pair(a,b){a.mate=b.id;b.mate=a.id}
+function pair(a,b){a.mate=b.id;b.mate=a.id;married(a,b)}
 /* partners, births, and strangers for those with no one to marry */
 function families(live){const n=live.length;
   for(const w of live){if(!w.alive||w.sex!=='f'||w.mate||w.age<18*365||R()>=.02)continue;const m=live.find(q=>q.alive&&!q.mate&&fit(w,q));if(m){pair(w,m);if(n>2)tell(rank(w)>rank(m)?w:m,w.name+' and '+m.name+' choose each other.')}}
   for(const m of live){if(!m.alive||m.sex!=='f')continue;
-    if(m.preg){if(--m.preg===0){const sex=R()<.5?'f':'m',c=person(sex,0,has('words')?nameNew(sex):'Child '+S.nid,[m.id,m.dad]);c.gran=[...m.par,...(m.line||[])];S.people.push(c);S.month.born++;S.census.born++;tell(m,m.name+' gives birth to a '+(sex==='f'?'girl':'boy')+(has('words')?', '+c.name:'')+'.');if(R()<(has('cure')?.0006:has('clean')?.002:has('herbs')?.01:.04))die(m,'childbirth')}continue}
+    if(m.preg){if(--m.preg===0){const sex=R()<.5?'f':'m',c=person(sex,0,has('words')?nameNew(sex):'Child '+S.nid,[m.id,m.dad]);c.gran=[...m.par,...(m.line||[])];S.people.push(c);S.month.born++;S.census.born++;today('born',(has('words')?c.name:sex==='f'?'A girl':'A boy')+', to '+m.name);moment('birth',[m.id,m.dad,c.id],has('words')?c.name+' is born':'A child is born');if((n<=14||rank(m)>=30||S.hearth&&S.hearth.ids.includes(m.id))&&R()<.7)speak('birth',R()<.6?m:byId(m.dad)||m);tell(m,m.name+' gives birth to a '+(sex==='f'?'girl':'boy')+(has('words')?', '+c.name:'')+'.');if(R()<(has('cure')?.0006:has('clean')?.002:has('herbs')?.01:.04))die(m,'childbirth')}continue}
     if(m.age<18*365||m.age>42*365||m.health<70||!m.mate||live.length>=CROWD&&!S.more)continue;const dad=byId(m.mate);if(!dad||!dad.alive||dad.health<=60||kin(m,dad))continue;
     /* a crowded or hungry village has fewer children */
     /* once there are houses outside the old ones (moveOutside in js/firms.js), a full valley still has babies every year */
@@ -124,7 +124,7 @@ function elect(live){const a=live.filter(p=>p.alive&&adult(p));if(a.length<5)ret
   const last=byId(S.leader),heir=crowned();
   const worth=p=>(heir&&last&&p.par.includes(last.id)?60+p.age/3650:0)+p.deeds*4+Math.min(p.age/365,50)/5+({healer:3,trader:2}[p.job]||0)+(p.id===S.leader?(S.trust-50)/8:0),run=a.filter(p=>p.age>22*365&&p.age<72*365&&p.health>40).sort((x,y)=>worth(y)-worth(x)).slice(0,4);if(!run.length)return;
   const votes=run.map(()=>0);for(const v of a){let best=0,top=-1e9;run.forEach((p,i)=>{const s=worth(p)+(p===v?5:kin(p,v)||p.mate===v.id?6:0)+R()*12;if(s>top){top=s;best=i}});votes[best]++}
-  const i=votes.indexOf(Math.max(...votes)),p=run[i],same=p.id===S.leader;if(!same&&!crowned()&&run.length>1){const q=run[votes.map((v,j)=>[j===i?-1:v,j]).sort((a,b)=>b[0]-a[0])[0][1]];crossroads('leader',p.name+' was chosen to lead',[[String(q.id),q.name+' is chosen instead']])}S.leader=p.id;S.since=S.day;S.trust=same?Math.max(50,S.trust):60;urgent=true;if(crowned()){great(p.name+' is crowned '+(p.sex==='f'?'queen':'king')+' of '+realmName(realmOf(S.realm))+'.');return}great('The people gather and '+(same?'keep ':'choose ')+p.name+(same?' as their leader, ':' to lead them, ')+votes[i]+' voices of '+a.length+'.')}
+  const i=votes.indexOf(Math.max(...votes)),p=run[i],same=p.id===S.leader;if(!same&&!crowned()&&run.length>1){const q=run[votes.map((v,j)=>[j===i?-1:v,j]).sort((a,b)=>b[0]-a[0])[0][1]];crossroads('leader',p.name+' was chosen to lead',[[String(q.id),q.name+' is chosen instead']])}S.leader=p.id;S.since=S.day;S.trust=same?Math.max(50,S.trust):60;urgent=true;if(crowned()){great(p.name+' is crowned '+(p.sex==='f'?'queen':'king')+' of '+realmName(realmOf(S.realm))+'.');return}great('The people gather and '+(same?'keep ':'choose ')+p.name+(same?' as their leader, ':' to lead them, ')+votes[i]+' voices of '+a.length+'.');if(!same)speak('lead',p)}
 function lead(live){const l=byId(S.leader),days=foodDays();S.trust=clamp(S.trust+(days>10?.03:-.4),0,100);
   if(!l||!l.alive||!crowned()&&(S.day-S.since>=5*365||S.trust<20&&S.day-S.since>90)){elect(live);if(!(byId(S.leader)||{}).alive)S.leader=0}
   if(S.leader&&S.day%30===0&&S.day>=S.mindRule+60)setRule(ownRule(live,days));
@@ -147,7 +147,7 @@ function nextSite(n){const b=S.built,o=[];for(const k in BUILD){const[,,know,peo
     if(k==='lean'?b.lean||b.home:k==='home'?b.home>=HOMES||beds()>=n+6||brokenHomes()>0:k==='field'?b.field>=Math.min(8,Math.ceil(n/14)):k==='brick'?b.brick>=b.home:k==='stone'?b.stone>=b.brick||b.brick<b.home:k==='castle'?b[k]||!crowned():k==='hall'?b.hall||!S.leader:k==='church'?b.church||!churchWanted():k==='road'?!S.towns.some(t=>!t.road):k==='rail'?!S.towns.some(t=>t.road&&!t.rail):k==='factory'?b.factory>=Math.min(FACTORIES,S.firms.filter(smokes).length):b[k])continue;o.push([k,score+(S.rule===rule?4:0)])}
   return o.length?o.sort((x,y)=>y[1]-x[1])[0][0]:''}
 /* the last branch, beam or stone is in place */
-function finish(s){const b=S.built;b[s.k]++;S.site=null;/* a new house in place of a broken one */if((s.k==='brick'||s.k==='stone')&&broken(b[s.k]-1))S.woe.broke=S.woe.broke.filter(k=>k!==b[s.k]-1);if(s.k==='home')b.lean=0;if(s.k==='church')holy(CHURCH);else if(s.k==='road')roadDone();else if(s.k==='rail')railDone();else if(s.k==='factory'&&b.factory>1)note('Another factory is finished. Its chimney smokes from the first morning.');else if(s.k==='home'||s.k==='brick'||s.k==='stone'||s.k==='field'?b[s.k]===1:true)great({lean:'Branches lean against a pole, with leaves on top. It is not much, but it is the first thing anyone has ever built.',home:'The first hut stands. There is a roof against the rain.',brick:'The first house of brick is finished.',stone:'The first house of stone is finished. It may stand for centuries.',forge:'The smithy lights its fire. The ring of hammer on iron carries across the valley.',school:'The school opens its doors to every child.',mill:'The water mill turns. The lake now grinds the grain.',castle:'The castle is finished. Its towers can be seen from the hills.',press:'The printing house opens. The whole street smells of ink.',bank:'The bank opens its doors, and its iron safe.',factory:'The first factory is finished. Its chimney smokes from the first morning.',hospital:'The hospital opens. Nobody has to be ill alone.',store:'The department store opens. Some people come only to ride the moving stairs.',power:'The power station starts, and every lamp in the streets comes on at once. People stand outside until midnight and look.',cinema:'The cinema opens its doors. For an hour, everyone in the dark laughs at the same thing.',mast:'The radio station is on the air. Its mast is the tallest thing for miles.',super:'The supermarket opens. There are forty kinds of bread, and nobody knows which to take.',gate:'The gate is finished: two stones, a beam and benches on both sides. There is no wall. It is a place to sit down and settle a quarrel.',mine:'The mine is open. Those who go in carry a lamp, and those who wait listen for it to come back.',wind:'The first white mills turn on the hill. The smoke over the city grows thinner.',field:'The first field is cleared and sown.',well:'The well is dug. Clean water, even in a drought.',granary:'The granary is finished. Food keeps far longer in it.',workshop:'The workshop opens its doors.',docks:'The docks reach out over the lake.',market:'The market opens. People come from beyond the hills to trade.',hall:'The great hall is finished. The people have a place to decide things together.',shrine:'The shrine is finished. '+(S.creed?CREED[S.creed][2]:'The people go there to pray.')}[s.k])}
+function finish(s){const b=S.built;b[s.k]++;S.site=null;if(s.k!=='church'&&(b[s.k]===1||!['home','brick','stone','field','road'].includes(s.k))){today('fresh',BUILD[s.k][0]);speak('build',witness())}/* a new house in place of a broken one */if((s.k==='brick'||s.k==='stone')&&broken(b[s.k]-1))S.woe.broke=S.woe.broke.filter(k=>k!==b[s.k]-1);if(s.k==='home')b.lean=0;if(s.k==='church')holy(CHURCH);else if(s.k==='road')roadDone();else if(s.k==='rail')railDone();else if(s.k==='factory'&&b.factory>1)note('Another factory is finished. Its chimney smokes from the first morning.');else if(s.k==='home'||s.k==='brick'||s.k==='stone'||s.k==='field'?b[s.k]===1:true)great({lean:'Branches lean against a pole, with leaves on top. It is not much, but it is the first thing anyone has ever built.',home:'The first hut stands. There is a roof against the rain.',brick:'The first house of brick is finished.',stone:'The first house of stone is finished. It may stand for centuries.',forge:'The smithy lights its fire. The ring of hammer on iron carries across the valley.',school:'The school opens its doors to every child.',mill:'The water mill turns. The lake now grinds the grain.',castle:'The castle is finished. Its towers can be seen from the hills.',press:'The printing house opens. The whole street smells of ink.',bank:'The bank opens its doors, and its iron safe.',factory:'The first factory is finished. Its chimney smokes from the first morning.',hospital:'The hospital opens. Nobody has to be ill alone.',store:'The department store opens. Some people come only to ride the moving stairs.',power:'The power station starts, and every lamp in the streets comes on at once. People stand outside until midnight and look.',cinema:'The cinema opens its doors. For an hour, everyone in the dark laughs at the same thing.',mast:'The radio station is on the air. Its mast is the tallest thing for miles.',super:'The supermarket opens. There are forty kinds of bread, and nobody knows which to take.',gate:'The gate is finished: two stones, a beam and benches on both sides. There is no wall. It is a place to sit down and settle a quarrel.',mine:'The mine is open. Those who go in carry a lamp, and those who wait listen for it to come back.',wind:'The first white mills turn on the hill. The smoke over the city grows thinner.',field:'The first field is cleared and sown.',well:'The well is dug. Clean water, even in a drought.',granary:'The granary is finished. Food keeps far longer in it.',workshop:'The workshop opens its doors.',docks:'The docks reach out over the lake.',market:'The market opens. People come from beyond the hills to trade.',hall:'The great hall is finished. The people have a place to decide things together.',shrine:'The shrine is finished. '+(S.creed?CREED[S.creed][2]:'The people go there to pray.')}[s.k])}
 /* building and making. Before there is a village, everyone puts part of each day into it, as long as there is food for tomorrow. Later everyone helps a little in the evenings, and builders do it all day. */
 function work(live){const T=tally(),b=S.built,g=S.goods,n=live.length,tools=1+.3*toolCover();
   if(S.site&&S.site.k==='lean')return;
@@ -187,7 +187,7 @@ const TELL={
   leaving:['those who left','{who} led families out of the valley to begin a new town.','{who} walked for forty days with a child on each shoulder.','{who} followed a white bird, and built where it slept.']};
 const tellAs=(k,v,who)=>TELL[k][v].split('{who}').join(who||'someone');
 const taleName=x=>x.k==='promise'?'the promise':tellAs(x.k,0,x.who);
-function tale(k,who){if(!has('stories')||!TELL[k]||S.tales.some(x=>x.k===k&&(x.who===who||S.day-x.d<365)))return;
+function tale(k,who){wentWrong(k);if(!has('stories')||!TELL[k]||S.tales.some(x=>x.k===k&&(x.who===who||S.day-x.d<365)))return;
   const x={id:S.nid++,k,who:who||'',d:S.day,v:1,t:tellAs(k,1,who)};S.tales.push(x);for(const p of S.people)if(p.alive&&p.age>5*365)p.tales.push(x.id);
   if(k!=='leaving')chronicle(x.t);const lost=S.tales.filter(x=>x.k==='death');if(lost.length>3)dropTale(lost[0]);else if(S.tales.length>12)dropTale(S.tales.find(x=>x.k!=='first'&&x.k!=='promise'))}
 function dropTale(x){S.tales=S.tales.filter(y=>y!==x);for(const p of S.people)p.tales=p.tales.filter(i=>i!==x.id)}
@@ -201,7 +201,7 @@ const NOTYET=/\b(jesus|christ\w*|messiah|yeshua|iyesus|nazareth|bethlehem|virgin
 /* once the promise has been answered, the AI is not told, so it may not speak of the promise either */
 const barred=t=>NOTYET.test(t)||!!S.star.born&&/\bpromise/i.test(t);
 /* what a new discovery sets in motion */
-function learned(k,p){lastFind={k,id:p.id};S.log[0].fresh=k;
+function learned(k,p){lastFind={k,id:p.id};S.log[0].fresh=k;today('fresh',[...KNOW,...LATER].find(x=>x[0]===k)[1]);speak('find',p);
   if(k==='stories'){tale('first');if(has('fire'))tale('fire',p.name)}
   if(k==='prayer'){S.creed=pickOne(Object.keys(CREED));S.hope=S.day;note('For the first time, the people pray. '+CREED[S.creed][1])}
   if(k==='writing'){for(const x of S.tales)chronicle(x.t,x.d);note(S.tales.length?'The people press their stories into clay. From now on they will be read the same way every time.':'The people press marks into clay. What happens now will be remembered.')}}
@@ -288,7 +288,7 @@ function findPlace(){const h=S.home;let best=null,top=-1e9;for(let i=0;i<400;i++
 function household(p,all){const m=p.mate&&all.find(q=>q.id===p.mate);return all.filter(q=>q===p||q===m||q.age<16*365&&q.par.some(i=>i===p.id||m&&i===m.id))}
 /* moving house. Nobody is copied: they leave one list as they join the other. */
 function moveOut(who,t){for(const p of who)sellUp(p);const gone=new Set(who);S.people=S.people.filter(p=>!gone.has(p));sum={};S.month.left+=who.length;
-  for(const p of who)t.folk.push({id:p.id,name:p.name,sex:p.sex,age:p.age,par:p.par,gran:p.gran,mate:p.mate,preg:p.preg,dad:p.dad,line:p.line,bel:p.bel,word:p.word||0,craft:p.craft||'',lit:p.lit||0})}
+  for(const p of who)t.folk.push({id:p.id,name:p.name,sex:p.sex,age:p.age,par:p.par,gran:p.gran,mate:p.mate,preg:p.preg,dad:p.dad,line:p.line,bel:p.bel,word:p.word||0,craft:p.craft||'',lit:p.lit||0,nat:p.nat,grown:p.grown||0})}
 function moveIn(who,t){for(const p of who){const r=tie(p);r.at=0;happened(p,'v',S.place||'the valley')}const gone=new Set(who);t.folk=t.folk.filter(p=>!gone.has(p));sum={};S.month.moved+=who.length;
   for(const p of who)S.people.push({...person(p.sex,p.age,p.name,p.par),...p,w:p.age>16*365?p.sex==='f'?60:70:3.4+p.age/365*3.4,tales:p.age>8*365?S.tales.map(x=>x.id):[]})}
 /* the valley is full: some young families go and begin a town of their own */
@@ -298,9 +298,9 @@ function settle(){const live=S.people.filter(p=>p.alive);if(putOff('town')||S.to
   if(go.length<16)return;
   crossroads('town','Families left to begin a new town',[['not','Everyone stays in the valley']]);
   if(!S.place){S.place=placeNew();note('Now that there will be two towns, the first one needs a name. The people call it '+S.place+'.')}
-  const t={id:S.nid++,name:placeNew(),...findPlace(),d:S.day,by:lead.name,lead:lead.id,folk:[],road:0,more:0,rail:0,tales:[],shrine:0,keeper:'',creed:S.creed&&R()<.3?pickOne(Object.keys(CREED)):S.creed,promise:S.promise?1:0,mark:50,woe:null};
+  const t={id:S.nid++,name:placeNew(),...findPlace(),d:S.day,by:lead.name,lead:lead.id,folk:[],river:null,road:0,more:0,rail:0,tales:[],shrine:0,keeper:'',creed:S.creed&&R()<.3?pickOne(Object.keys(CREED)):S.creed,promise:S.promise?1:0,mark:50,woe:null};
   for(const n in S.store)S.store[n].g*=1-go.length/live.length*.5;
-  moveOut(go,t);S.towns.push(t);urgent=true;great(lead.name+' leads '+go.length+' people out of the crowded valley to begin a new town, '+t.name+', '+walk(t)+' days’ walk to the '+heading(t)+'.');tale('leaving',lead.name)}
+  moveOut(go,t);S.towns.push(t);urgent=true;great(lead.name+' leads '+go.length+' people out of the crowded valley to begin a new town, '+t.name+', '+walk(t)+' days’ walk to the '+heading(t)+'.');tale('leaving',lead.name);speak('leave',lead)}
 function roadDone(){const t=S.towns.find(t=>!t.road);if(!t)return;t.road=1;if(S.promise)t.promise=1;great('The road to '+t.name+' is finished. The walk now takes '+walk(t)+' days, and news, goods and people can follow it.')}
 /* a month in another town: birthdays, deaths, weddings and births, by the same family rules as the valley */
 function townMonth(t){const by=new Map(t.folk.map(p=>[p.id,p])),dead=new Set(),room=clamp((TOWNCAP-t.folk.length)/60,0,1)*(t.woe&&!t.woe.ill&&t.folk.length<t.woe.pop*.9?1.35:1),news=x=>{if(t.road||has('trade')&&R()<.4)note('Word from '+t.name+': '+x)};
@@ -362,7 +362,7 @@ function meal(p){const need=(adult(p)?(p.sex==='f'?2100:2500)+(p.preg?300:0):600
     if(n==='Mushrooms'&&!has('herbs')&&R()<.004)ill(p,'food poisoning',5);if((n==='Venison'||n==='Salmon')&&!has('cooking')&&R()<.0035)ill(p,'a stomach infection',7)}
   /* trains bring fruit from warmer places, in every season */if(S.built.rail){e.v+=5;got+=15}
   e.k+=got}
-function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();waking();dirty=true;const live=S.people.filter(p=>p.alive),nap=asleep(h);
+function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();if(h===6)dawn();waking();dirty=true;const live=S.people.filter(p=>p.alive),nap=asleep(h);
   if(MEAL.includes(h))for(const p of live.slice().sort((a,b)=>a.age-b.age))meal(p);
   if(nap){for(const p of live)p.energy=Math.min(100,p.energy+9)}
   else{const drink=(h%3===1?(S.fx.drought&&!S.built.well?8:12):0)-3,work=WORK(h);for(const p of live){if(work&&adult(p))forage(p);
@@ -393,7 +393,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
     for(const p of live){if(p.preg){const dad=s.people.find(q=>q.id===p.dad);p.line=dad?dad.par:[];wed(p.id,p.dad)}}
     for(const p of s.people)if(p.par.length===2)wed(p.par[0],p.par[1])}
   for(const t of s.towns)set(t,{realm:0,more:0,rail:0});
-  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s)}
+  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s);repairBonds(s);repairWander(s)}
   if(!s.life)catchUp(s);
   findNazareth(s);
   if(!s.when){s.when={};const was=S;S=s;

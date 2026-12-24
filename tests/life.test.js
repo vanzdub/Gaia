@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + read('will.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + read('will.js') + read('bonds.js') + read('wander.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 

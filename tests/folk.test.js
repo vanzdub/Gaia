@@ -6,7 +6,7 @@ const SEED = Number(process.argv[2]) || 4;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + ['earthmap', 'terrain', 'life', 'christ', 'eras', 'firms', 'electric', 'modern', 'lives', 'fortunes', 'recovery', 'will'].map(f => read(f + '.js')).join('') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + ['earthmap', 'terrain', 'life', 'christ', 'eras', 'firms', 'electric', 'modern', 'lives', 'fortunes', 'recovery', 'will', 'bonds', 'wander'].map(f => read(f + '.js')).join('') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -15,7 +15,7 @@ const a = run(`{const texts=[],n0=note;note=function(t,ai){n0(t,ai);texts.push(t
 /* a valley may die out in its first years. Then another begins. */
 for(let k=0;k<20;k++){newWorld();/* some worlds are ready for the birth within these years. It has its own tests, so here it is held back. */S.star.pick='hold';texts.length=0;while(S.day<365*110&&!over()){advance(1);if(S.star.on)break;const f=festToday();if(f){out.fests[f]=(out.fests[f]||0)+1;const a=dateOf(S.day);if(a.m!==FESTS[f][0]||a.d!==FESTS[f][1]||genna()||feast()||S.plague||S.sky.lean)out.festBad++}
   for(const c of S.caravans)for(const i of c.who){const p=byId(i);if(p&&p.alive&&p.away!==c.id)out.lostAway++}for(const p of S.people)if(p.alive&&p.away>0&&!S.caravans.some(c=>c.id===p.away))out.lostAway++;if(S.day%30===0&&[S.sky.soil,...Object.values(S.goods),...Object.values(S.store).map(s=>s.g),...alive().map(p=>p.health)].some(v=>!Number.isFinite(v)||v<0))out.holes++}if(S.day>=365*110)break}
-note=n0;const K=S.kin,A=alive();out.n=A.length;out.kin=Object.keys(K).length;
+note=n0;/* the records are kept once a month, so a stranger who has just come in is written down first */keepRecords();const K=S.kin,A=alive();out.n=A.length;out.kin=Object.keys(K).length;
 out.told=A.every(p=>p.age<40||storyOf(p.id).length>0);out.order=Object.keys(K).every(i=>{const l=storyOf(i);return l.every((x,j)=>!j||x[0]>=l[j-1][0])});
 out.ends=Object.keys(K).filter(i=>K[i].d).every(i=>storyOf(i).pop()[2].startsWith('Died'));out.deadAlive=Object.keys(K).filter(i=>K[i].d&&A.some(p=>p.id===+i)).length;
 out.links=A.every(p=>{const f=familyOf(p.id);return !f||f.down.every(c=>K[c].p.includes(p.id))&&f.up.every(q=>familyOf(q).down.includes(p.id))&&!f.same.includes(p.id)});out.families=A.filter(p=>{const f=familyOf(p.id);return f&&f.up.length&&f.upper.length}).length;
@@ -65,4 +65,29 @@ fresh();S.day+=365*200;S.clock=S.day;S.ruins=[{n:'Old Fold',by:'Someone',d:900,q
 check(e.f1 < e.f0 && e.f1 > e.f0 * .2, 'a flood takes part of the food, never all of it');
 check(e.over && e.n1 > e.n0 * .6, 'hunger is noticed, and it passes (' + e.n0 + ' people before, ' + e.n1 + ' after)');
 check(e.dug.length === 2 && e.dug.every(r => r.length === 5) && !/undefined|\ba [aeiou]/.test(JSON.stringify(e.dug)), 'old places are found, and tell what happened there: ' + e.dug[0].slice(1, 3).join('; '));
+console.log('Natures, friends, families and mornings');
+const f = run(`{S=repair(JSON.parse(${JSON.stringify(a.text)}));sum={};S.star.pick='hold';const o={ties:0,most:0,rivals:0,near:0,loud:0,dawns:0,quotes:0,moved:[],beds:0,herds:0,tame:0,wild:0,holy:0,odd:0};
+const A=alive();o.nat=A.every(p=>{const n=natureOf(p),again=natureOf({...p,nat:undefined});return n.length===2&&n[0]!==n[1]&&NATURE[n[0]][2]!==n[1]&&(p.par.length||again.join()===n.join())});
+const head=A.filter(p=>p.mate&&A.some(c=>c.par.includes(p.id)))[0];followFamily(head.id);const first=S.hearth.id;let n=S.river.n,last=0;const say=speak;speak=(k,p,q)=>{const was=S.quotes.length?S.quotes[S.quotes.length-1]:null,r=say(k,p,q);if(r&&hushed())o.loud++;if(r)o.said=(o.said||0)+1;return r};
+for(let y=0;y<75*365&&!over()&&!S.star.on;y++){advance(1);if(S.river.n!==n){o.moved.push((S.day-(last||S.day))/365);last=S.day;n=S.river.n}if(S.day%30)continue;const F={},V={};for(const t of S.ties){const p=byId(t[0]),q=byId(t[1]);if(t[3]==='f')for(const i of[t[0],t[1]])F[i]=(F[i]||0)+1;if(t[3]==='r')for(const i of[t[0],t[1]])V[i]=(V[i]||0)+1;if(!Number.isFinite(t[2]))o.odd++;if(t[3]&&p&&q&&p.par.includes(q.id))o.near++}
+  o.ties=Math.max(o.ties,S.ties.length);o.most=Math.max(o.most,0,...Object.values(F));o.rivals=Math.max(o.rivals,0,...Object.values(V));o.dawns=Math.max(o.dawns,S.dawns.length);o.quotes=Math.max(o.quotes,S.quotes.length);o.beds=Math.max(o.beds,S.river.was.length);o.tame=Math.max(o.tame,S.tame.length);o.herds=Math.max(o.herds,S.herds.length);for(const x of S.tame){const p=byId(x.who);if(!p)o.wild++}if(NOTYET.test(JSON.stringify([S.dawns,S.quotes])))o.holy++}
+speak=say;o.gen=S.hearth.gen;o.home=hearthNow().gone;o.other=S.hearth.id!==first;o.kin=S.hearth.ids.length;o.friends=S.ties.filter(t=>t[3]==='f').length;o.lines=Object.values(SAY).flatMap(x=>Object.values(x).flat()).join('\\n');o.kinds=Object.values(SAY).every(x=>x.all.length&&Object.keys(x).every(k=>k==='all'||NATURE[k]));o.same=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
+S.log[0].holy=1;o.hush=[...Array(40)].every(()=>!speak('find',alive().find(adult)));o}`);
+check(f.nat, 'everyone has two natures that go together, always the same ones');
+check(f.friends > 3 && f.most <= 3 && f.rivals <= 1 && !f.near && !f.odd && f.ties <= 185, 'friends and rivals: at most three friends and one rival each, never parent and child (' + f.friends + ' friendships)');
+check(f.said > 10 && f.quotes <= 24 && f.kinds && !f.loud && f.hush, 'they speak up now and then (' + f.said + ' times), and never on a holy day');
+check(!f.holy && !run('NOTYET').test(f.lines) && !/promise(?! what)|\b(god|pray|christmas)\b/i.test(f.lines), 'nothing they say, and no morning, speaks of Jesus, the feasts or the promise');
+check(f.dawns === 7, 'the last seven mornings are kept');
+check(f.other && f.gen > 0 && !f.home, 'a followed family goes on with the children (' + (f.gen + 1) + ' generations, ' + f.kin + ' people)');
+check(f.moved.length && f.moved.slice(1).every(y => y >= 20 && y < 50) && f.beds <= 2, 'the river moves every few decades, and two old beds are kept');
+check(f.herds > 0 && f.herds <= 4 && f.tame > 0 && f.tame <= 18, 'wild herds wander, and some animals are tamed (' + f.tame + ' at most)');
+check(f.same, 'and the world opens again just as it was');
+const w1 = run(`{newWorld();followFamily(S.people[0].id);scenes=[];const t=JSON.parse(JSON.stringify(S));for(const k of['ties','quotes','hearth','dawns','eve','marks','pins','herds','tame','seen','turned','river'])delete t[k];for(const p of t.people){delete p.grown;delete p.nat}S=repair(t);let threw='';try{advance(400)}catch(e){threw=String(e)}({threw,ok:S.ties&&S.river&&S.pins&&S.marks.length===0&&S.herds.length>0,grown:S.people[0].grown})}`);
+check(!w1.threw && w1.ok && w1.grown >= 3, 'a world from before all this opens and goes on' + (w1.threw ? ': ' + w1.threw : ''));
+
+console.log('Places and keys');
+{ const src = read('keep.js'), get = n => run('(' + src.match(new RegExp('(?:const |,)' + n + '=(\\[\\[[^\\n]*?\\]\\]);'))[1] + ')'), places = get('HOLYPLACE'), life = run('LIFE');
+  check(places.length === 8 && places.every(p => { const s = life.find(l => l.name === p[1]); return s && (s.t + s.name).includes(p[0]) }), 'every place on the painted map is named in the words of its scene');
+  const codes = [...src.slice(src.indexOf('const KEYS='), src.indexOf('function openKeys')).matchAll(/\['((?:Key|Digit)\w|Space)','/g)].map(m => m[1]); check(codes.length > 18 && new Set(codes).size === codes.length && !codes.some(k => /Key[WASD]$/.test(k)), 'every key does one thing, and none of them is for walking (' + codes.length + ' keys)');
+  const names = {}; let twice = []; for (const f of fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/js\/\w+\.js/g)) for (const m of fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/^(?:async )?(?:function\*?|const|let|class) +([A-Za-z_$][\w$]*)/gm)) { if (names[m[1]]) twice.push(m[1]); names[m[1]] = f } check(!twice.length, 'no two files use the same name' + (twice.length ? ': ' + twice.join() : '')) }
 console.log(bad ? 'FAILED' : 'OK'); process.exit(bad ? 1 : 0);

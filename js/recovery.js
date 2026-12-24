@@ -47,7 +47,7 @@ function raid(r,x,w){if((w.hit||0)>1||spared()||R()>=.2)return;const l=lands(r).
   const names=lose(t,Math.round(pop*(.02+R()*.04)*wall),'the war'),dead=names.length+loseMore(t,(.01+R()*.02)*wall),part=(.28+R()*.27)*wall;
   if(!t){for(const n in S.store)S.store[n].g*=1-(.3+R()*.25)*wall;for(const k in S.goods)S.goods[k]*=1-.4*wall}
   const s=strike(t,'war',{dead,pop,part,names,solid:true}),homes=s.broke.filter(k=>typeof k==='number').length;w.lost+=dead;
-  great('The war reaches '+(id?t.name:S.place||'the valley')+'. '+(id?'':S.built.castle?'Many find shelter behind the walls of the castle. ':'')+(homes===1?'One house burns':homes+' houses burn')+(dead?', and '+people(dead)+(dead===1?' dies':' die'):'')+'. By morning the soldiers of '+x.name+' are gone.');if(!id)leaveFold('the war')}
+  great('The war reaches '+(id?t.name:S.place||'the valley')+'. '+(id?'':S.built.castle?'Many find shelter behind the walls of the castle. ':'')+(homes===1?'One house burns':homes+' houses burn')+(dead?', and '+people(dead)+(dead===1?' dies':' die'):'')+'. By morning the soldiers of '+x.name+' are gone.');today('bad','The war reached '+(id?t.name:S.place||'the valley'));if(!id){speak('war',witness());leaveFold('the war')}}
 
 /* ---------- a great sickness ----------
    In the valley it is the sickness of js/fortunes.js, with S.plague.big set. In another town it goes on for about three months. */
