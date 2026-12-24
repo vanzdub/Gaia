@@ -75,6 +75,8 @@ Nazareth (`js/nazareth.js`, asked for by the owner on 23 December 2026: "why can
 - It is on the globe and in the World tab, and one walks there like to any other town, about four days by road.
 - A small village on a hillside: stone houses with flat roofs, a spring, terraces with olive trees, a threshing floor, fields and sheep. It stays a village through all the ages.
 - Ordinary people live there. Jesus, Mary and Joseph are never among them, nobody speaks of them, and no house is marked as theirs. He is seen only in the painted scenes.
+- While you are in the village, a button "Watch his home" opens one more painted scene, asked for by the owner on 23 December 2026: the child in the yard with Joseph at his bench and Mary spinning. It is silent, the world does not stop for it, and it is not one of the fifteen. Its words are under "The words of the scenes".
+- Someone who looks for Jesus, Mary or Joseph under "Pick a person" reads: Jesus, Mary and Joseph are seen only in the painted scenes. In Nazareth the button stands there too.
 - It takes no part in kingdoms, wars, trade, the counts of people or the newspaper, and the AI is never told of it.
 
 The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/eras.js`; eras that are not built yet have no moments. `S.when` keeps the days.
@@ -170,6 +172,7 @@ The words of the scenes. They are fixed; `tests/life.test.js` checks that the wo
 13. The resurrection, 7 April, year 34: On the third day, before sunrise, the women come to the tomb. The stone is rolled away and the tomb is empty. An angel tells them he is not there. Mary Magdalene sees him alive. Christ is risen.
 14. The Mount of Olives, 16 May, year 34: For forty days he comes to his disciples. Thomas, who doubted, sees his wounds and believes. Then, on the Mount of Olives, he blesses them and is taken up to heaven. Two men in white say he will come again in the same way.
 15. The Holy Spirit, 26 May, year 34: The disciples are together in one house. A sound like a great wind fills it, and tongues of fire rest on each of them. The Holy Spirit fills them, and they tell the news in every language. That day about three thousand people are baptised.
+- Apart from the fifteen, watched from Nazareth, his home (Luke 2:40 and 2:51, Matthew 13:55): Joseph is a carpenter, and the family lives in Nazareth. The child obeys Mary and Joseph. He grows strong and full of wisdom, and the grace of God is on him. Mary keeps all these things in her heart.
 
 Quotes on screen:
 - With The Jordan: And in him dwells the spirit of wisdom, And the spirit which gives insight, And the spirit of understanding and of might, And the spirit of those who have fallen asleep in righteousness. (1 Enoch 49:3, translated by R. H. Charles, 1917)

@@ -303,7 +303,9 @@ console.log('What the AI is told');
   advance(365*3);o.stays=JSON.stringify(S.naz)===at;o;}`);
 check(z.before && z.still && z.there, 'Nazareth appears with the return home, not before');
 check(z.km >= 140 && z.km <= 160 && z.land, 'it lies on dry land, ' + z.km + ' km from the valley');
-check(z.apart && z.same && z.stays, 'it is not counted as a town, and an older saved world gets it in the same place')}
+check(z.apart && z.same && z.stays, 'it is not counted as a town, and an older saved world gets it in the same place');
+const h = run(`({t:HOMELIFE.t,n:LIFE.length,in:JSON.stringify(S).includes(HOMELIFE.t)})`);
+check(plan.includes(h.t) && h.n === 15 && !h.in, 'the scene of his home has the words in the plan, and is told nowhere in the world')}
 /* the way to the other towns, from js/travel.js with nothing drawn: true distance, an unbroken road that never runs under water, and the first valley as it always was */
 run(read('land.js').match(/^const n2=.*$/m)[0]+'const PIECE=160,Land={sync(){},stride(){},frame(){}};'+read('travel.js'));
 run(`S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={}`);
