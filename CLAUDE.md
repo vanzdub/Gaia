@@ -9,7 +9,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/life.js`: bodies, food, illness, birth, discovery, stories, belief, other towns, calendar and clock. No drawing.
 - `js/christ.js`: his life, the cross and the resurrection (`LIFE`, words fixed, only the owner may change them), how the news spreads, baptism, the church and the feasts. No drawing.
 - `js/eras.js`: everything after the birth: inventions, money, shops, kingdoms, wars, and the timeline (`ERAS`). No drawing.
-- `js/firms.js`: the machine age: city sizes, companies, the bank, the newspaper. No drawing.
+- `js/firms.js`: how the towns grow past the people known by name (`S.more`, from the first iron on), and the machine age: companies, the bank, the newspaper. No drawing.
 - `js/electric.js`: the age of electricity: what homes have, the radio, the work in the new companies. No drawing.
 - `js/modern.js`: our own time: the new things in homes, what people share, the work in the newest companies. No drawing.
 - `js/lives.js`: one life at a time: everyone's story and family (`S.kin`), children learning from elders, quarrels at the gate, belief in the other towns, stories that travel. No drawing.

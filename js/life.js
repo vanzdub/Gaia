@@ -100,9 +100,9 @@ function families(live){const n=live.length;
   for(const w of live){if(!w.alive||w.sex!=='f'||w.mate||w.age<18*365||R()>=.02)continue;const m=live.find(q=>q.alive&&!q.mate&&fit(w,q));if(m){pair(w,m);if(n>2)tell(rank(w)>rank(m)?w:m,w.name+' and '+m.name+' choose each other.')}}
   for(const m of live){if(!m.alive||m.sex!=='f')continue;
     if(m.preg){if(--m.preg===0){const sex=R()<.5?'f':'m',c=person(sex,0,has('words')?nameNew(sex):'Child '+S.nid,[m.id,m.dad]);c.gran=[...m.par,...(m.line||[])];S.people.push(c);S.month.born++;S.census.born++;if(tell(m,m.name+' gives birth to a '+(sex==='f'?'girl':'boy')+(has('words')?', '+c.name:'')+'.'))urgent=true;if(R()<(has('cure')?.0006:has('clean')?.002:has('herbs')?.01:.04))die(m,'childbirth')}continue}
-    if(m.age<18*365||m.age>42*365||m.health<70||!m.mate||live.length>=CROWD)continue;const dad=byId(m.mate);if(!dad||!dad.alive||dad.health<=60||kin(m,dad))continue;
+    if(m.age<18*365||m.age>42*365||m.health<70||!m.mate||live.length>=CROWD&&!S.more)continue;const dad=byId(m.mate);if(!dad||!dad.alive||dad.health<=60||kin(m,dad))continue;
     /* a crowded or hungry village has fewer children */
-    const calm=has('village')?(beds()<n?.35:1)*(foodDays()<5?.3:1):1;
+    /* once there are houses outside the old ones (moveOutside in js/firms.js), a full valley still has babies every year */const calm=(has('village')?(beds()<n?.35:1)*(foodDays()<5?.3:1):1)*(S.more?clamp((CROWD+45-n)/60,.2,1):1);
     if(R()<.006*calm&&!live.some(c=>c.alive&&c.par[0]===m.id&&c.age<600)){m.preg=270;m.dad=dad.id;m.line=dad.par}}
   if(S.day%365===0&&n<CROWD-2){const single=live.find(p=>p.alive&&!p.mate&&p.age>=18*365&&p.age<45*365&&!live.some(q=>q.alive&&!q.mate&&fit(p,q))&&!S.towns.some(t=>t.folk.some(q=>!q.mate&&fit(p,q))));
     if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),has('words')?nameNew(sex):'Stranger '+S.nid);S.people.push(s);S.month.came++;S.census.came++;urgent=true;note('A stranger walks in from beyond the hills'+(has('words')?' and gives the name '+s.name:'')+'. They were not alone on this Earth.')}}}
@@ -381,7 +381,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.built.wall)s.log.unshift({d:s.day,h:s.hr%24,t:'The town wall is taken down, stone by stone. Now the land is open on every side.',ai:false});delete s.built.wall;
   if(s.money)set(s.money,{city:0});
   set(s.star,{pick:'let',called:0,on:0,at:0,born:0,kings:0,feast:0,first:[]});
-  set(s.built,{lean:0,home:0,brick:0,field:0,well:0,granary:0,workshop:0,docks:0,market:0,hall:0,shrine:0,road:0,forge:0,school:0,mill:0,stone:0,castle:0,press:0,bank:0,factory:0,rail:0,hospital:0,church:0,store:0,power:0,cinema:0,mast:0,super:0,wind:0,gate:0,mine:0});set(s.census,{base:0,born:0,died:0,came:0});set(s.goods,{pots:0,cloth:0,copper:0,iron:0,salt:0,ore:0});set(s.month,noMonth());
+  set(s.built,{lean:0,home:0,brick:0,field:0,well:0,granary:0,workshop:0,docks:0,market:0,hall:0,shrine:0,road:0,forge:0,school:0,mill:0,stone:0,castle:0,press:0,bank:0,factory:0,rail:0,hospital:0,church:0,store:0,power:0,cinema:0,mast:0,super:0,wind:0,gate:0,mine:0});set(s.census,{base:0,born:0,died:0,came:0,out:0});set(s.goods,{pots:0,cloth:0,copper:0,iron:0,salt:0,ore:0});set(s.month,noMonth());
   for(const p of s.people){set(p,{par:[],mate:0,job:'',deeds:0,mind:0,bel:-1,word:0,rise:0,coins:0,firm:0});if(!p.tales)p.tales=[];if(!p.gran)p.gran=p.par.flatMap(i=>(s.people.find(q=>q.id===i)||{par:[]}).par||[])}
   if(old){/* keep the huts, the field and the couples that were already there */
     if(s.know.includes('shelter'))s.built.home=Math.min(12,Math.ceil(live.length/2));if(s.know.includes('farming'))s.built.field=1;

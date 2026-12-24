@@ -89,7 +89,7 @@ const w = run(`{const all=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap
 /* the birth must wait for its own part of the test */S.star.pick='hold';const fam=new Map(all().map(p=>[p.id,p])),steps=[];let fixed=null,rewritten=0;
 for(let m=0;m<12*50&&alive().length;m++){const was=S.month,mv=was.moved+was.left;advance(30);moved+=Math.max(0,S.month.moved+S.month.left-(S.month===was?mv:0));
   if(S.towns.length&&!start.on){start.on=S.day;start.came=S.census.came;start.born=S.census.born}
-  const a=all(),c=S.census;if(a.length!==c.base+c.born+c.came-c.died)lost++;if(new Set(a.map(p=>p.id)).size!==a.length)twice++;
+  const a=all(),c=S.census;if(a.length!==c.base+c.born+c.came-c.died-c.out)lost++;if(new Set(a.map(p=>p.id)).size!==a.length)twice++;
   const by=new Map(a.map(p=>[p.id,p]));for(const p of a){fam.set(p.id,p);if(p.mate){const q=by.get(p.mate);if(!q||q.mate!==p.id)badPairs++;else if(kin(p,q))kinPairs++}
     if(!seen.has(p.id)){seen.add(p.id);const x=fam.get(p.par[0]),y=fam.get(p.par[1]);if(x&&y&&kin(x,y))kinBirths++}if(!Number.isFinite(p.age+p.bel))nan++}
   big=Math.max(big,...S.towns.map(t=>t.folk.length));
@@ -129,7 +129,7 @@ out.dates=[S.star.born-1,S.star.born-7,S.star.born-400,S.star.born+362].map(date
 /* his life is held back for this part, and has its own test below */S.life.hold=1;
 const folk=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];advance(365*3);const f=folk();out.word={yes:f.filter(p=>p.word>0).length,no:f.filter(p=>p.word<0).length,none:f.filter(p=>!p.word).length};out.once=S.star.born===born&&!S.star.on;out.heldLife=S.life.at===0&&S.life.late===3;S.life.hold=0;out.next=dateText(sceneDay(0));advance(366);out.stop=S.star.on===3&&dateText(S.day)===out.next&&!S.life.at;S.star.on=0;S.life.hold=1;out.lines=f.every(p=>!p.word||HEARD.yes.concat(HEARD.no).includes(saidOf(p)));
 out.chron=BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length);out.words=BIRTH.map(b=>b.t);out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name))&&!NAMES.f.concat(NAMES.m).some(n=>NOTYET.test(n));
-out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;out.reload=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
+out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died-S.census.out;out.reload=JSON.stringify(repair(JSON.parse(JSON.stringify(S))))===JSON.stringify(S);
 /* what the AI is sent, just after the kings, and what is kept of its answer */for(const b of BIRTH)holy(b.t);ask=async p=>{globalThis.sent=p;return{people:keyPeople(1).map(p=>({id:p.id,plan:'rest',thought:'Jesus smiled at me.'})),journal:'The promised one spoke to them.'}};out.text=JSON.stringify(S);out}`);
 check(!c.early, 'it does not happen before the world is ready');
 check(c.ready && c.needs.every(Boolean), 'all five signs are needed, even to call it (all there in year ' + c.waited + ')');
@@ -161,7 +161,7 @@ out.church=S.built.church;out.kept=kept;out.free=!S.star.on;out.news=S.life.news
 const f=[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)];out.say={yes:f.filter(p=>p.rise>0).length,no:f.filter(p=>p.rise<0).length,none:f.filter(p=>!p.rise).length};out.lines=f.every(p=>!p.rise||(p.rise>0?RISEN.yes:RISEN.no).includes(saidOf(p)));out.bap=S.people.some(p=>p.bap);
 out.towns=S.towns.filter(t=>t.heard).length;out.chron=LIFE.map(b=>S.chron.filter(x=>x.t===b.t).length);out.timeline=LIFE.every((b,i)=>S.when['life'+i]===S.life.days[i]);
 out.fasika=[2024,2025,2026].map(y=>{const b=S.star.born;S.star.born=dayOn(1,0,7);const a=dateOf(fasika(y));S.star.born=b;return a.d+' '+MONTH[a.m]});
-out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name));out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;
+out.apart=!f.concat(S.people).some(p=>NOTYET.test(p.name));out.count=worldPop()===S.census.base+S.census.born+S.census.came-S.census.died-S.census.out;
 const text=out.text=JSON.stringify(S);out.reload=JSON.stringify(repair(JSON.parse(text)))===text;out.life=LIFE.map(x=>({...x,month:MONTH[x.m]}));out.words=[...Object.values(FEASTS),CHURCH,...RISEN.yes,...RISEN.no];
 /* worlds saved before any of this was built */const past=years=>{const o=JSON.parse(K);delete o.life;for(const p of[...o.people,...o.towns.flatMap(t=>t.folk)]){delete p.rise;delete p.bap}delete o.built.church;let b=o.star.born-Math.round(years*365.2425)-3;S=o;while(!(dateOf(b).m===0&&dateOf(b).d===7))b++;o.star.kings-=o.star.born-b;o.star.born=b;S=repair(o);sum={};return[S.life.at,LIFE.filter(b=>S.chron.filter(x=>x.t===b.t).length===1).length,S.chron.every((x,i,a)=>!i||a[i-1].d<=x.d),believers().length>0,S.star.on]};
 out.old=[0,20,60].map(past);advance(400);out.calm=!S.star.on&&S.life.at===LIFE.length;out}`);
@@ -185,12 +185,12 @@ setSpeed = () => {};
 const e = run(`{S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};const everyone=()=>[...S.people.filter(p=>p.alive),...S.towns.flatMap(t=>t.folk)],out={found:LATER.map(l=>l[0]).filter(has),early:0,order:0,coins:0,debt:0,shops:0,ghosts:0,close:0,lost:0,realms:0,wars:0,fell:0,slots:0,texts:[],opened:new Set(),gone:0,least:1e9,holes:0};
 out.before=LATER.filter(l=>has(l[0])).filter(l=>yearsOn()<l[3]).length;const newborn=S.star.born;S.star.born=0;out.never=(()=>{const n=S.know.length;for(let i=0;i<4e3;i++)invent(alive());return S.know.length===n})();S.star.born=newborn;
 const told=()=>BIRTH.map(b=>S.chron.filter(x=>x.t===b.t).length).join(),scenes=told();out.scenes=scenes;let seen=new Set(S.know),had=[],hadFirms=[],forced=0;const firms=new Set(),pages=new Set(),aired=new Set(),shared=new Set(),named=new Set();out.homesBad=out.feedBad=0;Object.assign(out,{firmsBad:0,folded:0,bankBad:0,cityBad:0});const logs=new Set();
-for(let leap=0;leap<45;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(a);if(i%30===16&&has('power'))electric()}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
+for(let leap=0;leap<45;leap++){S.star.born-=Math.round(44*365.25);{const a=alive();for(let i=0;i<44*365;i++){invent(a);if(i%30===12)cities();if(i%30===21&&S.bank)business(alive());if(i%30===16&&has('power'))electric()}}if(leap===18&&!S.wars&&S.realms.length>1){const[a,b]=S.realms;S.war={a:a.id,b:b.id,d:S.day,end:S.day+400,won:0,lost:0,why:QUARREL[0]};S.wars++;forced=1}
   for(let d=0;d<365;d+=5){advance(5);for(const k of S.know)if(!seen.has(k)){seen.add(k);const l=LATER.find(x=>x[0]===k);if(l){out.found.push(k);if(yearsOn()<l[3])out.early++;if(!l[2].every(has))out.order++}}
     for(const p of S.people)named.add(p.name);/* whoever shared a note may have died or moved away since */for(const l of S.log)logs.add(l.t);if(S.radio){for(const l of S.radio.lines)aired.add(l)}if(S.feed)for(const q of S.feed.posts){shared.add(q.t);if(!named.has(q.n))out.feedBad++}if(Object.values(S.homes).some(v=>!(v>=0&&v<=1)))out.homesBad++;if(S.war)out.fell=Math.max(out.fell,S.war.lost)}
   for(const f of S.firms){firms.add(f.id);if(S.people.every(p=>p.id!==f.owner||!p.alive)||!(f.coins>=-1e-6)||!(f.debt>=0)||!(f.size>=0))out.firmsBad++}for(const id of hadFirms)if(!S.firms.some(f=>f.id===id))out.folded++;hadFirms=S.firms.map(f=>f.id);
   if(S.bank&&(!(S.bank.coins>=-1e-6)||Math.abs(S.bank.lent-S.firms.reduce((n,f)=>n+f.debt,0))>1))out.bankBad++;if(S.paper)for(const l of S.paper.lines)pages.add(l);if(!(S.more>=0)||S.towns.some(t=>!(t.more>=0)))out.cityBad++;
-  const f=everyone();out.least=Math.min(out.least,alive().length);if(worldPop()!==S.census.base+S.census.born+S.census.came-S.census.died)out.lost++;
+  const f=everyone();out.least=Math.min(out.least,alive().length);if(worldPop()!==S.census.base+S.census.born+S.census.came-S.census.died-S.census.out)out.lost++;
   if(S.money){out.coins=Math.max(out.coins,Math.abs(held()-S.money.made));if(S.people.some(p=>!(p.coins>=0))||S.shops.some(x=>!(x.coins>=-1e-6))||!(S.money.chest>=-1e-6)||Object.values(S.money.price).some(x=>!(x>0)))out.debt++;
     for(const x of S.shops)out.opened.add(x.id);for(const id of had)if(!S.shops.some(x=>x.id===id))out.gone++;had=S.shops.map(x=>x.id);
     if(S.shops.some(x=>!byId(x.owner)||!byId(x.owner).alive))out.ghosts++;if(new Set(S.shops.map(x=>x.slot)).size!==S.shops.length||S.shops.some(x=>!(x.slot>=0&&x.slot<9)))out.slots++}
@@ -204,7 +204,7 @@ S=repair(old);sum={};const n=worldPop();advance(60);out.older=S.shops.length===0
 console.log('  Year ' + e.year + ', "' + e.era + '": ' + e.found.join(', ') + '. Never fewer than ' + e.least + ' people in the valley, ' + e.wars + ' wars.');
 check(e.never && !e.before, 'nothing new is invented before the birth');
 check(e.found.length === run('LATER.length') && !e.early && !e.order, 'all ' + e.found.length + ' inventions come, none before its year or before what it needs');
-check(e.coins < 1e-3 && !e.debt, 'no coin appears or is lost, and nobody owes');
+check(e.coins < 1e-3 && !e.debt, 'no coin appears or is lost (' + e.coins + '), and nobody owes (' + e.debt + ')');
 check(e.opened > 9 && e.gone > 0 && !e.ghosts && !e.slots, 'shops open and close (' + e.opened + ' so far), and each has a living owner and its own house');
 check(!e.realms, 'every town belongs to a kingdom with a ruler');
 check(e.wars > 0 && e.fell > 0 && !e.lost, 'wars take lives, and everyone is still counted');
@@ -297,6 +297,14 @@ check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
 console.log('What the AI is told');
 // the last check waits for an answer, so it comes at the end
+/* growth goes on when the valley is full: babies every year, new houses outside it, and more people who believe */
+{const g = run(`{S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};const all=()=>[...alive(),...S.towns.flatMap(t=>t.folk)],yes=()=>{const a=all().filter(p=>p.age>=8*365);return a.filter(p=>p.rise>0).length/a.length};S.more=0;for(const t of S.towns)t.more=0;if(!has('iron'))S.know.push('iron');
+  const few=[];while(alive().length<CROWD&&few.length<9000){few.push(1);advance(1)}const o={start:alive().length,souls:souls(),yes:yes(),years:[],most:0,shy:0};
+  for(let y=0;y<12;y++){const b=S.census.born;for(let d=0;d<365;d++){advance(1);o.most=Math.max(o.most,alive().length)}o.years.push(alive().filter(p=>p.age<365).length);if(!(S.more>=0))o.shy++}
+  o.more=S.more;o.end=souls();o.after=yes();o;}`);
+check(g.start >= 200 && g.years.every(n => n > 0) && g.most < 255, 'a full valley has babies every year: ' + g.years.join(', ') + ', and at most ' + g.most + ' people (from ' + g.start + ')');
+check(g.more > 60 && g.more < 200 && g.end > g.souls + 60 && !g.shy, 'new houses go up outside it: ' + g.more + ' people more after twelve years');
+check(g.after >= g.yes, 'more people come to believe: ' + Math.round(g.yes * 100) + '% before, ' + Math.round(g.after * 100) + '% after')}
 /* Nazareth stands in the world from the return home on, and takes no part in anything that is counted, told or sent to the AI */
 {const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};while(S.star.on!==3)advance(30);o.before=!S.naz;tellLife(0);while(S.star.on!==3)advance(30);o.still=!S.naz;const n=worldPop(),t=S.towns.length;tellLife(1);
   o.there=!!S.naz&&S.naz.name==='Nazareth';o.km=Math.round(wayTo(S.naz).far*6371);o.land=groundAt(S.naz.lat,S.naz.lon)!==-1;o.apart=S.towns.length===t&&worldPop()===n;const at=JSON.stringify(S.naz),w=JSON.parse(JSON.stringify(S));delete w.naz;o.same=JSON.stringify(repair(w).naz)===at&&JSON.stringify(repair(JSON.parse(JSON.stringify(S))).naz)===at;

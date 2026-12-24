@@ -7,6 +7,8 @@
    what happened to them as [day, kind, detail], and `at`, the town they live in (0 is the valley). Those long dead with no one left who descends from them are let go,
    except the first two, leaders and those who found something out (w). */
 const ELDERS=3,NOTABLE=40,LONGEST=18; /* generations kept, how many well known people are never forgotten, and most entries in one story */
+/* where someone went to live: another town, or (-1) the houses outside the old ones, where people are only counted */
+const whereNow=r=>r.at===-1?'the new houses':(S.towns.find(t=>t.id===r.at)||{}).name||'another town';
 function tie(p){const K=S.kin,r=K[p.id];if(r){r.n=p.name;return r}const n=K[p.id]={n:p.name,s:p.sex,b:S.day-p.age,d:0,c:'',p:(p.par||[]).slice(),m:[],e:[],at:0,j:''};
   /* born in another town: the names of the parents are kept, as far as anyone knows them */
   if(n.p.length&&!n.p.some(i=>K[i])){const q=n.p.map(i=>{for(const t of S.towns||[]){const f=t.folk.find(x=>x.id===i);if(f)return f.name}return''}).filter(Boolean);if(q.length)n.q=q}return n}
@@ -26,7 +28,7 @@ function keepRecords(){const K=S.kin,seen=new Set(),nameOfId=i=>(K[i]||{}).n||''
     const s=S.shops.length&&shopOf(p)||S.firms.length&&ownFirm(p);if(s&&r.o!==s.id){r.o=s.id;happened(p,'o',s.name)}};
   for(const p of S.people)if(p.alive)look(p,0,S.place||'the valley');else seen.add(String(p.id));
   for(const t of S.towns)for(const p of t.folk)look(p,t.id,t.name);
-  for(const i in K)if(!K[i].d&&!seen.has(i)){K[i].d=S.day;K[i].c=''}
+  for(const i in K)if(!K[i].d&&!seen.has(i)&&!(K[i].at===-1&&S.day-K[i].b<72*365)){K[i].d=S.day;K[i].c=''}
   if(S.day%360<30)letGo()}
 function letGo(){const K=S.kin,keep=new Set(['1','2']);let row=Object.keys(K).filter(i=>!K[i].d);for(let g=0;g<=ELDERS&&row.length;g++){for(const i of row)keep.add(i);row=[...new Set(row.flatMap(i=>K[i].p.map(String)))].filter(i=>K[i]&&!keep.has(i))}
   Object.keys(K).filter(i=>K[i].w&&K[i].d).sort((a,b)=>K[b].d-K[a].d).slice(0,NOTABLE).forEach(i=>keep.add(i));
@@ -38,7 +40,7 @@ const TOLD={a:()=>'Came over the hills and asked to stay.',c:([n,s])=>'A '+(s===
 function storyOf(id){const r=S.kin[id];if(!r)return[];const own=r.p.map(i=>(S.kin[i]||{}).n).filter(Boolean),names=own.length?own:r.q||[],age=d=>Math.max(0,Math.floor((d-r.b)/365)),l=[];
   if(+id<=2&&!r.p.length)l.push([0,age(0),'Woke in this valley, with no one to teach them anything.']);else if(names.length||r.p.length)l.push([r.b,0,'Was born'+(names.length?' to '+listed(names):'')+'.']);
   for(const[d,k,x]of r.e.slice().sort((a,b)=>a[0]-b[0]))if(TOLD[k])l.push([d,age(d),TOLD[k](x)]);
-  if(r.d)l.push([r.d,age(r.d),r.c?'Died'+(r.c==='old age'?' of old age':r.c==='childbirth'?' in childbirth':r.c==='the war'?' in the war':r.c==='the sea'?' at sea':' of '+r.c)+'.':'Died'+(r.at?' in '+((S.towns.find(t=>t.id===r.at)||{}).name||'another town'):'')+'.']);return l}
+  if(r.d)l.push([r.d,age(r.d),r.c?'Died'+(r.c==='old age'?' of old age':r.c==='childbirth'?' in childbirth':r.c==='the war'?' in the war':r.c==='the sea'?' at sea':' of '+r.c)+'.':'Died'+(r.at?' in '+whereNow(r):'')+'.']);return l}
 /* the people nearest to someone in the family: ids only */
 function familyOf(id){id=+id;const K=S.kin,r=K[id];if(!r)return null;const all=Object.keys(K).map(Number),kids=i=>all.filter(j=>K[j].p.includes(i)),here=l=>[...new Set(l)].filter(i=>K[i]);
   const up=here(r.p),down=kids(id).sort((a,b)=>K[a].b-K[b].b);return{up,upper:here(up.flatMap(i=>K[i].p)),same:here(up.flatMap(kids)).filter(i=>i!==id).sort((a,b)=>K[a].b-K[b].b),with:here([...r.m,...down.flatMap(i=>K[i].p)]).filter(i=>i!==id),down,lower:here(down.flatMap(kids)).sort((a,b)=>K[a].b-K[b].b)}}
