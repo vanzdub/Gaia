@@ -14,6 +14,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/modern.js`: our own time: the new things in homes, what people share, the work in the newest companies. No drawing.
 - `js/lives.js`: one life at a time: everyone's story and family (`S.kin`), children learning from elders, quarrels at the gate, belief in the other towns, stories that travel. No drawing.
 - `js/fortunes.js`: weather, floods and hunger, sickness that spreads, family flocks, the mine and its metals, caravans, ships, the four festivals, and old places. No drawing.
+- `js/recovery.js`: hard blows and the years after them: a great sickness, a war that reaches a town, houses mended one by one, help from other towns, the stones that remember. `S.woe` is what the valley is getting over and `t.woe` that of another town; `works('market')` is a building that can be used, `S.built.market` one that stands. No drawing.
 - `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
@@ -28,6 +29,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/days.js`: everyday life in the camp: what each person is seen doing through the day (`Land.chore`), the words under their name (`u.say`), and how everyone comes to see a new discovery or building (`Land.moments`). All of it is for show and never changes the numbers.
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/folkways.js`: how the things in `js/lives.js` and `js/fortunes.js` look in the valley. New buildings find open ground with `Land.nook()`, and where they stand is kept in `S.spots`.
+- `js/scars.js`: how the things in `js/recovery.js` look: ruins, empty houses, scaffolds, smoke, the ring of stones.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look, and the one of his home in Nazareth.
 - `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds. The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
@@ -38,7 +40,7 @@ The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole ho
 
 ## Rules
 - Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
-- Run `node tests/life.test.js` and `node tests/folk.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js` or `js/fortunes.js`.
+- Run `node tests/life.test.js` and `node tests/folk.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js`, `js/fortunes.js` or `js/recovery.js`.
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - The camera's distance changes only when the player turns the wheel or pinches.
 - No births between close relatives. That is why strangers arrive.
