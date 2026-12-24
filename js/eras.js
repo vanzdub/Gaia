@@ -140,12 +140,13 @@ function tidyRealms(){for(const r of S.realms.slice())if(!lands(r).includes(r.se
   if(!realmOf(S.realm))newRealm(0);for(const t of S.towns)if(!realmOf(t.realm))t.realm=S.realm}
 const QUARREL=['the price of salt','a toll on the road','a field that both call their own','a wedding that was called off','an old insult','who may fish in the lake','a stolen herd of goats'];
 /* twice a year */
-function crowns(){if(!S.realms.length)return;tidyRealms();const w=S.war;
+function crowns(){if(!S.realms.length||quietAt(null))return;tidyRealms();const w=S.war;
   if(w){const a=realmOf(w.a),b=realmOf(w.b);if(!a||!b){S.war=null;return}battle(a,b,w);if(S.day>=w.end)peace(a,b,w);return}
   /* a town far from its king may break away */
   for(const r of S.realms.slice()){const l=lands(r).filter(p=>p!==r.seat);if(l.length&&R()<.0035*l.length){const p=pickOne(l),n=newRealm(p);great((p?placeOf(p):'The valley')+' will no longer obey '+titled(rulerOf(r))+'. '+titled(rulerOf(n))+' now rules there.');return}}
   /* two kingdoms fall out: about once in two generations */
-  if(S.realms.length<2||R()>=.012)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));if(![...lands(a),...lands(b)].every(p=>adultsIn(p).length>12))return;
+  if(S.realms.length<2||putOff('war')||R()>=.012)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));if(![...lands(a),...lands(b)].every(p=>adultsIn(p).length>12))return;
+  crossroads('war','War began between '+a.name+' and '+b.name,[['not','They settle it by talking']]);
   S.war={a:a.id,b:b.id,d:S.day,end:S.day+Math.round((.8+R()*3.5)*365),won:0,lost:0,why:pickOne(QUARREL)};urgent=true;S.wars++;
   (S.wars===1?turning:great)((S.wars===1?'The first war begins. ':'War. ')+titled(rulerOf(a))+' of '+a.name+' and '+titled(rulerOf(b))+' of '+b.name+' fall out over '+S.war.why+'.')}
 /* those who fall are real people of these towns. The one who wears the crown, and women expecting a child, stay at home. */

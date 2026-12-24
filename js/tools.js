@@ -21,7 +21,7 @@ function followCard(){const c=$('#card'),F=FollowCard;if(!S)return;Land.asHere((
   const p=on&&F.id!=null&&byId(F.id),r=S.kin[F.id],gone=!!(F.id!=null&&(!p||!p.alive)&&r&&(r.d||r.at)&&F.seen===F.id);if(p&&p.alive&&Land.follow===F.id)F.seen=F.id;const show=on&&(gone||p&&p.alive&&Land.follow===F.id);if(!show&&(!on||Land.follow==null)&&!gone)F.id=on?null:F.id;
   c.hidden=!show;if(!show){F.key='';return}
   const name=gone?r.n:p.name,say=gone?r.d?name+' has died, aged '+Math.floor((r.d-r.b)/365)+'.':name+' has moved to '+whereNow(r)+'.':p.away?awayText(p):Land.saying(p),sub=gone?'':(adult(p)&&p.job?jobName(p):p.age<365?'Baby':'Child')+', '+yearsOf(Math.floor(p.age/365)),key=[F.id,gone,!!r].join();
-  if(key!==F.key){F.key=key;const b=el('div','row');if(r)b.append(pressed(gone?'Read their story':'Their story',()=>openStory(F.id)),pressed('Family',()=>openFamily(F.id)));if(!gone)b.append(pressed('Previous',()=>stepPerson(-1)),pressed('Next',()=>stepPerson(1)));b.append(pressed(gone?'Close':'Stop',()=>{if(gone){F.id=F.seen=null;Land.follow=null}else{const id=F.id;F.id=F.seen=null;if(Land.follow===id)choose(id)}followCard()}));c.replaceChildren(el('strong',0,name),el('small'),el('p'),b)}
+  if(key!==F.key){F.key=key;const b=el('div','row');if(r)b.append(pressed(gone?'Read their story':'Their story',()=>openStory(F.id)),pressed('Family',()=>openFamily(F.id)));if(!gone&&!S.guest&&adult(p))b.append(pressed('Send a dream',()=>openDream(F.id)));if(!gone)b.append(pressed('Previous',()=>stepPerson(-1)),pressed('Next',()=>stepPerson(1)));b.append(pressed(gone?'Close':'Stop',()=>{if(gone){F.id=F.seen=null;Land.follow=null}else{const id=F.id;F.id=F.seen=null;if(Land.follow===id)choose(id)}followCard()}));c.replaceChildren(el('strong',0,name),el('small'),el('p'),b)}
   const[,s,q]=c.children;if(s.textContent!==sub)s.textContent=sub;if(q.textContent!==say)q.textContent=say})}
 function stepPerson(d){Land.asHere(()=>{const l=S.people.filter(p=>p.alive&&!p.away).sort((a,b)=>a.name<b.name?-1:1),i=l.findIndex(p=>p.id===Land.follow),p=l[(i+d+l.length)%l.length];if(p)followThem(p.id)})}
 
@@ -124,7 +124,8 @@ Land.raise=(f=>function*(keep){yield*f.call(this,keep);if(typeof ren!=='undefine
 
 /* ---- the newer parts of the World tab ---- */
 function worldPanel(){const live=S.people.filter(p=>p.alive),fx=S.fx,K=S.sky,L=[],add=(h,rows,...p)=>L.push([h,rows,p.filter(Boolean)]),per=(n,of)=>of?Math.round(n/of*100)+' of 100':'0';
-  add('Weather and fields',[['The sky',fx.storm?'Storm':fx.rain?'Rain that does not stop':fx.shower?'Showers':fx.drought?'Hard and dry':'Fair'],...(has('farming')?[['The soil',fx.drought||K.soil<.25?'Dry':K.soil>.75?'Very wet':K.soil>.4?'Good':'A little dry']]:[]),...(fx.flood?[['The lake','Over its banks']]:[]),...(K.floods?[['Floods so far',String(K.floods)]]:[])],K.lean&&'There is not enough to eat. The hunger began '+dateText(K.lean)+'.');
+  if(!S.guest)add('How the people feel',feelings().map(f=>[f.name+(f.why.length?': '+f.why.join(', '):''),f.word]));
+  add('Weather and fields',[['The sky',fx.storm?'Storm':fx.rain?'Rain that does not stop':fx.shower?'Showers':fx.drought?'Hard and dry':'Fair'],...(fx.harvest?[['The harvest','Growing well']]:[]),...(fx.quiet?[['The season','Quiet']]:[]),...(has('farming')?[['The soil',fx.drought||K.soil<.25?'Dry':K.soil>.75?'Very wet':K.soil>.4?'Good':'A little dry']]:[]),...(fx.flood?[['The lake','Over its banks']]:[]),...(K.floods?[['Floods so far',String(K.floods)]]:[])],K.lean&&'There is not enough to eat. The hunger began '+dateText(K.lean)+'.');
   if(S.plague){const q=S.plague;add('Sickness',[['Ill now',String(live.filter(sickOf).length)],['Sitting with the sick',String(live.filter(p=>p.nurse).length)],['Have died of it',String(q.dead)]],q.k[0].toUpperCase()+q.k.slice(1)+' is going round. Whoever has had it does not get it again.')}
   /* what a place is getting over, and what it has got over before */
   for(const t of[null,...S.towns]){const w=woeOf(t);if(!w)continue;const at=t?t.name:S.place||'The valley',n=folkOf(t).length,houses=w.broke.filter(k=>typeof k==='number').length,rest=w.broke.filter(k=>typeof k!=='number'),gone=S.day-w.d;
@@ -143,9 +144,9 @@ function toOldPlace(){const l=[...(S.fold?[S.fold]:[]),...S.ruins.filter(r=>r.se
 function toSpot(at){if(S.star.on||move)return;if(App.mode==='space'){App.mode='land';$('#bWhere').innerHTML='<span>See the </span>Earth';sizeUp()}Land.endTrip();if(Land.place||Land.away||App.mode!=='land')Land.goHome();const a=typeof at==='function'?at():at;Land.follow=null;Land.free=V3(a.x,ground(a.x,a.z)+1.2,a.z);openSide([a.x,a.z],a);if(innerWidth<=760)fold(true)}
 
 /* ---- joining it all to the page ---- */
-render=(f=>function(){f();if(!S)return;worldPanel();followCard();$('#bPick').disabled=over()||!!S.star.on;$('#bGo').hidden=!everyPlace().length||over()})(render);
+render=(f=>function(){f();if(!S)return;worldPanel();followCard();Mood.draw();powersNow();$('#bPick').disabled=over()||!!S.star.on;$('#bGo').hidden=!everyPlace().length||over()})(render);
 restart=(f=>function(){const q=S.quality;Sheet.close();closeMoment();Photo.close();FollowCard.id=FollowCard.seen=null;f();S.quality=q;applyQuality()})(restart);
-function wireTools(){wirePad();$('#bGo').onclick=openTowns;$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
+function wireTools(){wirePad();wireAbove();$('#bGo').onclick=openTowns;$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
   $('#bSheetX').onclick=()=>Sheet.close();$('#sheet').onclick=e=>{if(e.target===$('#sheet'))Sheet.close()};
   $('#bSnap').onclick=()=>Photo.take();$('#bPhotoX').onclick=()=>Photo.close();$('#bAgain').onclick=()=>Photo.again();$('#bKeep').onclick=()=>Photo.save();
   addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#sheet').hidden)Sheet.close();else if(Photo.on)Photo.close();else if(!$('#moment').hidden)closeMoment()});
