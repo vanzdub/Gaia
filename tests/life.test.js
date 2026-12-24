@@ -115,6 +115,12 @@ console.log('The birth of Christ');
 // The same old world goes on. The AI's part is loaded too, with a stand-in that keeps what it is sent.
 Object.assign(globalThis, { document: { hidden: false }, App: {}, Land: { follow: null }, render() {}, speeds: [], setSpeed(v) { speeds.push(v); } });
 run(read('minds.js'));
+console.log('What the minds use');
+const use = run(`{ask=()=>{};useAI=true;const o={pause:perHour(0),real:perHour(1),hour:perHour(60),fast:[288,1440,86400,31536000].map(perHour),
+ text:[1,60,288,86400].map(paceText),before:costText()};useAI=false;o.off=[1,60,86400].map(paceText);o.offText=costText();useAI=true;o.none=usedText();ask=null;o}`);
+check(use.pause === 0 && Math.abs(use.real - 1 / 3) < 1e-9 && use.hour === 20 && use.fast.every(n => n === 80), 'one thought in 3 of their hours, and never more than one in 45 seconds');
+check(use.text.join() === 'about 1 thought every 3 hours,about 20 thoughts an hour,up to 80 thoughts an hour,up to 80 thoughts an hour' && use.before.includes(use.text[0]) && use.before.includes('80 an hour'), 'what each speed uses is told beforehand');
+check(use.off.every(t => t === 'no thoughts') && use.offText.includes('off') && use.none === '0 thoughts used this visit.', 'with minds turned off nothing is used');
 const c = run(`{S=repair(JSON.parse(${JSON.stringify(w.text)}));const evening=()=>dateText(S.day)+' '+S.hr%24,out={};
 S.star.pick='hold';let y=0;while(!ready()&&y++<40)advance(365);out.ready=ready();out.waited=Math.round(S.day/365);
 /* each sign is needed */const all=JSON.stringify(S),need=f=>{S=JSON.parse(all);f();const r=ready()||callBirth();S=JSON.parse(all);sum={};return!r};
@@ -297,11 +303,14 @@ check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
 console.log('What the AI is told');
 // the last check waits for an answer, so it comes at the end
-/* Nazareth stands in the world from the return home on, and takes no part in anything that is counted, told or sent to the AI */
-{const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};while(S.star.on!==3)advance(30);o.before=!S.naz;tellLife(0);while(S.star.on!==3)advance(30);o.still=!S.naz;const n=worldPop(),t=S.towns.length;tellLife(1);
+/* Nazareth stands in the world from the birth on, and takes no part in anything that is counted, told or sent to the AI */
+{const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};const n0=JSON.stringify(S.naz);{const w=JSON.parse(K);delete w.naz;w.star.at=3;w.star.on=1;o.before=!repair(w).naz}S.naz=null;advance(1);o.morning=!!S.naz&&JSON.stringify(S.naz)===n0;while(S.star.on!==3)advance(30);tellLife(0);
+  /* a world saved in year 4, while the family is still in Egypt */advance(300);{const w=JSON.parse(JSON.stringify(S));delete w.naz;o.year=+dateText(S.day).split('year ')[1];o.four=!!repair(w).naz&&everyPlace().length===S.towns.length+1}while(S.star.on!==3)advance(30);o.still=!homeTold();const n=worldPop(),t=S.towns.length;tellLife(1);o.home=homeTold();
   o.there=!!S.naz&&S.naz.name==='Nazareth';o.km=Math.round(wayTo(S.naz).far*6371);o.land=groundAt(S.naz.lat,S.naz.lon)!==-1;o.apart=S.towns.length===t&&worldPop()===n;const at=JSON.stringify(S.naz),w=JSON.parse(JSON.stringify(S));delete w.naz;o.same=JSON.stringify(repair(w).naz)===at&&JSON.stringify(repair(JSON.parse(JSON.stringify(S))).naz)===at;
   advance(365*3);o.stays=JSON.stringify(S.naz)===at;o;}`);
-check(z.before && z.still && z.there, 'Nazareth appears with the return home, not before');
+check(z.before && z.morning && z.there, 'Nazareth stands in the world from the birth on, not before');
+check(z.four && z.year === 4, 'a world saved in year ' + z.year + ', before the return home, has it too');
+check(z.still && z.home, 'his home there can be watched only after the return home');
 check(z.km >= 140 && z.km <= 160 && z.land, 'it lies on dry land, ' + z.km + ' km from the valley');
 check(z.apart && z.same && z.stays, 'it is not counted as a town, and an older saved world gets it in the same place');
 const h = run(`({t:HOMELIFE.t,n:LIFE.length,in:JSON.stringify(S).includes(HOMELIFE.t)})`);

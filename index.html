@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="view"></div><div id="tags"></div><div id="veil"></div>
-<div id="intro"><h1>Gaia</h1><p id="line">Before anything, there was nothing.</p><button id="begin" class="main" disabled>Preparing the world</button></div>
+<div id="intro"><h1>Gaia</h1><p id="line">Before anything, there was nothing.</p><button id="begin" class="main" disabled>Preparing the world</button><div id="cost" hidden><p></p><button id="bCost"></button></div></div>
 <div id="time" role="dialog" aria-modal="true" aria-labelledby="timeH" hidden><div><header><div><h2 id="timeH">Timeline</h2><p id="timeP"></p></div><button id="bTimeX">Close</button><div id="strip"></div></header><ol id="eras"></ol></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH" hidden><div><header><div><h2 id="sheetH"></h2><p id="sheetP"></p></div><button id="bSheetX">Close</button></header><div id="sheetB"></div></div></div>
 <div id="photo" hidden><div id="snap"><p>Turn and zoom until it looks right.</p><button id="bSnap" class="main">Take the picture</button><button id="bPhotoX">Done</button></div><div id="shot" hidden><img alt="The picture you took"><p id="shotP" role="status"></p><div class="row"><button id="bKeep" class="main">Save</button><button id="bAgain">Take another</button></div></div></div>
@@ -14,23 +14,23 @@
 <div id="ui" hidden>
 <header><strong id="when"></strong><span id="how"></span></header>
 <button id="bTime" aria-haspopup="dialog"></button>
-<div id="tools"><button id="bPick" aria-haspopup="dialog">Pick a person</button><button id="bPhoto">Photo</button><button id="bSet">Settings</button></div>
+<div id="tools"><button id="bPick" aria-haspopup="dialog">Pick a person</button><button id="bGo" aria-haspopup="dialog" hidden>Towns</button><button id="bPhoto">Photo</button><button id="bSet">Settings</button></div>
 <div id="card" hidden></div><div id="moment" role="status" hidden></div>
 <div id="ways"><button id="bHome" hidden>Back to the people</button><button id="bScene" hidden>Watch his home</button></div><div id="news" role="status" hidden></div>
-<p id="keys" hidden>Walk with W, A, S and D. Hold Shift to go faster.</p>
+<div id="pad" hidden aria-hidden="true"><i></i></div><p id="keys" hidden>Walk with W, A, S and D. Hold Shift to go faster.</p>
 <button id="bSound" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button id="fold" aria-expanded="true">Hide panel</button>
 <aside><nav><button data-t="people" class="on">People</button><button data-t="journal">Journal</button><button data-t="world">World</button><button data-t="money">Money</button></nav>
 <section id="people"></section><section id="journal" hidden><article id="feed" hidden></article><article id="radio" hidden></article><article id="paper" hidden></article><div id="log"></div></section>
 <section id="money" hidden><p id="moneyP"></p><div id="moneyB"><h2>Prices</h2><div id="prices"></div><h2>Shops</h2><div id="shops"></div><h2 id="firmsH">Biggest companies</h2><div id="firms"></div><h2 id="bankH">The bank</h2><div id="bank"></div><h2>Who has the most</h2><div id="rich"></div><h2>All the coins</h2><div id="purse"></div></div></section>
 <section id="world" hidden><h2 id="place">The camp</h2><div id="town"></div><div id="site" hidden><p></p><div class="bars"><i><b></b></i></div></div><h2 id="homesH">In the homes</h2><div id="homes"></div><h2 id="jobsH">Work</h2><div id="jobs"></div><h2 id="goodsH">Goods</h2><div id="goods"></div><div id="more"></div><h2 id="realmsH">Kingdoms</h2><div id="realms"></div><h2 id="townsH">Other towns</h2><div id="towns"></div><h2 id="creedH">What they believe</h2><div id="creed"></div><h2 id="starH">Is the world ready?</h2><div id="signs"></div><div class="seg" id="pick" role="group" aria-label="When the birth comes"><button data-p="let">Let it come</button><button data-p="hold">Hold it back</button><button id="bCall">Call it now</button></div><p id="pickNote"></p><h2 id="talesH">Stories they tell</h2><div id="tales"></div><h2 id="chronH">The chronicle</h2><div id="chron"></div><h2>Food stored</h2><div id="food"></div><h2>Discoveries</h2><div id="know"></div>
-<h2>Their minds</h2><p id="aiStat"></p><button id="bAI"></button>
+<h2>Their minds</h2><p id="aiStat"></p><p id="aiNow" class="under"></p><button id="bAI"></button>
 <h2 id="volH">Sound</h2><input id="vol" type="range" min="0" max="100" step="5" aria-labelledby="volH">
 <h2 id="fineH">Picture</h2><div class="seg" id="fine" role="group" aria-labelledby="fineH"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div><p class="under">Low is easiest on an older phone or computer: no shadows, less grass and fewer people drawn at once.</p>
 <h2>This world</h2><p id="saveStat"></p><button id="bCopy">Copy world save</button> <button id="bNew">Start a new world</button></section></aside>
 <div id="wait" hidden><p></p><button id="bWatch" class="main">Watch</button></div>
 <div id="over" hidden><p></p><div><button id="bWhy">What happened</button> <button id="bOver" class="main">Start a new world</button></div></div>
 <div id="powers" hidden></div>
-<div id="fast" hidden><button data-s="60" data-n="1 hour a minute">1 hour every minute</button><button data-s="288" data-n="1 day in 5 minutes">1 day every 5 minutes</button><button data-s="1440" data-n="1 day a minute">1 day every minute</button><button data-s="86400" data-n="1 day a second">1 day every second</button><button data-s="2592000" data-n="1 month a second">1 month every second</button><button data-s="31536000" data-n="1 year a second">1 year every second</button></div>
+<div id="fast" hidden><p id="fastP"></p><button data-s="60" data-n="1 hour a minute">1 hour every minute</button><button data-s="288" data-n="1 day in 5 minutes">1 day every 5 minutes</button><button data-s="1440" data-n="1 day a minute">1 day every minute</button><button data-s="86400" data-n="1 day a second">1 day every second</button><button data-s="2592000" data-n="1 month a second">1 month every second</button><button data-s="31536000" data-n="1 year a second">1 year every second</button></div>
 <footer><div class="seg" id="speeds"><button data-s="0" class="on">Pause</button><button data-s="1">Real time</button></div><button id="bFast" aria-expanded="false">Fast forward</button><button id="bPow" aria-expanded="false">Step in</button><button id="bWhere"><span>See the </span>Earth</button></footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

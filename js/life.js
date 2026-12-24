@@ -259,7 +259,7 @@ function tellScene(i){const s=S.star;if(!s.on||i!==s.at||(i===5)!==(s.on===2))re
 const genna=(day=S.day)=>{if(!S.star.born||day<=S.star.born)return false;const a=dateOf(day);return a.m===0&&a.d===7};
 /* once a month the news goes a little further. Some believe it, some doubt it, and some never hear. */
 function hear(p){p.word=R()<clamp((p.bel<0?45:p.bel)*.007+.15,0,1)?1+Math.floor(R()*HEARD.yes.length):-1-Math.floor(R()*HEARD.no.length)}
-function news(){const s=S.star;if(!s.born)return;risen();
+function news(){const s=S.star;if(!s.born)return;findNazareth(S);risen();
   if(genna()&&S.people.some(p=>p.alive&&p.word>0)){const first=!s.feast;s.feast=S.day;holy(first?'One year has passed since the birth. Those who believe put on white and gather to remember it. Afterwards they play a game with sticks and a ball. They call the day Genna.':'It is Genna. The people put on white, remember the birth, and play with sticks and a ball.',first)}
   if(S.day%30!==3)return;const odds=S.day-s.born<3*365?.12:.02;
   const round=a=>{const by=new Map(a.map(p=>[p.id,p]));for(const p of a){if(p.age<8*365)continue;

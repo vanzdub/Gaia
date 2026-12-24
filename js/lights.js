@@ -46,13 +46,14 @@ Object.assign(SHAPE,{
 
 /* ---- where the new things stand ---- */
 /* the middle of the new city lies by the station, or by the gate that faces the most rows */
-Land.newCity=function(Y){if(Y.late)return Y.late;const s=Y.station||Y.rows[0]||{x:60,z:0},near=Y.rows.slice().sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)),off=(a,b)=>!b||Math.hypot(a.x-b.x,a.z-b.z)>24,L={near};
+Land.newCity=function(Y){for(const _ of this.planLate(Y));return Y.late};
+Land.planLate=function*(Y){if(Y.late)return;const s=Y.station||Y.rows[0]||{x:60,z:0},near=Y.rows.slice().sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)),off=(a,b)=>!b||Math.hypot(a.x-b.x,a.z-b.z)>24,L={near};
   L.store=near[1]||near[0];L.cinema=near.find((a,i)=>i>2&&off(a,L.store))||near[0];
   /* the power station stands a little way out, on level ground, and the mast on a hill */
-  let top=1e9,best=null;for(let i=0;i<2600;i++){const a=i*2.4,r=70+Math.sqrt(i)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r,h=[[0,0],[10,0],[-10,0],[0,10],[0,-10],[7,7],[-7,-7]].map(([p,q])=>ground(x+p,z+q)),lo=Math.min(...h);if(lo<1.6||Y.used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+10)||this.inside(x,z,26)||Y.ways.some(p=>Math.hypot(p[0]-x,p[1]-z)<14))continue;const v=(Math.max(...h)-lo)*7+Math.abs(Math.hypot(x,z)-125)*.12+Math.hypot(x-s.x,z-s.z)*.03+(off({x,z},L.store)?0:30);if(v<top){top=v;best={x,z,r:10,low:lo}}}
+  let top=1e9,best=null;for(let i=0;i<2600;i++){if(i%200===199)yield;const a=i*2.4,r=70+Math.sqrt(i)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r,/* the height of the ground takes longest to work out, so it comes last, and only where the place could still be the best */v0=Math.abs(Math.hypot(x,z)-125)*.12+Math.hypot(x-s.x,z-s.z)*.03+(off({x,z},L.store)?0:30);if(v0>=top||this.inside(x,z,26)||Y.used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+10)||Y.ways.some(p=>Math.hypot(p[0]-x,p[1]-z)<14))continue;const h=[[0,0],[10,0],[-10,0],[0,10],[0,-10],[7,7],[-7,-7]].map(([p,q])=>ground(x+p,z+q)),lo=Math.min(...h);if(lo<1.6)continue;const v=(Math.max(...h)-lo)*7+v0;if(v<top){top=v;best={x,z,r:10,low:lo}}}
   L.power=best||{x:110,z:60,r:10,low:Math.max(1.5,ground(110,60))};
-  top=-1e9;best=null;for(let i=0;i<1600;i++){const a=i*2.4,r=80+Math.sqrt(i)*2.6,x=Math.cos(a)*r,z=Math.sin(a)*r,h=ground(x,z);if(h<3||Y.used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+7)||Math.hypot(x-L.power.x,z-L.power.z)<24||Y.ways.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;const v=h*1.4-Math.abs(ground(x+5,z)-ground(x-5,z))*2-Math.abs(ground(x,z+5)-ground(x,z-5))*2-r*.12;if(v>top){top=v;best={x,z,r:4,low:h-.2}}}
-  L.mast=best||{x:-90,z:60,r:4,low:Math.max(1.5,ground(-90,60))};this.newPlaces(Y,L);return Y.late=L};
+  top=-1e9;best=null;for(let i=0;i<1600;i++){if(i%200===199)yield;const a=i*2.4,r=80+Math.sqrt(i)*2.6,x=Math.cos(a)*r,z=Math.sin(a)*r,h=ground(x,z);if(h<3||Y.used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+7)||Math.hypot(x-L.power.x,z-L.power.z)<24||Y.ways.some(p=>Math.hypot(p[0]-x,p[1]-z)<7))continue;const v=h*1.4-Math.abs(ground(x+5,z)-ground(x-5,z))*2-Math.abs(ground(x,z+5)-ground(x,z-5))*2-r*.12;if(v>top){top=v;best={x,z,r:4,low:h-.2}}}
+  L.mast=best||{x:-90,z:60,r:4,low:Math.max(1.5,ground(-90,60))};yield*this.newPlaces(Y,L);Y.late=L};
 const NEWPLACES=['store','cinema','power','mast','super','wind'];
 /* which rows are gone, and what each of the others has become */
 Land.standing=function(Y,rows){const L=this.newCity(Y),b=S.built,k=S.site&&S.site.k,gone=n=>b[n]||k===n,open=rows.filter(a=>!['store','cinema'].some(n=>gone(n)&&L[n]===a)&&!['power','mast','super'].some(n=>gone(n)&&a.spots.some(p=>Math.hypot(p[0]-L[n].x,p[1]-L[n].z)<L[n].r+3.4))),kind=new Map();
