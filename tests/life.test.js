@@ -52,6 +52,9 @@ console.log('Everyday life');
 {const dir=path.join(__dirname,'..','js'),seen={},twice=[];
 for(const f of fs.readdirSync(dir))if(!/^earth/.test(f))for(const m of fs.readFileSync(path.join(dir,f),'utf8').matchAll(/^(?:async function|function|const|let|class) ([A-Za-z0-9_$]+)/gm)){if(seen[m[1]])twice.push(m[1]+' in '+seen[m[1]]+' and '+f);seen[m[1]]=f}
 check(!twice.length,'no two files use the same name for different things'+(twice.length?': '+twice.join(', '):''));
+const start=run(`{const lean=[],hut=[];for(let i=0;i<30;i++){newWorld();let a=0;while(!S.built.home&&S.day<900&&!over()){advance(1);if(S.built.lean&&!a)a=S.day}lean.push(a||999);hut.push(S.built.home?S.day:999)}const mid=l=>l.sort((a,b)=>a-b)[15];({lean:mid(lean),hut:mid(hut),gone:S.built.home?!S.built.lean:true})}`);
+console.log('  A shelter of branches stands after '+start.lean+' days and the first hut after '+start.hut+', in the middle one of 30 worlds.');
+check(start.lean<=2&&start.hut<=120&&start.gone,'they build on the first day, and have a hut within months');
 const days=read('days.js'),line=n=>days.split('\n').find(l=>l.startsWith('const '+n+'=')),miss=run('KNOW.map(k=>k[0])').filter(k=>!['TRY','GIVES'].every(n=>new RegExp('[{,]'+k+':').test(line(n))));
 check(!miss.length,'every early discovery can be tried out, shown and explained'+(miss.length?': '+miss.join(', '):''));
 const f=run(`{newWorld();lastFind=null;let ok=1,n=0;for(let d=0;d<365*4&&!over();d++){const k=S.know.length;advance(1);if(S.know.length>k){n++;if(!lastFind||!has(lastFind.k)||!byId(lastFind.id)||!S.log.some(l=>l.fresh===lastFind.k))ok=0;lastFind=null}}({ok,n})}`);
