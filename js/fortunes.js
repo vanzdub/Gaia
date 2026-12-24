@@ -17,27 +17,28 @@ function weather(live){const fx=S.fx,K=S.sky,se=seasonOf(S.day),wet=fx.rain||fx.
   if(K.dry){if(fx.drought)for(const n in S.store)S.store[n].g*=.984;else K.dry=0}
   hunger(live)}
 function flood(live){const b=S.built,part=(b.granary?.15:.35)+R()*.25;for(const n in S.store)S.store[n].g*=1-part;S.fx.flood=6+Math.floor(R()*5);S.sky.floods++;const field=b.field>2&&R()<.5;if(field&&!(S.site&&S.site.k==='field'))b.field--;
-  urgent=true;great('The lake climbs over its banks. '+(b.granary?'The granary stands on its posts, but some of the grain is lost':'Much of the food is washed away')+(field?', and a field is gone':'')+'.');tale('flood');leaveFold('the flood')}
+  urgent=true;great('The lake climbs over its banks. '+(b.granary?'The granary stands on its posts, but some of the grain is lost':'Much of the food is washed away')+(field?', and a field is gone':'')+'.');tale('flood');leaveFold('the flood');highFlood(live)}
 /* hunger that lasts is remembered, and so is its end */
 function hunger(live){const K=S.sky,d=foodDays();if(!K.lean){K.low=live.length>=20&&has('village')&&d<7?(K.low||0)+1:0;if(K.low>=8){K.lean=S.day;K.dead=0;K.low=0;urgent=true;great('There is not enough to eat. Everyone who can walk goes out to look for food.');tale('hunger');leaveFold('the hunger')}}
-  else if(d>12){const m=Math.max(1,Math.round((S.day-K.lean)/30));great('The hungry time is over. It lasted '+(m===1?'a month':m+' months')+(K.dead?', and '+K.dead+(K.dead===1?' person':' people')+' died of it.':'. Nobody died of it, because they shared.'));K.lean=0}}
+  else if(d>12){const m=Math.max(1,Math.round((S.day-K.lean)/30));great('The hungry time is over. It lasted '+(m===1?'a month':m+' months')+(K.dead?', and '+K.dead+(K.dead===1?' person':' people')+' died of it.':'. Nobody died of it, because they shared.'));K.lean=0;afterHunger(K.dead,live)}}
 
 /* ---------- sickness that spreads ----------
    One falls ill, then those around them. Healers, and family who sit with the sick, save many. Whoever has had it does not get it again. */
 const SICKNESS=['the spotted sickness','the coughing sickness','the red fever'];
 const sickOf=p=>S.plague&&p.cond[S.plague.k];
 const sickHurt=p=>p.bad||3; /* what a day of it costs: most people get over it, a few have it badly, and good care halves it */
-function catches(p){const q=S.plague;p.had=q.id;p.bad=R()<(p.age<5*365||p.age>60*365?.3:.12)?24+Math.floor(R()*36):0;q.n++;p.cond[q.k]=9+Math.floor(R()*6);fellIll(p,q.k)}
-function breakOut(live,from){if(S.plague||live.length<30)return;const p=pickOne(live.filter(p=>p.alive));S.plague={id:S.nid++,k:pickOne(SICKNESS),d:S.day,n:0,dead:0};catches(p);S.ill=S.day;urgent=true;
-  note(p.name+' falls ill with something nobody has seen before'+(from?'. The caravan from '+from+' may have brought it':'')+'. They call it '+S.plague.k+'.');tale('sickness')}
+function catches(p){const q=S.plague;p.had=q.id;p.bad=R()<(p.age<5*365||p.age>60*365?q.big?.48:.3:q.big?.28:.12)?24+Math.floor(R()*36):0;q.n++;p.cond[q.k]=9+Math.floor(R()*6);fellIll(p,q.k)}
+/* now and then it is a great sickness (`big`): it spreads faster, more die, and it goes on to other towns. js/recovery.js tells what comes after. */
+function breakOut(live,from,big){if(S.plague||live.length<30)return;const p=pickOne(live.filter(p=>p.alive));S.plague={id:S.nid++,k:typeof big==='string'?big:pickOne(SICKNESS),d:S.day,n:0,dead:0};if(big){S.plague.big=1;S.grim=S.day}catches(p);/* a great one is already in several houses when it is noticed */if(big)for(const o of live.filter(o=>o.alive&&o!==p&&!o.away).sort(()=>R()-.5).slice(0,4))catches(o);S.ill=S.day;urgent=true;
+  note(p.name+' falls ill with something nobody has seen before'+(from?big?'. It has come up the road from '+from:'. The caravan from '+from+' may have brought it':'')+'. They call it '+S.plague.k+'.'+(big&&!from?' It is worse than anything they remember.':''));tale('sickness')}
 function outbreak(live){const q=S.plague;live=live.filter(p=>p.alive);
-  if(!q){if(has('village')&&live.length>=40&&S.day-S.ill>6*365&&!S.star.on&&R()<(has('cure')?.15:has('clean')?.35:has('roads')?1.2:.8)/(365*30))breakOut(live);return}
-  const sick=live.filter(p=>p.cond[q.k]),spread=.17*(has('vaccine')?.45:1)*(has('clean')?.6:1)*(has('cure')?.6:1)*(S.built.well?.9:1)*(1-.25*Math.min(1,(tally().plans.care||0)*25/live.length));
+  if(!q){if(has('village')&&live.length>=40&&S.day-S.ill>6*365&&!S.star.on&&R()<(has('cure')?.15:has('clean')?.35:has('roads')?1.2:.8)/(365*30))breakOut(live,'',mayBeGreat(live));return}
+  const sick=live.filter(p=>p.cond[q.k]),spread=(q.big?.27:.17)*(has('vaccine')?.45:1)*(has('clean')?.6:1)*(has('cure')?.6:1)*(S.built.well?.9:1)*(1-.25*Math.min(1,(tally().plans.care||0)*25/live.length));
   if(sick.length){for(const p of live)if(p.had!==q.id&&R()<spread*sick.length/live.length*(sick.some(s=>s.mate===p.id||s.par.includes(p.id)||p.par.includes(s.id))?2.2:1))catches(p);
     /* family and healers sit with them */let room=Math.ceil(live.length*.1);const near=new Set(sick.flatMap(p=>[p.mate,...p.par,...live.filter(c=>c.par.includes(p.id)).map(c=>c.id)]));
     for(const p of live){const on=adult(p)&&!p.away&&!p.cond[q.k]&&(p.job==='healer'||near.has(p.id)&&room-->0);p.nurse=on?(p.nurse||0)+1:0;if(p.nurse===4){happened(p,'n',q.k);q.who=q.who||p.name}}return}
   S.plague=null;for(const p of S.people){p.nurse=0;p.bad=0}
-  const t=q.k[0].toUpperCase()+q.k.slice(1)+' is over. '+(q.n===1?'One person was':q.n+' people were')+' ill'+(q.dead?', and '+q.dead+' died':', and all of them lived')+'.'+(q.who?' '+q.who+' sat with the sick day and night.':'');(q.n>9?great:note)(t);if(q.dead>5)leaveFold('the sickness')}
+  const t=q.k[0].toUpperCase()+q.k.slice(1)+' is over. '+(q.n===1?'One person was':q.n+' people were')+' ill'+(q.dead?', and '+q.dead+' died':', and all of them lived')+'.'+(q.who?' '+q.who+' sat with the sick day and night.':'');(q.n>9?great:note)(t);if(q.dead>5)leaveFold('the sickness');afterSickness(q,live)}
 
 /* ---------- flocks ----------
    Goats and sheep that belong to a family. Milk goes to everyone's store, and wool to the weavers. */
