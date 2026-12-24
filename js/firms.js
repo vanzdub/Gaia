@@ -1,20 +1,27 @@
-/* The age of machines: companies, the bank, the newspaper, and the part of each city that is counted in numbers. No drawing.
+/* The age of machines: companies, the bank, the newspaper. And, from long before that, the part of each town that is counted in numbers. No drawing.
    The people in S.people and in each town's folk are still known one by one. S.more and each town's t.more count everyone else who lives there. */
 const everyoneElse=()=>S.more+S.towns.reduce((a,t)=>a+t.more,0);
 const souls=()=>worldPop()+everyoneElse();
 const cityOf=t=>t?t.folk.length+t.more:S.people.filter(p=>p.alive).length+S.more;
 
 /* ---------- the growing city ---------- */
-/* how many a place could feed and house, beyond those we know by name */
+/* how many a place could feed and house, beyond those we know by name: first what the early inventions make room for, then the machines */
+const ROOMFOR={iron:500,wheel:300,coins:300,shops:200,law:200,mill:400,stone:300,paper:200,compass:200};
 function room(t){const pull=t?.18+(t.id*37%50)/100:1,rail=t?t.rail:S.towns.some(x=>x.rail);
-  return((has('farm')?500:0)+(has('factory')?7000:0)+(rail?16000:0)+(has('gas')?4000:0)+(S.built.power?38000:0)+(has('tall')?26000:0)+(has('line')?40000:0)+(has('super')?20000:0)+(has('chip')?40000:0)+(has('net')?60000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
-const MARKS=[1e3,5e3,1e4,25e3,5e4,1e5,2e5,3e5,5e5];
+  return(Object.keys(ROOMFOR).reduce((n,k)=>n+(has(k)?ROOMFOR[k]:0),0)+(has('farm')?500:0)+(has('factory')?4400:0)+(rail?16000:0)+(has('gas')?4000:0)+(S.built.power?38000:0)+(has('tall')?26000:0)+(has('line')?40000:0)+(has('super')?20000:0)+(has('chip')?40000:0)+(has('net')?60000:0))*(has('vaccine')?1.3:1)*(has('clean')?1.6:1)*pull}
+const MARKS=[500,1e3,5e3,1e4,25e3,5e4,1e5,2e5,3e5,5e5];
+/* when the old houses are full, a young family leaves them. From then on they are counted, no longer known one by one. */
+function moveOutside(){const live=S.people.filter(p=>p.alive);if(!S.more||live.length<=CROWD+25)return;const busy=p=>p.id===S.leader||shopOf(p)||ownFirm(p)||(S.flocks||[]).some(f=>f.who===p.id);
+  for(const w of live.filter(p=>p.sex==='f'&&p.mate&&p.age>19*365&&p.age<38*365).sort(()=>R()-.5)){const go=household(w,live),m=byId(w.mate);if(!m||go.length>7||go.some(busy))continue;
+    for(const p of go){sellUp(p);tie(p).at=-1;happened(p,'v','the new houses')}const gone=new Set(go);S.people=S.people.filter(p=>!gone.has(p));sum={};S.more+=go.length;S.month.left+=go.length;S.census.out+=go.length;
+    note(w.name+' and '+m.name+(go.length>2?' and their '+(go.length===3?'child':'children'):'')+' build a house beyond the old ones, and move in.');return}}
 /* once a month */
-function cities(){if(!has('farm'))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
-    if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<110)continue;o.more=20;
-      if(!t)turning('There is food for more people than ever, and the valley is full. New streets begin beyond the old houses. Those who live there are counted now, no longer known one by one.');continue}
-    const rate=(has('factory')?.058:.03)-(has('factory')&&!has('clean')?.006:0),was=n;
-    o.more=Math.max(20,Math.round(n*(1+rate/12*(1-n/most))+(R()-.5)*Math.sqrt(n)*.3+R()*.9));
+function cities(){moveOutside();if(!has('farm')&&!(S.star.born&&has('iron')&&has('village')))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
+    if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<(t||has('farm')?110:180))continue;o.more=6;
+      if(!t)turning('The valley is full, and still more children are born. Young families build new houses beyond the old ones. Those who live there are counted now, no longer known one by one.');continue}
+    /* the families in the old houses have more children than there is room for: a few go to live in the new ones every year. In the valley more of them are seen leaving, in moveOutside() */const spill=(t?8:4)*(t?.18+(t.id*37%50)/100:1)/12*Math.max(0,1-n/most);
+    const rate=(has('factory')?.058:has('farm')?.03:.012)-(has('factory')&&!has('clean')?.006:0),was=n;
+    o.more=Math.max(6,Math.floor(n*(1+rate/12*(1-n/most))+spill+(R()-.5)*Math.sqrt(n)*(has('farm')?.3:.12)+R()));
     for(const k of MARKS)if(was<k&&o.more>=k&&!(o.top>=k)){o.top=k;const text=(t?t.name:S.place||'The city')+' now has more than '+k.toLocaleString('en')+' people.';
       if(!t)turning(text+({1e3:' Most of them live in rows of new houses.',1e4:' On some streets nobody knows their neighbours.',1e5:' At night its lights can be seen from the far side of the lake.'}[k]||''));else if(k>=5e3)great(text)}}
   /* a town whose old families have died out still has its streets: some who live there are now known by name */

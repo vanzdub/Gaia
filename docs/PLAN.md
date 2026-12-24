@@ -91,7 +91,9 @@ Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
 
 Step 4, stage 2, machines and factories (`js/firms.js`, looks in `js/city.js`):
 - Eleven more inventions, near their real years: printing, the bank, companies, the newspaper, better farming, steam, factories, vaccines, gas light, railways and clean water.
-- The valley keeps about 200 people with full lives. Everyone else in the city is counted in numbers (`S.more`, and `more` on each town) and seen as brick rows and lights. The city passes 10,000 people around 1850.
+- The valley keeps about 200 people with full lives. Everyone else in the city is counted in numbers (`S.more`, and `more` on each town) and seen as houses, brick rows and lights. The city passes 10,000 people between about 1820 and 1850.
+- Growth never stops (asked for by the owner on 23 December 2026: "its been about 2 years and population hasnt grow nor the belief system"). Once there is iron after the birth and the valley is full, families leave the old houses for new ones outside (`moveOutside` in `js/firms.js`), and the other towns do the same. From then on they are counted. Each early invention makes room for more (`ROOMFOR`): about 700 people by the year 100, 1,600 by 300 and 3,000 by 1700. In the full valley children are born every year.
+- Belief that he is risen grows with the years: the more people around someone believe, the sooner a doubter thinks again, most of all where there is a church. Some always doubt.
 - Companies have an owner, workers, a product, coins and sometimes a debt. They grow, open in other towns, pass to an heir, fail or go bankrupt. All names are invented. Coins still only change hands: `held()` counts the city, the companies and the bank too.
 - One bank. It lends to companies, and closes for a while when too many loans go bad.
 - The newspaper prints what is really in the journal, once a month, or a small notice when nothing happened. Its words never come from the AI, and it never carries anything holy.

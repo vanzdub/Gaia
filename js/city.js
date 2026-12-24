@@ -70,8 +70,11 @@ Land.planCity=function*(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rai
 /* the place of a building of this age that is going up now */
 Land.citySite=function(k){if(NEWPLACES.includes(k)){const a=this.newCity(this.layCity())[k];return a.turn!=null?{...a,r:5}:a}if(!['bank','press','hospital','factory','rail'].includes(k))return null;const Y=this.layCity(),s=Y.station;return k==='factory'?Y.factory[S.built.factory]:k!=='rail'?Y[k]:s&&{x:s.x-Math.sin(s.dir)*5*s.side,z:s.z+Math.cos(s.dir)*5*s.side,r:3}};
 /* how many rows of houses are drawn for the people counted in numbers */
-Land.rowsNow=function(){return S.more?Math.max(2,Math.round((innerWidth<760?130:300)*Math.min(1,Math.pow(S.more/28000,.55)))):0};
-Land.cityKey=function(){return[S.towns.find(t=>t.rail)?.id,this.rowsNow(),has('gas'),has('factory'),S.towns.some(t=>t.rail),this.lateKey()].join()};
+Land.rowsNow=function(){const early=has('farm')?1e9:Math.ceil(S.more/22);return S.more?Math.min(early,Math.max(2,Math.round((innerWidth<760?130:300)*Math.min(1,Math.pow(S.more/28000,.55))))):0};
+Land.cityKey=function(){return[S.towns.find(t=>t.rail)?.id,this.rowsNow(),has('farm'),has('stone'),has('gas'),has('factory'),S.towns.some(t=>t.rail),this.lateKey()].join()};
+/* the houses of the families who are only counted: as in the old town, and later more and more of stone */
+Land.earlyHomes=function(k,rows){const H={home:[],brick:[],stone:[]};rows.forEach((a,i)=>a.spots.forEach(([x,z],j)=>{const v=n2(x*3+i,z*3+j,7);if(v<.2&&i>1)return;H[has('stone')&&v>.52?'stone':has('brick')?'brick':'home'].push({x:x+(n2(z,x,3)-.5)*1.1,z:z+(n2(x,z,5)-.5)*1.1,turn:a.turn+(n2(x,z,9)-.5)*.5})}));
+  for(const n in H)k.many(n,H[n]);k.many(Shape.houseGlow,H.brick,this.glow);k.many(Shape.tallGlow,H.stone,this.glow);k.many(Shape.hutGlow,H.home,this.glow)};
 /* whether there is anything of this age to draw */
 Land.grownCity=()=>{const b=S.built;return!!(S.more||b.bank||b.press||b.factory||b.hospital||b.rail||has('gas'))};
 Land.drawCity=function(c,k){const b=S.built;this.train=null;this.mills=this.telly=null;this.screens=[];this.lamps=null;this.edge=3;if(!this.grownCity()){this.autos=null;return}const Y=this.layCity(),lit=(name,make)=>Shape[name]||(Shape[name]=join(make())),W=0xffffff;
@@ -85,12 +88,15 @@ Land.drawCity=function(c,k){const b=S.built;this.train=null;this.mills=this.tell
   const F=Y.factory.slice(0,b.factory);for(const a of F){k.one('factory',a);this.solid[this.solid.length-1][3]=9.5;const t=Math.atan2(a.z,-a.x),cx=a.x+Math.cos(t)*-3+Math.sin(t)*-11.2,cz=a.z-Math.sin(t)*-3+Math.cos(t)*-11.2,y=ground(a.x,a.z)+17;
     for(let j=0;j<Math.round(9*cleanAir());j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:recent()?0xa9a9ae:0x3e3d43,transparent:true,depthWrite:false,opacity:0}));m.userData={x:cx,z:cz,y,o:j/9+a.x*.01,k:3};c.add(m);this.smoke.push(m)}}
   k.many(lit('factoryGlow',()=>[-7.1,-4.25,-1.4,1.4,4.25,7.1].flatMap(z=>[1.9,4.7].map(y=>flat(1.6,1.7,6.06,y,z,W)))),F,this.glow);
+  /* before the age of machines there are no rows of brick, only more houses like those in the old town */
+  const olden=!has('farm');
   /* the streets */
-  const{open:all,kind}=this.standing(Y,Y.rows.slice(0,this.rowsNow())),rows=all.filter(a=>!kind.has(a));for(const a of all)if(kind.has(a))for(const[x,z]of a.spots){this.clearFor({x,z},4.8);this.solid.push([x,z,3.4,14])}if(rows.length){for(const a of rows){for(const[x,z]of a.spots)this.clearFor({x,z},4.6);if(Math.hypot(a.x,a.z)<100)for(const[x,z]of a.spots)this.solid.push([x,z,2.7])}
+  const{open:all,kind}=this.standing(Y,Y.rows.slice(0,this.rowsNow())),rows=all.filter(a=>!kind.has(a));for(const a of all)if(kind.has(a))for(const[x,z]of a.spots){this.clearFor({x,z},4.8);this.solid.push([x,z,3.4,14])}if(rows.length){for(const a of rows){for(const[x,z]of a.spots)this.clearFor({x,z},olden?2.8:4.6);if(Math.hypot(a.x,a.z)<100)for(const[x,z]of a.spots)this.solid.push([x,z,2.7])}
+    if(olden)this.earlyHomes(k,rows);
     const at=(geo,m)=>{const I=new THREE.InstancedMesh(geo,m,rows.length),o=new THREE.Object3D(),q=C(0);rows.forEach((a,i)=>{o.position.set(a.x,a.low+.25,a.z);o.rotation.y=a.turn;o.updateMatrix();I.setMatrixAt(i,o.matrix);if(m!==this.glow)I.setColorAt(i,q.setHSL(.02+.1*noise(a.x+9,a.z+50,3),.5*noise(a.z+50,a.x+50,7),.78+.2*noise(a.x+50,a.z+50,3)))});I.frustumCulled=false;c.add(m===this.glow?I:shadow(I))};
-    /* coloured one by one, so they need a paint of their own */at(shape('row'),Paint.tint||(Paint.tint=mat({},'rock')));at(lit('rowGlow',()=>rowZ.flatMap((z,i)=>[...(i%3!==1?[flat(.75,.95,2.15,1.45,z+.65,W)]:[]),...(i%2?[flat(.6,.95,2.15,3.6,z-.75,W)]:[]),...(i%3===0?[flat(.6,.95,2.15,3.6,z+.65,W)]:[])])),this.glow);
+    /* coloured one by one, so they need a paint of their own */if(!olden)at(shape('row'),Paint.tint||(Paint.tint=mat({},'rock')));if(!olden)at(lit('rowGlow',()=>rowZ.flatMap((z,i)=>[...(i%3!==1?[flat(.75,.95,2.15,1.45,z+.65,W)]:[]),...(i%2?[flat(.6,.95,2.15,3.6,z-.75,W)]:[]),...(i%3===0?[flat(.6,.95,2.15,3.6,z+.65,W)]:[])])),this.glow);
     this.edge=Math.min(70,Math.max(...all.map(a=>Math.hypot(a.x,a.z)-this.plots.wall[0].r))*.6);
-    if(has('fire')&&!recent())rows.filter((_,i)=>i%Math.ceil(rows.length/12)===0).forEach((a,i)=>{for(let j=0;j<3;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xb4b4b8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:a.low+7.4,o:j/3+i*.17,k:1.2};c.add(m);this.smoke.push(m)}})}
+    if(has('fire')&&!recent())rows.filter((_,i)=>i%Math.ceil(rows.length/12)===0).forEach((a,i)=>{for(let j=0;j<3;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puff(),color:0xb4b4b8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:olden?a.spots[1][0]:a.x,z:olden?a.spots[1][1]:a.z,y:olden?ground(...a.spots[1])+4.2:a.low+7.4,o:j/3+i*.17,k:1.2};c.add(m);this.smoke.push(m)}})}
   this.drawLate(c,k,Y,all,kind);if(has('gas'))this.drawLamps(c,k,rows);this.drawCars(c,this.streetsNow||[]);if(b.rail&&Y.track)this.drawRail(c,k,Y)};
 /* the open place round the fire is paved with stones */
 Land.drawSquare=function(c){const P=[],N=[],Q=[],I=[],k=C(0x8d877c),A=40,B=9;this.clearFor({x:0,z:0},7.6);for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){const a=i/A*6.2832,r=1+j/B*(6.9+.5*Math.sin(a*3)),x=Math.cos(a)*r,z=Math.sin(a)*r,s=(j===B?.7:.9)+n2(x,z,3)*.2;P.push(x,ground(x,z)+.045,z);N.push(0,1,0);Q.push(k.r*s,k.g*s,k.b*s);if(i&&j){const v=i*(B+1)+j;I.push(v,v-B-2,v-1,v,v-B-1,v-B-2)}}

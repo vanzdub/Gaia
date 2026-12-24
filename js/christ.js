@@ -70,8 +70,9 @@ function hearRisen(p,kids){if(R()<clamp((p.bel<0?45:p.bel)*.006+(p.word>0?.3:0)+
 const believers=()=>S.people.filter(p=>p.alive&&p.rise>0);
 function risen(){const L=S.life;if(L.at<LIFE.length)return;const from=L.days[LIFE.length-1];
   if(L.news)feasts();if(S.day%30!==4)return;const odds=S.day-from<8*365?.1:.03;
-  const round=a=>{const by=new Map(a.map(p=>[p.id,p])),mums=new Set(a.flatMap(p=>p.par));for(const p of a){if(p.age<8*365)continue;
-    if(!p.rise){if(R()<odds+(p.par.some(i=>(by.get(i)||{}).rise>0)?.2:0))hearRisen(p,mums.has(p.id))}else if(R()<(p.rise<0?.008:.002)){const was=p.rise;hearRisen(p,mums.has(p.id));if(was>0===p.rise>0)p.rise=was}}};
+  /* the more of the others believe, the sooner someone who doubts thinks again, most of all where there is a church */
+  const round=a=>{const by=new Map(a.map(p=>[p.id,p])),mums=new Set(a.flatMap(p=>p.par)),old=a.filter(p=>p.age>=8*365),again=.008+.02*old.filter(p=>p.rise>0).length/(old.length||1)*(S.built.church?1:.5);for(const p of a){if(p.age<8*365)continue;
+    if(!p.rise){if(R()<odds+(p.par.some(i=>(by.get(i)||{}).rise>0)?.2:0))hearRisen(p,mums.has(p.id))}else if(R()<(p.rise<0?again:.002)){const was=p.rise;hearRisen(p,mums.has(p.id));if(was>0===p.rise>0)p.rise=was}}};
   if(!L.due)L.due=S.day+45+Math.floor(R()*60);
   if(!L.news){if(S.day<L.due)return;L.news=S.day;holy(REACHED(S.place||'the valley'))}round(S.people.filter(p=>p.alive));
   for(const t of S.towns){if(!t.risen){if(!t.road&&!t.folk.some(p=>p.rise))continue;t.risen=S.day+walk(t)+Math.floor(R()*200)}if(S.day<t.risen)continue;if(!t.heard){t.heard=1;holy(REACHED(t.name))}round(t.folk)}
