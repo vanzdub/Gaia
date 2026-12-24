@@ -20,7 +20,7 @@ Land.goal=function(p,u){const slow=speed<=1440,h=this.seen();u.queue=null;u.hold
 Land.seat=function(p){const n=this.folk.size,i=Math.max(0,[...this.folk.keys()].indexOf(p.id)),a=n<9?i/n*6.283+.4:i<7?i*.898:i<18?i*.571+.3:i*.7,r=n<9||i<7?1.8:i<18?3:4.3;return[Math.cos(a)*r,Math.sin(a)*r]};
 Land.byLake=function(){const l=this.shore(),q=l[Math.floor(R()*l.length)];return[q[0]+(R()-.5)*3,q[1]+.4]};
 /* the old ways last until the first factories. After that people have other ways to get warm, washed and fed. */
-Land.chore=function(p,u,h){const b=S.built,old=!b.factory,P=this.plots,home=this.homeOf(p),near=(r,a=R()*6.283)=>[Math.cos(a)*r,Math.sin(a)*r],rack=[-4.6,2],late=h>=19||h<5,store=()=>has('drying')?[rack[0]+(R()-.5)*1.6,rack[1]+.75]:home?door(home,.5):near(1.9);
+Land.chore=function(p,u,h){const b=S.built,old=!b.factory&&!(S.guest===NAZ&&has('factory')),P=this.plots,home=this.homeOf(p),near=(r,a=R()*6.283)=>[Math.cos(a)*r,Math.sin(a)*r],rack=[-4.6,2],late=h>=19||h<5,store=()=>has('drying')?[rack[0]+(R()-.5)*1.6,rack[1]+.75]:home?door(home,.5):near(1.9);
   if(MEAL.includes(h)&&(speed!==1||S.clock%1*24%1<.5)||late){const s=this.seat(p),f=[0,0],i=(p.id*7+Math.floor(S.clock*96))%9;
     if(late&&old&&has('fire')&&i===0)return this.wood(p,u,'Fetching wood for the night');
     if(late&&has('stories')&&!S.radio&&i===1)return[[...near(1.5),'talk',f,{hold:22,say:'Telling a story'}]];
@@ -31,7 +31,7 @@ Land.chore=function(p,u,h){const b=S.built,old=!b.factory,P=this.plots,home=this
   add(mine?plan==='rest'?3:9:0,()=>plan==='gather'&&old?this.pick():plan);
   if(!mine||plan==='gather')add(3,()=>old?this.pick():'gather');
   if(old){if(has('fire'))add(1.6,()=>this.wood(p,u,h<8?'Fetching wood for the morning':'Fetching wood for the fire'));
-    if(!b.power)add(1.2,()=>{const q=this.byLake(),v=has('pottery')?'pot':has('spears')?'skin':'';return[[...q,'scoop',[q[0],q[1]-20],{hold:5,say:v?'Fetching water':'Drinking at the lake'}],...(v?[[...(home?door(home,.6):near(2)),'drop',0,{carry:v,say:'Carrying water home'}]]:[])]});
+    if(!b.power)add(1.2,()=>{const s=S.guest===NAZ&&P.well,q=s?this.bySpring():this.byLake(),v=has('pottery')?'pot':has('spears')?'skin':'';return[[...q,'scoop',s?[s.x,s.z]:[q[0],q[1]-20],{hold:5,say:v?'Fetching water':'Drinking at the lake'}],...(v?[[...(home?door(home,.6):near(2)),'drop',0,{carry:v,say:'Carrying water home'}]]:[])]});
     if(has('cooking')&&[6,11,17,18].includes(h))add(3,()=>[[...near(1.1),'stir',[0,0],{hold:16,say:'Cooking'}]]);
     if(has('tools')&&!has('copper'))add(1,()=>[[...near(2.6+R()*2),'knap',0,{hold:16,say:'Shaping stone tools'}]]);
     if(has('clothing')&&!has('weaving'))add(.8,()=>[[rack[0]+(R()-.5),rack[1]-1,'crouch',rack,{hold:12,say:'Scraping a hide'}]]);
