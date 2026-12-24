@@ -31,7 +31,8 @@ function wayText(){const T=Land.trip;if(T)return(T.how==='train'?'On the train t
   if(!App.walked&&App.keyT<14&&matchMedia('(hover:hover) and (pointer:fine)').matches)return'Walk with W, A, S and D. Hold Shift to go faster.';return''}
 const canWalk=()=>App.mode==='land'&&!move&&!Birth.on&&!Gospel.on&&!Land.trip&&$('#time').hidden&&$('#sheet').hidden;
 function walking(dt){const on=canWalk();if(on)Land.stride(Math.min(dt,.1));else{Land.keys.clear();Land.pace=[0,0]}
-  if(on&&!App.walked)App.keyT=(App.keyT||0)+dt;const w=App.mode==='land'&&!move&&!Birth.on?wayText():'';$('#keys').hidden=!w;if(w&&$('#keys').textContent!==w)$('#keys').textContent=w;const b=$('#bHome'),l=Land.trip?'Stop here':Land.place?'Go home to '+(S.place||'the valley'):'Back to the people';b.hidden=!(Land.trip||on&&farFromHome()>240);if(b.textContent!==l)b.textContent=l}
+  if(on&&!App.walked)App.keyT=(App.keyT||0)+dt;const w=App.mode==='land'&&!move&&!Birth.on?wayText():'';$('#keys').hidden=!w;if(w&&$('#keys').textContent!==w)$('#keys').textContent=w;const b=$('#bHome'),l=Land.trip?'Stop here':Land.place?'Go home to '+(S.place||'the valley'):'Back to the people';b.hidden=!(Land.trip||on&&farFromHome()>240);if(b.textContent!==l)b.textContent=l;
+  /* in Nazareth, the painted scene of his home */$('#bScene').hidden=!(on&&Land.place===NAZ)}
 const ease=k=>k*k*(3-2*k);
 /* `id` is the town to come down in. Without one it is the first people. */
 function descend(id){if(move||App.mode==='land')return;const t=typeof id==='number'&&townOf(id),H=t||S.home,a={la:Space.lat,lo:Space.lon,al:Space.alt};let lo=H.lon;while(lo-a.lo>Math.PI)lo-=6.2832;while(lo-a.lo<-Math.PI)lo+=6.2832;const hop=Math.max(0,Math.min(1.5,vdir(a.la,a.lo).angleTo(vdir(H.lat,lo))*.7)-a.al*.6),veil=$('#veil');
@@ -168,7 +169,7 @@ function wire(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
   $('#bCall').onclick=()=>{$('#bCall').textContent='The year goes by…';$('#bCall').disabled=true;setTimeout(()=>{callBirth();$('#bCall').textContent='Call it now';render();writeWorld()},50)};
   $('#bTime').onclick=()=>showTime(true);$('#bTimeX').onclick=()=>showTime(false);$('#time').onclick=e=>{if(e.target===$('#time'))showTime(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#time').hidden)showTime(false)});
   addEventListener('keydown',e=>{if(!STEPKEYS[e.code]&&!e.code.startsWith('Shift')||e.target.matches&&e.target.matches('input[type=search]')||e.ctrlKey||e.metaKey||e.altKey)return;if(Land.trip&&STEPKEYS[e.code])Land.endTrip();if(!canWalk())return;if(e.code.startsWith('Arrow')&&e.target.closest&&e.target.closest('aside,#time,#sheet'))return;if(STEPKEYS[e.code]){e.preventDefault();App.walked=true}Land.keys.add(e.code)});
-  addEventListener('keyup',e=>{Land.keys.delete(e.code);if(e.key==='Meta')Land.keys.clear()});addEventListener('blur',()=>Land.keys.clear());$('#bHome').onclick=()=>{$('#bHome').blur();if(Land.trip)return Land.endTrip();Land.goHome();Land.sync()};
+  addEventListener('keyup',e=>{Land.keys.delete(e.code);if(e.key==='Meta')Land.keys.clear()});addEventListener('blur',()=>Land.keys.clear());$('#bHome').onclick=()=>{$('#bHome').blur();if(Land.trip)return Land.endTrip();Land.goHome();Land.sync()};$('#bScene').onclick=()=>{$('#bScene').blur();Gospel.watch('home')};
   $('#bWatch').onclick=()=>Birth.watch();$('#bNext').onclick=()=>Birth.next();
   let armed=0;const nw=$('#bNew');nw.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();nw.textContent='Press again to erase this world';setTimeout(()=>nw.textContent='Start a new world',4000);return}armed=0;nw.textContent='Start a new world';restart()};
   $('#bOver').onclick=restart;$('#bWhy').onclick=()=>{tab('journal');fold(false)};
@@ -186,7 +187,7 @@ async function boot(){try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e)
   beginButton(old?'Return':'Begin',()=>{if(old){$('#intro').classList.add('gone');arrive();if(S.live&&S.last){let d=(Date.now()-S.last)/864e5;const from=S.clock,gone=d>0?advance(d):0;d=S.clock-from;if(gone>0)note('While you were away, '+(d<1?Math.max(1,Math.round(d*24))+' hours':(Math.round(d*10)/10)+' days')+' went by.');setSpeed(1);render();think()}}else startBang()});
   connectMinds().then(render).catch(()=>{});let last=performance.now();(function loop(n){requestAnimationFrame(loop);if(App.halt)return;const dt=Math.min((n-last)/1000,.1);last=n;if(!document.hidden)step(Math.max(dt,0))})(last);
   /* small steps, so the picture stays smooth even at a year every second. The panel is redrawn less often. */
-  setInterval(()=>{if(!S||App.mode==='bang'||App.mode==='intro')return;tellNews();folkNow()},400);
+  setInterval(()=>{if(!S||App.mode==='bang'||App.mode==='intro')return;tellNews();/* the panel follows you into another town at once, also while the world is paused */const at=App.mode+Land.place+Land.away;if(at!==App.panelAt){App.panelAt=at;render()}folkNow()},400);
   let was=Date.now(),wrote=was,drawn=0,due=0;setInterval(()=>{const now=Date.now(),gap=(now-was)/1000;was=now;if(!speed||App.halt||App.mode==='bang'||App.mode==='intro')return;
     /* fast forward only while watched; a hidden or sleeping page keeps real time */
     const n=advance(gap*(document.hidden||gap>5?1:speed)/86400);if(n&&over()){setSpeed(0);writeWorld(true);due=1;drawn=0}due+=n;if(due&&now-drawn>(speed>2592000?400:190)){due=0;drawn=now;render()}if(n&&(urgent||S.hr-(S.think??-99)>=3))think();

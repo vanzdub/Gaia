@@ -24,6 +24,8 @@ const LIFE=[
   ['The Mount of Olives',34,4,16,10,'For forty days he comes to his disciples. Thomas, who doubted, sees his wounds and believes. Then, on the Mount of Olives, he blesses them and is taken up to heaven. Two men in white say he will come again in the same way.'],
   ['The Holy Spirit',34,4,26,9,'The disciples are together in one house. A sound like a great wind fills it, and tongues of fire rest on each of them. The Holy Spirit fills them, and they tell the news in every language. That day about three thousand people are baptised.']
 ].map(([name,y,m,d,h,t,q,by])=>({name,y,m,d,h,t,q,by}));
+/* A scene apart from the fifteen: his home, watched from the village of Nazareth. The world does not stop for it. */
+const HOMELIFE={t:'Joseph is a carpenter, and the family lives in Nazareth. The child obeys Mary and Joseph. He grows strong and full of wisdom, and the grace of God is on him. Mary keeps all these things in her heart.'};
 /* The world stops seven times: the name of each stop, and its first and last scene. */
 const STOPS=[['Egypt',0,0],['Home again',1,1],['The Jordan and after',2,5],['The mountain',6,6],['The holy week',7,12],['The Mount of Olives',13,13],['The Holy Spirit',14,14]];
 const HOMEAGAIN=1;/* from this scene on, Nazareth stands in the world */
