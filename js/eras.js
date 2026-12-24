@@ -121,16 +121,28 @@ function openShop(a){const kinds=Object.keys(SHOP).filter(k=>S.money.price[SHOP[
 /* ---------- kingdoms ----------
    A realm has a seat, 0 for the valley or a town's id, and is ruled by whoever leads there. S.realm and each town's t.realm say who belongs to which. */
 const realmOf=id=>S.realms.find(r=>r.id===id),placeOf=id=>id?(S.towns.find(t=>t.id===id)||{}).name:S.place||'the valley';
-const realmName=r=>'the kingdom of '+r.name;
+const realmName=r=>(r.emp?'the empire of ':'the kingdom of ')+r.name;
 /* true when the valley's own leader wears a crown */
 const crowned=()=>{const r=realmOf(S.realm);return!!r&&r.seat===0};
 const rulerOf=r=>r.seat?(S.towns.find(t=>t.id===r.seat)||{folk:[]}).folk.find(p=>p.id===S.towns.find(t=>t.id===r.seat).lead):byId(S.leader);
-const titled=p=>p?(p.sex==='f'?'Queen ':'King ')+p.name:'the crown';
+const titled=p=>{if(!p)return'the crown';const e=S.realms.some(r=>r.emp&&rulerOf(r)===p);return(p.sex==='f'?e?'Empress ':'Queen ':e?'Emperor ':'King ')+p.name};
 const lands=r=>[...(S.realm===r.id?[0]:[]),...S.towns.filter(t=>t.realm===r.id).map(t=>t.id)];
-const give=(place,id)=>{if(place)S.towns.find(t=>t.id===place).realm=id;else S.realm=id};
+/* a place that is taken by another kingdom remembers it (held), until it rules itself again */
+const give=(place,id)=>{const o=place?S.towns.find(t=>t.id===place):S,was=realmOf(o.realm),r=realmOf(id);if(r&&r.seat===place)o.held=null;else if(was&&was!==r)o.held={by:id,d:S.day,was:o.held?o.held.was:was.name};o.realm=id};
 const adultsIn=place=>(place?S.towns.find(t=>t.id===place).folk:S.people.filter(p=>p.alive)).filter(adult);
 const fighting=id=>!!S.war&&(S.war.a===id||S.war.b===id);
 function newRealm(seat){const r={id:S.nid++,name:placeOf(seat),seat,d:S.day};S.realms.push(r);give(seat,r.id);return r}
+/* ---------- the land each place calls its own ----------
+   Worked out from what is there, never stored: how far it reaches, in radians on the globe. It widens with the years, with the people and with a road. t is null for the valley. */
+const REACH=.0275;
+function reachOf(t){const o=t||S,years=Math.max(0,S.day-(t?t.d||0:0))/365,n=(t?t.folk.length:S.people.reduce((a,p)=>a+(p.alive?1:0),0))+(o.more||0);
+  return n?Math.min(REACH,(.003+.011*(1-Math.exp(-years/140))+.0035*Math.log10(1+n/25))*(t&&!t.road?.8:1)):0}
+/* each kingdom has a colour of its own, and no two share one while there are enough */
+const REALMHUE=['#f0b440','#4fa8f0','#c583f5','#5ccf86','#ff7f66','#45d3cf','#e6e25a','#f08cc4','#9db2ff','#c9a27a','#a5dc4e','#ff9fa8'],NOREALM='#efe3c4';
+function realmHues(){const h={},free=REALMHUE.map((_,i)=>i);for(const r of S.realms.slice().sort((a,b)=>a.id-b.id)){if(!free.length)free.push(...REALMHUE.keys());let k=r.id%REALMHUE.length;while(!free.includes(k))k=(k+1)%REALMHUE.length;free.splice(free.indexOf(k),1);h[r.id]=REALMHUE[k]}return h}
+/* every place with its land. Before there are crowns each place stands alone. Nazareth has none: it belongs to nobody. */
+function landsNow(){const h=realmHues();return[null,...S.towns].map(t=>{const o=t||S,p=t||S.home,id=t?t.id:0,r=realmOf(o.realm);return{id,lat:p.lat,lon:p.lon,r:reachOf(t),of:r?'r'+r.id:'p'+id,hue:r?h[r.id]:NOREALM}})}
+
 /* the first crowns: the valley's leader, and the leaders of towns that would rather rule themselves */
 function crownDay(){const r=newRealm(0),l=byId(S.leader),join=[],own=[];for(const t of S.towns){if(t.road&&R()<.55){t.realm=r.id;join.push(t.name)}else{newRealm(t.id);own.push(t.name)}}
   l.deeds+=2;turning(l.name+' puts on a crown of gold, and is the first '+(l.sex==='f'?'queen':'king')+' of '+realmName(r)+'.'+(join.length?' '+listed(join)+' '+(join.length>1?'belong':'belongs')+' to it.':'')+(own.length?' '+listed(own)+' '+(own.length>1?'crown rulers of their own.':'crowns a ruler of its own.'):''))}
@@ -142,19 +154,19 @@ const QUARREL=['the price of salt','a toll on the road','a field that both call 
 /* twice a year */
 function crowns(){if(!S.realms.length||quietAt(null))return;tidyRealms();const w=S.war;
   if(w){const a=realmOf(w.a),b=realmOf(w.b);if(!a||!b){S.war=null;return}battle(a,b,w);if(S.day>=w.end)peace(a,b,w);return}
-  /* a town far from its king may break away */
-  for(const r of S.realms.slice()){const l=lands(r).filter(p=>p!==r.seat);if(l.length&&R()<.0022*l.length){const p=pickOne(l),n=newRealm(p);great((p?placeOf(p):'The valley')+' will no longer obey '+titled(rulerOf(r))+'. '+titled(rulerOf(n))+' now rules there.');return}}
+  /* a town far from its king may break away. One that was taken in a war rises instead (js/expand.js) */
+  for(const r of S.realms.slice()){const l=lands(r).filter(p=>p!==r.seat&&!heldAt(p));if(l.length&&R()<.0022*l.length){const p=pickOne(l),n=newRealm(p);great((p?placeOf(p):'The valley')+' will no longer obey '+titled(rulerOf(r))+'. '+titled(rulerOf(n))+' now rules there.');return}}
   /* two kingdoms fall out. What comes of it, step by step, is in js/strife.js. A war comes of it about once in two generations */
-  if(S.realms.length<2||quarrel()||putOff('war')||R()>=.032)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));
-  fallOut(a,b)}
+  if(conquest()||S.realms.length<2||quarrel()||putOff('war')||R()>=.032)return;whoFallsOut()}
 /* those who fall are real people of these towns. The one who wears the crown, and women expecting a child, stay at home. */
 function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adultsIn(place).filter(p=>p.age<45*365&&!(p.preg>0)&&p.id!==(place?S.towns.find(t=>t.id===place).lead:S.leader)),k=Math.min(a.length,Math.round(a.length*part*(.5+R())*(place?1:S.built.castle?.5:S.built.wall?.7:1)));
     a.sort((x,y)=>(y.job==='soldier')-(x.job==='soldier')||(y.sex==='m')-(x.sex==='m')||R()-.5);for(const p of a.slice(0,k)){n++;if(!place){name=name||p.name;die(p,'the war')}else{const t=S.towns.find(t=>t.id===place);t.folk=t.folk.filter(q=>q!==p);S.census.died++;const m=t.folk.find(q=>q.id===p.mate);if(m)m.mate=0}}}
   sum={};S.war.lost+=n;S.war.name=S.war.name||name;return n}
-function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;remember(x,y,n);
+function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(isConqueror(r.id)?1.25:1)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;remember(x,y,n);
   note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'));raid(y,x,w)}
 function peace(a,b,w){S.war=null;urgent=true;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
   if(Math.abs(w.won)<2)end='Nobody has won.';
+  else if(end=spoils(x,y));
   else if(l.length){const p=pickOne(l);give(p,x.id);end=(p?placeOf(p):'The valley')+' now belongs to '+x.name+'.'}
   else if(R()<.5){const loser=titled(rulerOf(y));for(const p of lands(y))give(p,x.id);S.realms=S.realms.filter(r=>r!==y);end=loser+' gives up the crown, and '+y.name+' now belongs to '+x.name+'.'}
   else end=y.name+' pays '+x.name+' in grain, and keeps its crown.';

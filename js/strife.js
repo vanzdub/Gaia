@@ -42,7 +42,7 @@ function worsen(f){const a=realmOf(f.a),b=realmOf(f.b);if(f.step>=4){if(putOff('
   if(f.step===3){great('Soldiers of '+a.name+' and '+b.name+' gather on both sides of the border, and light their fires within sight of each other.');if(feuding(S.realm))speak('feud',witness())}
   if(f.step===4){great(titled(rulerOf(b))+' of '+b.name+' sends a last warning to '+a.name+': settle it now, or it is war.');if(feuding(S.realm))today('bad','A last warning between '+a.name+' and '+b.name)}}
 function feudDay(){const f=S.strife.feud;if(!f)return;if(!quarrel()||S.war){S.strife.feud=null;return}if(S.day<f.next)return;
-  if(spared()||quietAt(null))return coolDown(f);const p=[,.72,.78,.8,.84][f.step];R()<p&&(f.step<4||ableTo(realmOf(f.a),realmOf(f.b)))?worsen(f):coolDown(f)}
+  if(spared()||quietAt(null))return coolDown(f);const p=isConqueror(f.a)?.92:[,.72,.78,.8,.84][f.step];R()<p&&(f.step<4||ableTo(realmOf(f.a),realmOf(f.b)))?worsen(f):coolDown(f)}
 /* the war itself, once nothing else is left */
 function declareWar(a,b,why){crossroads('war','War began between '+a.name+' and '+b.name,[['not','They settle it by talking']]);S.strife.feud=null;
   S.war={a:a.id,b:b.id,d:S.day,end:S.day+Math.round((.8+R()*3.5)*365),won:0,lost:0,why};S.wars++;today('bad','War between '+a.name+' and '+b.name);speak('war',witness());
@@ -55,7 +55,7 @@ function remember(x,y,n){const w=S.war,mine=w&&fighting(S.realm);S.strife.clash=
 function grievances(id){const t=id?townById(id):null,r=realmOf(t?t.realm:S.realm),L=S.strife.law,w={},f=fighting(t?t.realm:S.realm);
   if(t?t.woe&&t.woe.k==='hunger':S.sky.lean||foodDays()<8)w.bread=5;if(S.money)w.prices=f||feuding(t?t.realm:S.realm)>1?1.6:.6;if(f)w.war=S.day-S.war.d>300?4:1.2;
   if(has('factory')){w.work=L.work?.3:2;if(!has('wind'))w.smoke=L.smoke?.2:.8}if(!t&&S.leader&&S.trust<40)w.leader=S.trust<25?5:2.5;
-  if(t?t.folk.length>=TOWNCAP*.9:beds()<folkOf(null).length)w.homes=1.2;if(r&&has('print')&&!L.vote)w.vote=1.5;if(r&&r.seat!==id&&adultsIn(id).length>MANY)w.free=1.1;return w}
+  if(t?t.folk.length>=capOf(t)*.9:beds()<folkOf(null).length)w.homes=1.2;if(r&&has('print')&&!L.vote)w.vote=1.5;if(r&&r.seat!==id&&adultsIn(id).length>MANY)w.free=heldAt(id)?3:1.1;return w}
 /* from a quarter of the grown people to almost half: more when the cause is a grave one */
 const howMany=(id,part)=>Math.max(6,Math.round((cityOf(id?townById(id):null)*.6)*part));
 function rise(id,k){const s=S.strife,w=grievances(id);if(crowdAt(id))return false;if(!k){let x=R()*Object.values(w).reduce((a,b)=>a+b,0);k=Object.keys(w).find(k=>(x-=w[k])<=0)||'prices'}

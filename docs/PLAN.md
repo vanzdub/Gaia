@@ -50,7 +50,7 @@ Step 2, beliefs, writing and roads:
 - Stories of great events pass from parents to children. They change in the telling or are forgotten, until writing fixes them. The chronicle then keeps what happens. The texts are `TELL` in `js/life.js`.
 - Prayer, a shrine, storykeepers, and what the people pray to, which they choose themselves. Each person believes, doubts or does not care.
 - The promise: spoken within 25 years of the first prayer in any world that lasts. The owner chose the words (`PROMISE`), and they never change. The generations that wait are counted in `S.promise.gen`. Nothing answers it yet; that is step 3.
-- Up to four more towns. When the valley reaches 130 people, some families leave and found one. Everyone there has a name and a family, but lives by a monthly rule. They show on the globe and in the World tab, not up close.
+- Up to four more towns at first, and up to eleven later (see "New towns, exploration and conquest"). When the valley reaches 130 people, some families leave and found one. Everyone there has a name and a family, but lives by a monthly rule. They show on the globe and in the World tab, not up close.
 - Roads to them bring news, goods and marriages. Partners from other towns take the place of strangers, who are now very rare.
 - `S.census` counts everyone born, died and arrived in all towns, so nobody can be lost or counted twice.
 - A valley full of life: builders carry logs and hammer while walls rise bit by bit, hunters stalk deer and throw spears, people fish, children chase each other, and there are rabbits, ducks, fish and butterflies.
@@ -264,3 +264,17 @@ The owner asked to see wars, escalations and protests. This replaces the earlier
 - On the globe a line joins two kingdoms that have fallen out, from yellow to red, and a small sign stands over a battle or a protest.
 - Under "Step in" the owner can start a quarrel or unrest, free, like a storm. Each press takes a quarrel one step further.
 - None of this happens in Nazareth, on a holy day, or while the birth and the life of Christ are being told.
+
+## New towns, exploration and conquest
+The owner asked for more cities, wider territory, conquest and exploration, and for a map on the globe that grows.
+- The globe shows what people know. Everything else lies in a light haze. It starts with the land around the valley and grows with every journey, until aircraft show the whole Earth.
+- Now and then two or three people set out to where nobody has been. They can be followed on the globe. Most come home and tell what they saw; a few never do. With the compass they also cross the sea.
+- They find good places to live. Any full town can send families there. A new town begins with a few huts and grows. There are never more than twelve places besides Nazareth, and they are founded at least 45 years apart.
+- About eight lie on land. The others lie across the sea: they have no road, and one travels there by ship.
+- Every town has land with a border. It widens with years, people and roads. Kingdoms have a colour each. Where two of them meet, they fall out more often.
+- Sometimes a ruler wants every town. They start one quarrel after another, with some years of rest between wars, and take what they win. It ends when they die, lose or grow old. Dreams of peace and quiet seasons still work.
+- Who rules four places or more for long enough rules an empire. When the one who held it together dies, it may fall apart.
+- A town that was taken remembers it. It may rise and be free again, or fail, with a few dead. The memory fades over the generations.
+- A rising is a turning point that can be played another way.
+- Nazareth is never found, claimed or conquered, and none of this happens while the birth and the life of Christ are being told.
+- An older world opens as it was and goes on from there.

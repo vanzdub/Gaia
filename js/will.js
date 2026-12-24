@@ -15,7 +15,7 @@ const quietAt=t=>blessed(t,'quiet');
 function moodOf(t){const why=[],w=woeOf(t),add=(n,x)=>{if(n)why.push([n,x])};
   if(blessed(t,'harvest'))add(9,'a good harvest');if(quietAt(t))add(8,'a quiet season');if(fighting(t?t.realm:S.realm))add(-13,'the war');else if(feuding(t?t.realm:S.realm)>1)add(-2*feuding(t?t.realm:S.realm),'a quarrel at the border');{const c=crowdAt(t?t.id:0);if(c)add(-4-3*c.step,c.step>3?'a riot':'a protest against '+CAUSE[c.k][0])}
   if(w)add(w.ill?-26:-5-Math.round(9*w.broke.length/Math.max(1,w.all)),w.ill?'a great sickness':'getting over '+(w.k==='sickness'?w.n:WOE[w.k].replace(/^T/,'t')));
-  if(t){if(blessed(t,'heal'))add(9,'the sick are well again');if(!t.road)add(-5,'far from everyone');if(t.shrine)add(3,'a shrine of their own');if(t.rail)add(4,'the railway');if(t.folk.length>=TOWNCAP*.9)add(-4,'crowded houses')}
+  if(t){if(blessed(t,'heal'))add(9,'the sick are well again');if(!t.road)add(-5,'far from everyone');if(t.shrine)add(3,'a shrine of their own');if(t.rail)add(4,'the railway');if(t.folk.length>=capOf(t)*.9)add(-4,'crowded houses')}
   else{const live=folkOf(null),n=live.length||1,d=foodDays(),ill=live.filter(p=>Object.keys(p.cond).length).length/n,trust=S.leader?Math.round((S.trust-50)*.16):0;
     if(S.sky.lean||d<4)add(-24,'hunger');else if(d<10)add(-9,'little food');else if(d>30)add(9,'plenty of food');
     if(S.plague)add(-18,'sickness');else if(ill>.12)add(-8,'many are ill');else if(ill<.03)add(5,'good health');
@@ -116,7 +116,7 @@ function whatIf(text,q,choice){const end=Math.min(q.d+SPAN*HALFYEAR,holyAfter(q.
 function another(q,c){const w=S.will,x=q.x;
   if(q.k==='power'){if(c!=='not')usePower(c,x)}
   else if(q.k==='dream'){const e=w.dreams.find(e=>e.yes==null),p=e&&byId(e.id);if(p)decide(e,p,c==='yes')}
-  else if(q.k==='war'||q.k==='town')w.hold[q.k]=S.day+5*365;
+  else if(q.k==='war'||q.k==='town'||q.k==='rising')w.hold[q.k]=S.day+5*365;
   else if(q.k==='protest'){w.hold.protest=S.day+5*365;if(c==='yes'){rise(0);const x=crowdAt(0);if(x)giveIn(x)}}
   else if(q.k==='witch'){const p=S.lore.case&&byId(S.lore.case.id),j=loreLeader();S.lore.mercy=1;if(p&&j)judgement(folkOf(null),p,j)}
   else if(q.k==='dry'){S.sky.next=S.day+500;if(c==='rain')usePower('rain')}

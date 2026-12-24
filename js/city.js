@@ -35,7 +35,7 @@ const puff=()=>{if(puff.t)return puff.t;const v=document.createElement('canvas')
 /* ---- where it all stands ---- */
 /* worked out from the older plots, the edge of the town and the roads, so none of those ever move. Up to this age nothing of it is needed, and it is left alone. */
 Land.layCity=function(){for(const _ of this.planCity());return this.city};
-Land.planCity=function*(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rail?'r':'')).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return;
+Land.planCity=function*(){const key=S.towns.filter(byLand).map(t=>t.id+(t.rail?'r':'')).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return;
   const P=this.plots,W=P.wall,used=[[0,0,7],...P.home.map(a=>[a.x,a.z,3]),...P.field.map(a=>[a.x,a.z,a.r+.6])];for(const k of['well','market','granary','workshop','hall','pen','shrine','forge','school','mill'])used.push([P[k].x,P[k].z,P[k].r]);used.push([P.castle.x,P.castle.z,10.5],[P.docks.x,P.docks.z,7]);
   if(S.star.born&&!S.guest&&typeof Birth!=='undefined'){const a=Birth.place();used.push([a.x,a.z,9])}
   {const a=this.churchAt();used.push([a.x,a.z,6])}for(const k in S.spots)used.push([...S.spots[k],k.startsWith('old')?8:3.6]);used.push(...this.riverRound());
@@ -43,7 +43,7 @@ Land.planCity=function*(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rai
   const ok=(x,z,r,steep,gap=2.6)=>{const h=[[0,0],[r,0],[-r,0],[0,r],[0,-r]].map(([a,b])=>ground(x+a,z+b)),lo=Math.min(...h);return lo>1.5&&Math.max(...h)-lo<steep&&!used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+r)&&!ways.some(p=>Math.abs(p[0]-x)<r+gap&&Math.hypot(p[0]-x,p[1]-z)<r+gap)};
   const C1={key,world:this.world,used,ways,rim};
   /* the railway comes first: it leaves from beside a road, just outside the old town, and runs over the open land to the next town */
-  const line=S.towns.find(t=>t.rail)||S.towns.find(t=>t.road),q=line&&this.wayOut[line.id];this.wayOn=this.wayOn||{};
+  const line=S.towns.find(t=>t.rail)||S.towns.find(byLand),q=line&&this.wayOut[line.id];this.wayOn=this.wayOn||{};
   if(q){/* the road in even steps of a metre, then its bends taken out: a train cannot turn as a cart does */
     const step=p=>{const T=[];let left=0;for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(left<l){T.push([lerp(a[0],b[0],left/l),lerp(a[1],b[1],left/l)]);left+=1}left-=l}return T};
     const road=step(q),from=Math.max(0,road.findIndex(([x,z])=>Math.hypot(x,z)>rim(x,z)+13)),out=road.slice(from);let best=null,top=1e9;

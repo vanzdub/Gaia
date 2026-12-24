@@ -17,7 +17,7 @@ function moveOutside(){const live=S.people.filter(p=>p.alive);if(!S.more||live.l
     note(w.name+' and '+m.name+(go.length>2?' and their '+(go.length===3?'child':'children'):'')+' build a house beyond the old ones, and move in.');return}}
 /* once a month */
 function cities(){moveOutside();if(!has('farm')&&!(S.star.born&&has('iron')&&has('village')))return;for(const t of[null,...S.towns]){const o=t||S,n=o.more,most=room(t);
-    if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<(t||has('farm')?110:180))continue;o.more=6;
+    if(!n){if((t?t.folk.length:S.people.filter(p=>p.alive).length)<(t&&t.far?55:t||has('farm')?110:180))continue;o.more=6;
       if(!t)turning('The valley is full, and still more children are born. Young families build new houses beyond the old ones. Those who live there are counted now, no longer known one by one.');continue}
     /* the families in the old houses have more children than there is room for: a few go to live in the new ones every year. In the valley more of them are seen leaving, in moveOutside() */const spill=(t?8:4)*(t?.18+(t.id*37%50)/100:1)/12*Math.max(0,1-n/most);
     const rate=(has('factory')?.058:has('farm')?.03:.012)-(has('factory')&&!has('clean')?.006:0),was=n;
@@ -119,5 +119,5 @@ function industry(live){const d=S.day%30;if(d===12)cities();if(d===21&&(has('far
 /* what a new invention of this age sets in motion */
 function machineAge(k,p){if(k==='bank')openBank(p);if(k==='news')firstPaper()}
 /* a railway to the next town is finished */
-function railDone(){const t=S.towns.find(t=>t.road&&!t.rail);if(!t)return;const first=!S.towns.some(t=>t.rail);t.rail=1;(first?turning:great)((first?'The first train leaves. ':'')+'The railway to '+t.name+' is finished. The journey that took '+walk(t)+' days on foot now takes '+hours(t)+'.')}
+function railDone(){const t=S.towns.find(t=>byLand(t)&&!t.rail);if(!t)return;const first=!S.towns.some(t=>t.rail);t.rail=1;(first?turning:great)((first?'The first train leaves. ':'')+'The railway to '+t.name+' is finished. The journey that took '+walk(t)+' days on foot now takes '+hours(t)+'.')}
 const hours=t=>{const h=Math.max(1,Math.round(wayTo(t).far*6371/38));return h===1?'an hour':h+' hours'};
