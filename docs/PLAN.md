@@ -75,7 +75,7 @@ Nazareth (`js/nazareth.js`, asked for by the owner on 23 December 2026: "why can
 - It is on the globe and in the World tab, and one walks there like to any other town, about four days by road.
 - A small village on a hillside: stone houses with flat roofs, a spring, terraces with olive trees, a threshing floor, fields and sheep. It stays a village through all the ages.
 - Ordinary people live there. Jesus, Mary and Joseph are never among them, nobody speaks of them, and no house is marked as theirs. He is seen only in the painted scenes.
-- While you are in the village, a button "Watch his home" opens one more painted scene, asked for by the owner on 24 December 2026: the child in the yard with Joseph at his bench and Mary spinning. It is silent, the world does not stop for it, and it is not one of the fifteen. Its words are under "The words of the scenes".
+- While you are in the village, a button "Watch his home" opens one more painted scene, asked for by the owner on 23 December 2026: the child in the yard with Joseph at his bench and Mary spinning. It is silent, the world does not stop for it, and it is not one of the fifteen. Its words are under "The words of the scenes".
 - Someone who looks for Jesus, Mary or Joseph under "Pick a person" reads: Jesus, Mary and Joseph are seen only in the painted scenes. In Nazareth the button stands there too.
 - It takes no part in kingdoms, wars, trade, the counts of people or the newspaper, and the AI is never told of it.
 
