@@ -42,7 +42,7 @@ function loseMore(t,part){const o=t||S,n=Math.round((o.more||0)*part);o.more=(o.
 
 /* ---------- a war reaches a town ----------
    Called after a battle: r has lost it, x has won. */
-function raid(r,x,w){if((w.hit||0)>1||spared()||R()>=.2)return;const l=lands(r).filter(p=>!woeOf(p?townById(p):null)&&adultsIn(p).length>24&&(p||S.built.home>5));if(!l.length)return;
+function raid(r,x,w){if((w.hit||0)>1||spared()||R()>=.2)return;const l=lands(r).filter(p=>!woeOf(p?townById(p):null)&&!quietAt(p?townById(p):null)&&adultsIn(p).length>24&&(p||S.built.home>5));if(!l.length)return;
   const id=pickOne(l),t=id?townById(id):null,wall=!id&&S.built.castle?.55:1,pop=folkOf(t).length;w.hit=(w.hit||0)+1;
   const names=lose(t,Math.round(pop*(.02+R()*.04)*wall),'the war'),dead=names.length+loseMore(t,(.01+R()*.02)*wall),part=(.28+R()*.27)*wall;
   if(!t){for(const n in S.store)S.store[n].g*=1-(.3+R()*.25)*wall;for(const k in S.goods)S.goods[k]*=1-.4*wall}
@@ -65,8 +65,8 @@ function illMonth(t){const w=t.woe;w.ill--;const names=lose(t,Math.min(Math.roun
   if(t.road&&!S.plague&&S.day-S.ill>3*365&&!spared()&&R()<(learnt('sickness')?.1:.2))breakOut(S.people.filter(p=>p.alive),t.name,w.n);
   if(w.ill)return;delete w.ill;delete w.part;strike(t,'sickness',{n:w.n,part:Math.min(.4,w.dead/Math.max(1,cityOf(t)+w.dead)*1.1)});if(t.road)great('The sickness in '+t.name+' is over. '+people(w.dead)+' died there, and many houses stand empty.')}
 /* it may begin anywhere, and it travels by road */
-function sickRoads(){const q=S.plague;if(q&&q.big&&!spared()){for(const t of S.towns)if(!t.woe&&t.road&&t.folk.length>24&&R()<(q.shut?.05:.28)&&!(q.been||[]).includes(t.id)){(q.been=q.been||[]).push(t.id);fallsIll(t,q.k,true);return}}
-  for(const t of S.towns)if(!t.woe&&t.folk.length>50&&S.day-S.grim>CALM&&R()<GREAT()/(12*300)&&!spared()){S.grim=S.day;fallsIll(t,pickOne(SICKNESS),false);return}}
+function sickRoads(){const q=S.plague;if(q&&q.big&&!spared()){for(const t of S.towns)if(!t.woe&&!quietAt(t)&&t.road&&t.folk.length>24&&R()<(q.shut?.05:.28)&&!(q.been||[]).includes(t.id)){(q.been=q.been||[]).push(t.id);fallsIll(t,q.k,true);return}}
+  for(const t of S.towns)if(!t.woe&&!quietAt(t)&&t.folk.length>50&&S.day-S.grim>CALM&&R()<GREAT()/(12*300)&&!spared()){S.grim=S.day;fallsIll(t,pickOne(SICKNESS),false);return}}
 /* called when a sickness in the valley is over */
 function afterSickness(q,live){const pop=live.length+q.dead;if(q.shut)note('The roads are open again.');if(q.dead<(q.big?Math.max(4,pop*.04):Math.max(8,pop*.09))||spared())return;const far=q.big?loseMore(null,Math.min(.2,q.dead/pop*.7)):0;
   strike(null,'sickness',{n:q.k,dead:q.dead+far,pop,part:Math.min(.4,q.dead/pop*1.3),names:S.people.filter(p=>!p.alive&&p.had===q.id).map(p=>p.name)});

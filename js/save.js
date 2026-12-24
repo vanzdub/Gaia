@@ -14,6 +14,16 @@ async function readWorld(){
     const s=await db.doc('world/main').get();canSave=!(s.metadata&&s.metadata.fromCache&&!s.exists);
     return s.exists?JSON.parse(await unsqueeze(s.data())):null}
   catch(e){saveMsg='The saved world could not be read, so this visit will not save.';canSave=false;return null}}
+/* The copies a what-if goes back to (js/will.js): twelve places, used again and again, each a document of its own beside the world. They are written after the world, one by one,
+   and only the newest for each place. A copy that could not be kept is simply missing: the page says so, and the world itself is never at risk. */
+const Past={new:new Map(),have:new Map(),busy:false,name:i=>'world/past'+i};
+keepPast=(slot,name,text)=>{Past.have.delete(slot);Past.new.set(slot,{name,text})};
+async function writePast(){if(Past.busy||!db||!canSave||!Past.new.size)return;Past.busy=true;
+  for(const[i,p]of[...Past.new]){try{const v={name:p.name,...await squeeze(p.text)};if(db===localBox)localStorage.setItem('gaia-past'+i,JSON.stringify(v));else await db.doc(Past.name(i)).set(v)}catch(e){}
+    if(Past.new.get(i)===p){Past.new.delete(i);Past.have.set(i,p)}}
+  /* a few stay in memory, so that the last ones open at once */while(Past.have.size>3)Past.have.delete(Past.have.keys().next().value);Past.busy=false}
+async function readPast(slot,name){const p=Past.new.get(slot)||Past.have.get(slot);if(p&&p.name===name)return p.text;if(!db)return null;
+  try{let v;if(db===localBox)v=JSON.parse(localStorage.getItem('gaia-past'+slot)||'null');else{const s=await db.doc(Past.name(slot)).get();v=s.exists?s.data():null}return v&&v.name===name?await unsqueeze(v):null}catch(e){return null}}
 async function writeWorld(force){
   if(!db||!S||saving||!canSave||(!dirty&&!force))return;saving=true;dirty=false;S.last=Date.now();S.live=speed>0;
   try{const j=JSON.stringify(S);await db.doc('world/main').set(db===localBox?{json:j}:await squeeze(j));saveMsg='World saved.'}

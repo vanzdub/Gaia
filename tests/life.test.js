@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + read('will.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -123,7 +123,7 @@ check(use.text.join() === 'about 1 thought every 3 hours,about 20 thoughts an ho
 check(use.off.every(t => t === 'no thoughts') && use.offText.includes('off') && use.none === '0 thoughts used this visit.', 'with minds turned off nothing is used');
 const c = run(`{S=repair(JSON.parse(${JSON.stringify(w.text)}));const evening=()=>dateText(S.day)+' '+S.hr%24,out={};
 S.star.pick='hold';let y=0;while(!ready()&&y++<40)advance(365);out.ready=ready();out.waited=Math.round(S.day/365);
-/* each sign is needed */const all=JSON.stringify(S),need=f=>{S=JSON.parse(all);f();const r=ready()||callBirth();S=JSON.parse(all);sum={};return!r};
+/* each sign is needed */const all=out.before=JSON.stringify(S),need=f=>{S=JSON.parse(all);f();const r=ready()||callBirth();S=JSON.parse(all);sum={};return!r};
 out.needs=[()=>{S.town=0},()=>{S.towns.length=1},()=>{for(const t of S.towns)t.road=0},()=>{S.know=S.know.filter(k=>k!=='writing')},()=>{S.leader=0},()=>{S.promise.d=S.day-74*365},()=>{S.promise=null}].map(need);
 /* left alone, but not ready */out.early=[()=>{S.know=S.know.filter(k=>k!=='writing')},()=>{S.promise.d=S.day-60*365}].some(f=>{S=JSON.parse(all);sum={};f();S.star.pick='let';advance(370);return S.star.on||S.star.born});S=JSON.parse(all);sum={};
 /* held back */advance(800);out.held=!S.star.on&&!S.star.born;
@@ -357,6 +357,53 @@ check(y.great > .06 && y.great < .4 && !y.never, 'a great sickness is grave, and
 check(y.spared && y.quiet, 'no great blow falls while the life of Christ is being told');
 check(y.old, 'an older world gets all of this');
 check(!/undefined|NaN|null/.test(y.texts) && !/Jesus|Christ|Mary|Joseph|Nazareth/.test(y.texts.split('\n').filter(t => /houses?|sickness|itself again|stone for|sends/.test(t)).join('\n')), 'its words have no holes in them, and say nothing about Jesus');
+console.log('From above: powers, dreams, moods and what-ifs');
+const above = run(`{const T=${JSON.stringify(c.before)},LT=${JSON.stringify(l.text)},n0=note,texts=[],copies=new Map();note=function(t,ai){n0(t,ai);if(!trying)texts.push(t)};
+const fresh=(t=T)=>{S=repair(JSON.parse(t));sum={};S.star.pick='hold';S.fx={};S.plague=null;S.war=null;S.sky.next=S.day+9e4;S.ill=S.grim=S.day;copies.clear()},out={},b=t=>beliefIn(t);keepPast=(i,n,t)=>copies.set(i,{n,t});
+/* a power costs belief where it is sent, and only there; what people think of the news, the promise and the signs stay as they are */
+const holyBits=()=>JSON.stringify([S.star,S.life,S.promise,signs().map(s=>s[1]),[...S.people,...S.towns.flatMap(t=>t.folk)].map(p=>[p.word,p.rise])]);
+fresh(LT);out.cost=out.kept=out.works=true;for(const k of GENTLE){fresh(LT);for(const p of S.people)if(p.bel>=0)p.bel=Math.max(p.bel,20);if(k==='heal')for(const p of alive().slice(0,20))p.cond['a fever']=9;const was=b(null),other=S.towns.map(b).join(),h=holyBits(),food=kcalStored();if(!usePower(k)||Math.abs(was-POWER[k][1]-b(null))>.01||S.towns.map(b).join()!==other)out.cost=false;if(holyBits()!==h)out.kept=false;
+  if(!({rain:S.fx.rain,harvest:S.fx.harvest,quiet:S.fx.quiet,heal:!alive().some(p=>Object.keys(p.cond).length),gift:kcalStored()>food}[k]))out.works=false}
+fresh(LT);{const t=S.towns[0],was=b(null),tb=b(t);out.town=!!usePower('harvest',t.id)&&b(null)===was&&b(t)<tb&&blessed(t,'harvest')&&!S.fx.harvest&&!usePower('rain',t.id)}
+fresh(LT);for(const p of S.people)p.bel=Math.min(p.bel,14);out.poor=!usePower('quiet')&&!!cannot('quiet',null);S.star.on=1;out.waits=Object.keys(POWER).every(k=>!usePower(k))&&!sendDream(alive().filter(adult)[0].id,'build');
+newWorld();out.free=priceOf('gift',null)===0&&!!usePower('gift');
+/* harvest: the same work brings home more */fresh(LT);{const a=offer('farm').budget;S.fx.harvest=9;sum={};out.more=offer('farm').budget/a}
+/* quiet: no war, no sickness, no storm */fresh(LT);S.fx.quiet=90;breakOut(alive());S.know.push('crown');out.quiet=!S.plague&&!copies.size;
+/* dreams: the more they believe, the more they listen, and nobody is made to */
+const ask1=bel=>{let y=0;for(let i=0;i<300;i++){S.will.dreams=[];const p=alive().filter(p=>adult(p)&&!p.away&&p.id!==S.leader)[i%20];p.bel=bel;p.health=90;sendDream(p.id,'build');waking();if(S.will.dreams[0]&&S.will.dreams[0].yes)y++}return y/300};fresh(LT);keepPast=null;out.low=ask1(5);out.high=ask1(95);
+{S.will.dreams=[];const p=alive().filter(p=>adult(p)&&!p.away&&p.age<50*365&&p.id!==S.leader)[0];S.will.dreams.push({id:p.id,k:'explore',d:S.day,yes:null,until:0});decide(S.will.dreams[0],p,true);advance(3);out.follows=p.plan==='explore'&&(planOf(p)==='explore'||tally().food<tally().n*4400);out.again=!sendDream(p.id,'build');advance(40);out.fades=!dreaming(p)&&storyOf(p.id).some(x=>x[2].includes('followed it'));out.child=!sendDream((alive().find(p=>!adult(p))||{}).id,'build')}
+{fresh(LT);const l=byId(S.leader);if(l&&l.alive){S.realms=[];S.realm=0;const m=newRealm(0),o=newRealm(S.towns[0].id);S.war={a:m.id,b:o.id,d:S.day,end:S.day+999,won:0,lost:3,why:QUARREL[0]};S.will.dreams=[{id:l.id,k:'peace',d:S.day,yes:null,until:0}];const w=moodOf(null).v;decide(S.will.dreams[0],l,true);out.peace=!S.war&&moodOf(null).v>=w}else out.peace=true}
+/* moods */fresh(LT);{const f=feelings();out.moods=f.length===S.towns.length+1&&f.every(x=>x.v>=0&&x.v<=100&&x.word&&x.faith>=0)&&!f.some(x=>x.name==='Nazareth');const t=S.towns[0],v=moodOf(t).v;strike(t,'war',{dead:3,part:.4});out.sad=moodOf(t).v<v&&moodOf(t).why.some(x=>x.includes('the war'));for(const k in S.store)S.store[k].g=0;sum={};out.hungry=moodOf(null).why.includes('hunger')}
+/* a what-if: ten years on a copy. Not one letter of the real world changes, nor the clock, nor the news line. */
+keepPast=(i,n,t)=>copies.set(i,{n,t});fresh(LT);speed=60;usePower('harvest');const q=S.will.turns[S.will.turns.length-1];advance(365*2);const real=JSON.stringify(S),so=S,u=urgent,f0=lastFind,line=texts.length,calls=[],sp=setSpeed;setSpeed=v=>calls.push(v);
+const play=(q,c)=>{const p=copies.get(q.slot);if(!p||p.n!==pastName(q))return null;const W=whatIf(p.t,q,c);let g=0;while(W.step(5)&&g++<1e5)if(S!==so)out.leak=1;return W};
+const t0=performance.now(),W=play(q,'not');out.ms=performance.now()-t0;out.same=JSON.stringify(S)===real&&S===so&&urgent===u&&lastFind===f0&&texts.length===line&&!trying&&!out.leak;out.long=W.marks.length===SPAN+1&&!W.why;out.track=q.real.length===5;out.start=JSON.stringify(q.real[0])===JSON.stringify(W.marks[0]);
+out.options=q.o.every(o=>{const W=play(q,o[0]);return W&&W.marks.length>5})&&JSON.stringify(S)===real;
+/* it cannot go wrong quietly either: an error inside still puts the real world back */const badly=whatIf(copies.get(q.slot).t,q,'not'),adv=advance;advance=()=>{throw 1};try{badly.step(1)}catch(e){}advance=adv;out.safe=S===so&&!trying;setSpeed=sp;
+/* before the birth: it stops ahead of it, and tells nothing of it */
+fresh(T);S.star.pick='let';copies.clear();usePower('rain');{const q=S.will.turns[S.will.turns.length-1],W=play(q,'not');out.holy=W.why==='holy'&&!W.told.some(x=>BIRTH.some(b=>x[1].includes(b.t))||NOTYET.test(x[1])||/promise/i.test(x[1]));out.unborn=!S.star.born;
+ /* and when the real world has seen it since, the days that remain are the only ones played */S.star.born=q.d+100;out.near=whatIf(copies.get(q.slot).t,q,'not').done;S.star.born=0}
+/* every kind of turning point can be played */
+const kinds=(f,n)=>{fresh(LT);copies.clear();S.will.turns=[];f();const q=S.will.turns.find(q=>q.k===n);return !!q&&q.o.every(o=>{const W=play(q,o[0]);return W&&W.done&&W.marks.length>1})};
+out.kinds=[kinds(()=>breakOut(alive(),'',1),'sick'),kinds(()=>{for(let i=0;i<50&&!S.will.turns.length;i++){S.realms=[];S.leader=0;elect(alive())}},'leader'),kinds(()=>{const p=alive().filter(p=>adult(p)&&!p.away)[0];sendDream(p.id,'build');waking()},'dream'),
+ kinds(()=>{if(!S.realms.length||S.realms.length<2){S.realms=[];newRealm(0);for(const t of S.towns)newRealm(t.id)}for(let i=0;i<4000&&!S.will.turns.length;i++)crowns()},'war'),kinds(()=>{while(seasonOf(S.day)!==1)S.day++;S.sky.next=0;for(let i=0;i<60000&&!S.will.turns.length;i++){S.fx={};weather(alive())}},'dry')].join();
+/* the list stays short, reaches back, and no two share a place */fresh(LT);S.will.turns=[];const d0=S.day;for(let i=0;i<60;i++){S.day+=400;crossroads('power','x',[['not','y']],0)}const ds=S.will.turns.map(q=>q.d);out.list=ds.length===TURNS&&new Set(S.will.turns.map(q=>q.slot)).size===TURNS&&ds[0]<d0+400*20&&ds[TURNS-1]===S.day;
+/* an older world */{const o=JSON.parse(LT);delete o.will;const r=repair(o);out.old=Array.isArray(r.will.turns)&&r.will.last===null&&JSON.stringify(repair(JSON.parse(JSON.stringify(r))))===JSON.stringify(r)}
+keepPast=null;note=n0;out.texts=texts.join('\\n');out}`);
+console.log('  ' + Math.round(above.low * 100) + ' of 100 who hardly pray follow a dream, and ' + Math.round(above.high * 100) + ' of 100 who pray often. Ten years of what-if take ' + (above.ms / 1000).toFixed(1) + ' seconds.');
+check(above.cost && above.works && above.town, 'each gentle power works and costs belief, in the place it is sent to and nowhere else');
+check(above.kept, 'no power changes the star, the life of Christ, the promise, the signs, or who believes the news');
+check(above.poor && above.free && above.waits, 'without enough belief a power stays shut, before the first prayer it is free, and none works while the world waits');
+check(above.more > 1.2 && above.quiet, 'a good harvest brings more food, and a quiet season keeps sickness away');
+check(above.low > .1 && above.high < .95 && above.high > above.low + .25, 'nobody is made to follow a dream, but those who believe listen more');
+check(above.follows && above.again && above.fades && above.child && above.peace, 'a dream lasts a month, comes once, goes into their story, is not for children, and can end a war');
+check(above.moods && above.sad && above.hungry, 'every town has a mood with a reason, Nazareth is left out, and trouble can be seen in it');
+check(above.same && above.safe, 'a what-if does not change one letter of the real world, even when it breaks off');
+check(above.long && above.track && above.start && above.options, 'a what-if runs ten years from the same start, beside what really happened');
+check(above.holy && above.unborn && above.near, 'a what-if stops before the birth and the life of Christ, and tells nothing of them');
+check(above.kinds === 'true,true,true,true,true', 'a sickness, a leader, a dream, a war and a dry summer can all be tried another way (' + above.kinds + ')');
+check(above.list && above.old, 'the list of moments stays short and reaches far back, and an older world opens');
+check(!/undefined|NaN|null|\ban? (undefined)/.test(above.texts) && !run('NOTYET').test(above.texts.split('\n').filter(t => /dream|season|fevers|grows as/.test(t)).join('\n')), 'the new words have no holes in them, and say nothing about Jesus');
 (async () => {
   run(`S=repair(JSON.parse(${JSON.stringify(c.text)}));sum={};speed=1;lastAI=0;busy=false`);
   await run('think()');

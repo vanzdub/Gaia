@@ -32,7 +32,7 @@ for(const p of live){if(!adult(p))continue;
 const plan=todo(p);
 if(FOODWORK.includes(plan)){if(R()<.004)ill(p,R()<.25?'a broken bone':'a deep cut',R()<.25?50:12)}
 /* more people do not mean faster ideas: past six adults the chance is shared out, and late ideas often come to nothing */
-const odds=({experiment:.035,explore:.015,build:.012,craft:.012}[plan]||.004)*(S.rule==='learning'?1.5:1)*Math.min(1,6/T.adults);
+const odds=({experiment:.035,explore:.015,build:.012,craft:.012}[plan]||.004)*(S.rule==='learning'?1.5:1)*(dreaming(p)?2:1)*Math.min(1,6/T.adults);
 const find=k=>{S.know.push(k[0]);p.deeds++;happened(p,'d',k[1]);urgent=true;if(k[0]==='farming')b.field=Math.max(b.field,1);great(p.name+' discovers something new: '+k[1].toLowerCase()+'.');learned(k[0],p)};
 if(R()<odds*(fx.sign?2:1)){const open=KNOW.filter(k=>!has(k[0])&&k[2].every(has));if(open.length){const k=open[Math.floor(R()*open.length)];if(R()<1/(k[3]||1))find(k)}}
 /* whoever sleeps in the open thinks about little else: stone tools and the first hut come within months, not years */
@@ -51,7 +51,7 @@ for(const c in p.cond){hurt(({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food poi
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));mark(S.day);
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();mark(S.day);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -123,7 +123,7 @@ function elect(live){const a=live.filter(p=>p.alive&&adult(p));if(a.length<5)ret
   const last=byId(S.leader),heir=crowned();
   const worth=p=>(heir&&last&&p.par.includes(last.id)?60+p.age/3650:0)+p.deeds*4+Math.min(p.age/365,50)/5+({healer:3,trader:2}[p.job]||0)+(p.id===S.leader?(S.trust-50)/8:0),run=a.filter(p=>p.age>22*365&&p.age<72*365&&p.health>40).sort((x,y)=>worth(y)-worth(x)).slice(0,4);if(!run.length)return;
   const votes=run.map(()=>0);for(const v of a){let best=0,top=-1e9;run.forEach((p,i)=>{const s=worth(p)+(p===v?5:kin(p,v)||p.mate===v.id?6:0)+R()*12;if(s>top){top=s;best=i}});votes[best]++}
-  const i=votes.indexOf(Math.max(...votes)),p=run[i],same=p.id===S.leader;S.leader=p.id;S.since=S.day;S.trust=same?Math.max(50,S.trust):60;urgent=true;if(crowned()){great(p.name+' is crowned '+(p.sex==='f'?'queen':'king')+' of '+realmName(realmOf(S.realm))+'.');return}great('The people gather and '+(same?'keep ':'choose ')+p.name+(same?' as their leader, ':' to lead them, ')+votes[i]+' voices of '+a.length+'.')}
+  const i=votes.indexOf(Math.max(...votes)),p=run[i],same=p.id===S.leader;if(!same&&!crowned()&&run.length>1){const q=run[votes.map((v,j)=>[j===i?-1:v,j]).sort((a,b)=>b[0]-a[0])[0][1]];crossroads('leader',p.name+' was chosen to lead',[[String(q.id),q.name+' is chosen instead']])}S.leader=p.id;S.since=S.day;S.trust=same?Math.max(50,S.trust):60;urgent=true;if(crowned()){great(p.name+' is crowned '+(p.sex==='f'?'queen':'king')+' of '+realmName(realmOf(S.realm))+'.');return}great('The people gather and '+(same?'keep ':'choose ')+p.name+(same?' as their leader, ':' to lead them, ')+votes[i]+' voices of '+a.length+'.')}
 function lead(live){const l=byId(S.leader),days=foodDays();S.trust=clamp(S.trust+(days>10?.03:-.4),0,100);
   if(!l||!l.alive||!crowned()&&(S.day-S.since>=5*365||S.trust<20&&S.day-S.since>90)){elect(live);if(!(byId(S.leader)||{}).alive)S.leader=0}
   if(S.leader&&S.day%30===0&&S.day>=S.mindRule+60)setRule(ownRule(live,days));
@@ -291,10 +291,11 @@ function moveOut(who,t){for(const p of who)sellUp(p);const gone=new Set(who);S.p
 function moveIn(who,t){for(const p of who){const r=tie(p);r.at=0;happened(p,'v',S.place||'the valley')}const gone=new Set(who);t.folk=t.folk.filter(p=>!gone.has(p));sum={};S.month.moved+=who.length;
   for(const p of who)S.people.push({...person(p.sex,p.age,p.name,p.par),...p,w:p.age>16*365?p.sex==='f'?60:70:3.4+p.age/365*3.4,tales:p.age>8*365?S.tales.map(x=>x.id):[]})}
 /* the valley is full: some young families go and begin a town of their own */
-function settle(){const live=S.people.filter(p=>p.alive);if(S.towns.length>=TOWNS||live.length<FULL||foodDays()<10||S.day-Math.max(0,...S.towns.map(t=>t.d))<6*365||R()>=.004)return;
+function settle(){const live=S.people.filter(p=>p.alive);if(putOff('town')||S.towns.length>=TOWNS||live.length<FULL||foodDays()<10||S.day-Math.max(0,...S.towns.map(t=>t.d))<6*365||R()>=.004)return;
   const go=[],heads=live.filter(p=>p.sex==='f'&&p.mate&&p.age>19*365&&p.age<38*365).sort(()=>R()-.5);let lead=null;
   for(const w of heads){const h=household(w,live);if(h.some(p=>p.id===S.leader||go.includes(p)))continue;lead=lead||(R()<.5?w:byId(w.mate));go.push(...h);if(go.length>=30)break}
   if(go.length<16)return;
+  crossroads('town','Families left to begin a new town',[['not','Everyone stays in the valley']]);
   if(!S.place){S.place=placeNew();note('Now that there will be two towns, the first one needs a name. The people call it '+S.place+'.')}
   const t={id:S.nid++,name:placeNew(),...findPlace(),d:S.day,by:lead.name,lead:lead.id,folk:[],road:0,more:0,rail:0,tales:[],shrine:0,keeper:'',creed:S.creed&&R()<.3?pickOne(Object.keys(CREED)):S.creed,promise:S.promise?1:0,mark:50,woe:null};
   for(const n in S.store)S.store[n].g*=1-go.length/live.length*.5;
@@ -302,7 +303,7 @@ function settle(){const live=S.people.filter(p=>p.alive);if(S.towns.length>=TOWN
 function roadDone(){const t=S.towns.find(t=>!t.road);if(!t)return;t.road=1;if(S.promise)t.promise=1;great('The road to '+t.name+' is finished. The walk now takes '+walk(t)+' days, and news, goods and people can follow it.')}
 /* a month in another town: birthdays, deaths, weddings and births, by the same family rules as the valley */
 function townMonth(t){const by=new Map(t.folk.map(p=>[p.id,p])),dead=new Set(),room=clamp((TOWNCAP-t.folk.length)/60,0,1)*(t.woe&&!t.woe.ill&&t.folk.length<t.woe.pop*.9?1.35:1),news=x=>{if(t.road||has('trade')&&R()<.4)note('Word from '+t.name+': '+x)};
-  for(const p of t.folk){p.age+=30;const y=p.age/365;if(R()<(y<5?.002:.0007)+(y>55?.006*(y-54):0)){dead.add(p);S.census.died++;const m=by.get(p.mate);if(m)m.mate=0}}
+  for(const p of t.folk){p.age+=30;const y=p.age/365;if(R()<((y<5?.002:.0007)+(y>55?.006*(y-54):0))*(blessed(t,'harvest')||blessed(t,'heal')?.6:1)){dead.add(p);S.census.died++;const m=by.get(p.mate);if(m)m.mate=0}}
   t.folk=t.folk.filter(p=>!dead.has(p));const alone=t.folk.filter(p=>!p.mate&&p.age>=18*365);
   for(const w of alone)if(w.sex==='f'&&!w.mate&&R()<.45){const m=alone.find(q=>!q.mate&&fit(w,q));if(m)pair(w,m)}
   const last=new Map();for(const c of t.folk)if(c.par.length)last.set(c.par[0],Math.min(c.age,last.get(c.par[0])??1e9));
@@ -349,7 +350,7 @@ const WILD=Object.keys(FOOD).filter(n=>!['Salmon','Venison','Wheat','Goat milk',
 /* what this hour offers to each kind of work: which foods, and how generous the land is */
 function offer(plan){const T=tally();if(T.land[plan])return T.land[plan];const fx=S.fx,season=seasonOf(S.day);
   const list=(plan==='fish'?['Salmon']:plan==='hunt'?['Venison']:plan==='farm'?['Wheat','Wheat','Goat milk','Goat meat']:[...WILD,'Wheat']).filter(n=>FOOD[n][4][season]>0&&(!FOOD[n][5]||has(FOOD[n][5])));
-  const grow=(fx.drought?(S.built.well&&plan==='farm'?.6:.35):1)*(fx.rain?1.3:1)*(fx.storm?.4:1);
+  const grow=(fx.drought?(S.built.well&&plan==='farm'?.6:.35):1)*(fx.rain?1.3:1)*(fx.storm?.4:1)*(fx.harvest&&plan!=='hunt'?1.35:1);
   return T.land[plan]={season,list,budget:(has('tools')?9000:7000)*(1+.25*toolCover())*grow*share(plan)*(plan==='farm'?(S.built.mill?1.5:1.3)*(has('farm')?1.35:1)*fieldLuck():plan==='hunt'?1+.05*edgeOf():1)*(season===3?.6:1)}}
 function forage(p){const plan=todo(p);if(!FOODWORK.includes(plan))return;const o=offer(plan),list=o.list;if(!list.length)return;
   const skill=(p.health/100)*(p.cond['a broken bone']?.2:1)*(p.cond['a fever']?.4:1),n=plan==='gather'&&has('farming')&&R()<.25?'Wheat':list[Math.floor(R()*list.length)],f=FOOD[n];
@@ -360,7 +361,7 @@ function meal(p){const need=(adult(p)?(p.sex==='f'?2100:2500)+(p.preg?300:0):600
     if(n==='Mushrooms'&&!has('herbs')&&R()<.004)ill(p,'food poisoning',5);if((n==='Venison'||n==='Salmon')&&!has('cooking')&&R()<.0035)ill(p,'a stomach infection',7)}
   /* trains bring fruit from warmer places, in every season */if(S.built.rail){e.v+=5;got+=15}
   e.k+=got}
-function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();dirty=true;const live=S.people.filter(p=>p.alive),nap=asleep(h);
+function hourTick(){S.hr++;const h=S.hr%24;if(h===0)tick();waking();dirty=true;const live=S.people.filter(p=>p.alive),nap=asleep(h);
   if(MEAL.includes(h))for(const p of live.slice().sort((a,b)=>a.age-b.age))meal(p);
   if(nap){for(const p of live)p.energy=Math.min(100,p.energy+9)}
   else{const drink=(h%3===1?(S.fx.drought&&!S.built.well?8:12):0)-3,work=WORK(h);for(const p of live){if(work&&adult(p))forage(p);
@@ -391,7 +392,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
     for(const p of live){if(p.preg){const dad=s.people.find(q=>q.id===p.dad);p.line=dad?dad.par:[];wed(p.id,p.dad)}}
     for(const p of s.people)if(p.par.length===2)wed(p.par[0],p.par[1])}
   for(const t of s.towns)set(t,{realm:0,more:0,rail:0});
-  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s)}
+  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s)}
   if(!s.life)catchUp(s);
   findNazareth(s);
   if(!s.when){s.when={};const was=S;S=s;
