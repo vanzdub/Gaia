@@ -98,7 +98,7 @@ Land.powerLamps=function(c,L,streets){for(const{p}of streets)for(let i=3;i<p.len
   this.shine.color.setHex(has('sun')?0xdfe9ff:0xffe3b0);
   const m=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(L.flatMap(a=>[a.lx,a.y+4.64,a.lz]),3)),this.shine);m.frustumCulled=false;m.userData.own=1;c.add(m)};
 /* ---- cars ---- */
-Land.carsNow=()=>!has('car')?0:Math.round((has('line')?Math.min(1,.2+Math.ceil(homesWith('car')*10)/8):.06)*(innerWidth<760?20:recent()?60:44));
+Land.carsNow=()=>!has('car')?0:S.guest===NAZ?3:Math.round((has('line')?Math.min(1,.2+Math.ceil(homesWith('car')*10)/8):.06)*(innerWidth<760?20:recent()?60:44));
 const CARCOLOUR=[0x23262b,0x2d4a6b,0x7d2630,0x2f5a45,0x8a7a58,0xb9b4a6,0x5a3b2a,0x20344a,0xc9a24a,0x4b2f45];
 Land.drawCars=function(c,streets){this.autos=null;const n=this.carsNow();if(!n)return;
   /* every way in steps of a metre and a half */
