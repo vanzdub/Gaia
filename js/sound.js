@@ -109,7 +109,7 @@ Sound.frame=function(dt){if(!this.ctx||!this.loud()||!S)return;this.t+=dt;if(thi
   if(night>.7&&!wet&&some('owl',26))this.play('owl',(.06+R()*.06)*low,side(),{echo:.9,gap:9,sec:3});
   if(!Land.away&&Land.goats&&Land.goats.length&&night<.7&&some('sheep',7)){const g=Land.goats[Math.floor(R()*Land.goats.length)].position,e=this.ear(g.x,g.y+.6,g.z,13);this.play('sheep',e.v*.4,e.pan)}
   /* music by the fire on the evenings of the four festivals */
-  if(festToday()&&festHours(h)&&!Land.away&&Land.folk.size>5){const e=this.ear(0,1,0,24);this.play('dance',e.v*.42,e.pan,{echo:.35,gap:6.4,sec:8})}
+  if(festToday()&&festHours(h)&&!Land.away&&Land.place!==NAZ&&Land.folk.size>5){const e=this.ear(0,1,0,24);this.play('dance',e.v*.42,e.pan,{echo:.35,gap:6.4,sec:8})}
   if(storm&&some('thunder',9)){const n=R();this.play('thunder',.25+n*.45,side()*.6,{echo:.7,gap:3.5,sec:7,args:[n]})}
   /* a stroke for every stroke of the arm */
   busy.sort((a,b)=>b[0].v-a[0].v);for(const[e,g]of busy.slice(0,3)){const u=g.userData,n=Math.floor((App.t*6.5+u.id-1.57)/6.283);if(u.struck!==n){u.struck=n;const p=byId(u.id)||{};this.play(p.job==='smith'&&has('iron')?'iron':'wood',e.v*(p.job==='smith'?.3:.5),e.pan,{echo:.35,sec:1})}}

@@ -297,13 +297,20 @@ check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
 console.log('What the AI is told');
 // the last check waits for an answer, so it comes at the end
+/* Nazareth stands in the world from the return home on, and takes no part in anything that is counted, told or sent to the AI */
+{const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};while(S.star.on!==3)advance(30);o.before=!S.naz;tellLife(0);while(S.star.on!==3)advance(30);o.still=!S.naz;const n=worldPop(),t=S.towns.length;tellLife(1);
+  o.there=!!S.naz&&S.naz.name==='Nazareth';o.km=Math.round(wayTo(S.naz).far*6371);o.land=groundAt(S.naz.lat,S.naz.lon)!==-1;o.apart=S.towns.length===t&&worldPop()===n;const at=JSON.stringify(S.naz),w=JSON.parse(JSON.stringify(S));delete w.naz;o.same=JSON.stringify(repair(w).naz)===at&&JSON.stringify(repair(JSON.parse(JSON.stringify(S))).naz)===at;
+  advance(365*3);o.stays=JSON.stringify(S.naz)===at;o;}`);
+check(z.before && z.still && z.there, 'Nazareth appears with the return home, not before');
+check(z.km >= 140 && z.km <= 160 && z.land, 'it lies on dry land, ' + z.km + ' km from the valley');
+check(z.apart && z.same && z.stays, 'it is not counted as a town, and an older saved world gets it in the same place')}
 /* the way to the other towns, from js/travel.js with nothing drawn: true distance, an unbroken road that never runs under water, and the first valley as it always was */
 run(read('land.js').match(/^const n2=.*$/m)[0]+'const PIECE=160,Land={sync(){},stride(){},frame(){}};'+read('travel.js'));
 run(`S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={}`);
 const T = run(`(()=>{const o={steps:0,wet:0,wait:0,off:0,ends:0};const before=[];for(let i=0;i<400;i++){const a=i*2.4,r=i*.48;before.push([Math.cos(a)*r,Math.sin(a)*r])}const flat=before.map(p=>earth(...p));Land.setPlaces();before.forEach((p,i)=>{if(earth(...p)!==flat[i])o.off++});
-  for(const w of Ways){const t=S.towns.find(t=>t.id===w.id),km=wayTo(t).far*6371;if(Math.abs(w.len/1000-km)>km*.02)o.wait++;for(const e of[0,w.len]){const p=alongWay(w,e);if(Math.hypot(p[0]-(e?w.x:0),p[1]-(e?w.z:0))>1)o.ends++}
-    let h=null;for(let s=320;s<w.len-320;s+=s<3000||s>w.len-3000?4:97){const p=alongWay(w,s),y=earth(...p);if(y<1.5)o.wet++;const q=alongWay(w,s+4);if(Math.abs(earth(...q)-y)>.7)o.steps++}}o.ways=Ways.length;o.towns=S.towns.length;return o})()`);
-check(T.ways > 0 && T.ways === T.towns, 'there is a way to every other town');
+  for(const w of Ways){const t=townOf(w.id),km=wayTo(t).far*6371;if(Math.abs(w.len/1000-km)>km*.02)o.wait++;for(const e of[0,w.len]){const p=alongWay(w,e);if(Math.hypot(p[0]-(e?w.x:0),p[1]-(e?w.z:0))>1)o.ends++}
+    let h=null;for(let s=320;s<w.len-320;s+=s<3000||s>w.len-3000?4:97){const p=alongWay(w,s),y=earth(...p);if(y<1.5)o.wet++;const q=alongWay(w,s+4);if(Math.abs(earth(...q)-y)>.7)o.steps++}}o.ways=Ways.length;o.towns=everyPlace().length;return o})()`);
+check(T.ways > 0 && T.ways === T.towns, 'there is a way to every other town and to Nazareth');
 check(!T.wait && !T.ends, 'every way is as long as the true distance, and goes from town to town');
 check(!T.wet, 'no road runs under water');
 check(!T.steps, 'no road has a step or a cliff in it');
@@ -316,7 +323,7 @@ check(!T.off, 'the first valley keeps its shape when a town is founded');
   check(!said.log && !/Jesus/.test(said.thoughts), 'anything it says about him is thrown away');
   run(`S=repair(JSON.parse(${JSON.stringify(l.text)}));sum={};speed=1;lastAI=0;busy=false;sent=''`);
   await run('think()');
-  check(globalThis.sent && !run('LIFE').some(b => sent.includes(b.t)) && !l.words.some(t => sent.includes(t)) && !/crucif|risen|church|bapti|Timkat|Fasika/i.test(sent.split('World: ')[1]) && !/Jesus/.test(run('S.log[0].ai?S.log[0].t:""') + run('S.people.map(p=>p.thought).join(" ")')), 'nothing about his life, the cross or the resurrection is sent to it either');
+  check(globalThis.sent && !run('LIFE').some(b => sent.includes(b.t)) && !l.words.some(t => sent.includes(t)) && !/crucif|risen|church|bapti|Timkat|Fasika|Nazareth/i.test(sent.split('World: ')[1]) && !/Jesus/.test(run('S.log[0].ai?S.log[0].t:""') + run('S.people.map(p=>p.thought).join(" ")')), 'nothing about his life, the cross or the resurrection is sent to it either');
   if(process.env.SHOW)console.log(sent);
   console.log(bad ? 'FAILED' : 'OK'); process.exit(bad ? 1 : 0);
 })();

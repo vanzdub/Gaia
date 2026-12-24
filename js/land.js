@@ -69,8 +69,8 @@ Land.build=function(keep){if(!keep){Org.x=Org.z=0;this.place=0;this.away=false;t
   const spots=(n,rmin,rmax,ok)=>{const o=[];for(let i=0;i<n*8&&o.length<n;i++){const a=R()*6.283,r=rmin+(rmax-rmin)*Math.sqrt(R()),x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y>1.3&&ok(x,y,z,r))o.push({x,y:y-.05,z,r:R()*6.28,s:1})}return o};
   const wood=(x,z)=>f2(x+400,z,.02,3);
   const view=(x,z)=>!(z<0&&Math.abs(x)<9-z*.35)&&!(z>0&&z<40&&Math.abs(x-z*.5)<9);
-  scatter(oak,mat({},'leaf'),spots(170,15,190,(x,y,z,r)=>wood(x,z)>.49&&y<26&&(r>75||view(x,z))).map(o=>({...o,s:1+R()*.9})),true,2.4);
-  scatter(pine,mat({},'leaf'),spots(900,26,430,(x,y,z,r)=>Math.max(Math.abs(x),Math.abs(z))<CORE&&wood(z,x)>.45&&y<74&&(r>75||view(x,z))).map(o=>({...o,s:.9+R()*1.3,h:.9+R()*.4})),true,2);
+  const naz=S.guest===NAZ;scatter(naz?SHAPE.olive():oak,mat({},'leaf'),naz?this.plots.olives.map(o=>({...o,y:ground(o.x,o.z)-.05})):spots(170,15,190,(x,y,z,r)=>wood(x,z)>.49&&y<26&&(r>75||view(x,z))).map(o=>({...o,s:1+R()*.9})),true,2.4);
+  scatter(pine,mat({},'leaf'),spots(naz?260:900,naz?150:26,430,(x,y,z,r)=>Math.max(Math.abs(x),Math.abs(z))<CORE&&wood(z,x)>.45&&y<74&&(r>75||view(x,z))).map(o=>({...o,s:.9+R()*1.3,h:.9+R()*.4})),true,2);
   const rg=new THREE.IcosahedronGeometry(.5,1),rp=rg.attributes.position;for(let i=0;i<rp.count;i++){const a=rp.getX(i),b=rp.getY(i),c=rp.getZ(i),k=.75+noise(a*3+9,b*3+9,c*3+9)*.6;rp.setXYZ(i,a*k*1.3,b*k*.8,c*k)}rg.computeVertexNormals();
   const stone=join([[rg,0x8b857a]]);scatter(stone,mat({},'rock'),spots(260,7,220,()=>true).map(o=>({...o,s:.4+Math.pow(R(),4)*4})),true,1.6);
   const berry=[];for(let i=0;i<22;i++){const a=i*2.4,r=.62;berry.push([new THREE.SphereGeometry(.055,6,5).translate(Math.cos(a)*r*Math.cos(i*.13-.4),.55+Math.sin(i*.6)*.35,Math.sin(a)*r),0x3d4b9a])}
@@ -78,7 +78,7 @@ Land.build=function(keep){if(!keep){Org.x=Org.z=0;this.place=0;this.away=false;t
   /* grass */
   const bl=[],bn=[],bc=[];for(let j=0;j<3;j++){const a=j*2.1,cx=Math.cos(a),sx=Math.sin(a),L=j*.12,q=[[-.022,0],[.022,0],[-.014,.26],[.022,0],[.014,.26],[-.014,.26],[-.014,.26],[.014,.26],[.03,.52-L]];for(const[x,y]of q){bl.push(x*cx+cx*j*.05,y,x*sx+sx*.08+y*y*.35*sx);bn.push(0,1,0);const s=.5+y*1.25;bc.push(s,s,s*.92)}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bl,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(bn,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));
-  const gn=innerWidth<700?14000:42000,gl=[];for(let i=0;i<gn;i++){const a=R()*6.283,r=1.8+Math.pow(R(),.72)*62,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.35)continue;const v=f2(x,z,.03,3),t=sstep(2,4.5,r+(v-.5)*3);if(R()>t)continue;gl.push({x,y:y-.03,z,r:R()*6.28,s:.55+R()*.75+v*.4,c:C(0x7f9f45).lerp(C(0xb0b257),sstep(.35,.65,v)*.8+R()*.2)})}
+  const gn=innerWidth<700?14000:42000,gl=[];for(let i=0;i<gn;i++){const a=R()*6.283,r=1.8+Math.pow(R(),.72)*62,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.35||naz&&R()<.45)continue;const v=f2(x,z,.03,3),t=sstep(2,4.5,r+(v-.5)*3);if(R()>t)continue;gl.push({x,y:y-.03,z,r:R()*6.28,s:.55+R()*.75+v*.4,c:C(naz?0x9aa055:0x7f9f45).lerp(C(naz?0xc9b674:0xb0b257),sstep(.35,.65,v)*.8+R()*.2)})}
   const bp=mat({side:THREE.DoubleSide},'grass');scatter(bg,bp,gl,false);this.trees={oak,pine,rock:stone,blade:bg,bladePaint:bp};
   const pet=join([[new THREE.OctahedronGeometry(.055,0).translate(0,.36,0),0xffffff],[new THREE.CylinderGeometry(.006,.008,.36,3).translate(0,.18,0),0x66803a]]);
   const fc=[0xf6f1e4,0xf0c64a,0xc98bd0,0xe87f68].map(C);scatter(pet,mat({},'plain'),spots(900,4,55,(x,y,z)=>f2(x+90,z,.05,2)>.52).map(o=>({...o,s:.8+R()*.7,c:fc[Math.floor(n2(o.x,o.z,.08)*3.99)]})),false);
@@ -93,13 +93,13 @@ function plotTown(){const used=[[0,0,6.5]],lane=(x,z,r)=>z<-16&&Math.abs(x-z*.45
   const put=(x,z,r)=>{for(const steep of[.35,.6,1.2])for(let i=0;i<500;i++){const a=i*2.4,d=Math.sqrt(i)*1.7,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(fits(X,Z,r,steep)){used.push([X,Z,r]);return{x:X,z:Z,r}}}return{x,z,r}};
   const home=[],field=[{x:-12.7,z:11,r:6}];
   /* the first twelve huts and the first field keep the places they have always had */
-  for(let i=0;i<12;i++){const a=.5+i*.62+(i>4?.3:0),r=9.5+(i%2)*3.2+(i>5?5:0),x=Math.cos(a)*r,z=Math.sin(a)*r;home.push({x,z,r:2.6});used.push([x,z,2.6])}used.push([-12.7,11,6]);
+  const naz=S.guest===NAZ;for(let i=0;i<12&&!naz;i++){const a=.5+i*.62+(i>4?.3:0),r=9.5+(i%2)*3.2+(i>5?5:0),x=Math.cos(a)*r,z=Math.sin(a)*r;home.push({x,z,r:2.6});used.push([x,z,2.6])}used.push([-12.7,11,6]);
   const P={home,field,well:put(7.5,-3,1.7),market:put(-17,-7,4.6),granary:put(16,-14,2.8),workshop:put(-24,0,4.4),hall:put(22,10,6.6),pen:put(-14,24,4)};
   for(let i=1;i<8;i++)field.push(put(-28-(i%3)*12,14+Math.floor(i/3)*13,5.6));
-  for(let i=12;i<HOMES;i++){const a=i*2.4,r=19+Math.sqrt(i-11)*5;home.push(put(Math.cos(a)*r,Math.sin(a)*r,2.9))}
+  if(naz)home.push(...hillHomes(put));else for(let i=12;i<HOMES;i++){const a=i*2.4,r=19+Math.sqrt(i-11)*5;home.push(put(Math.cos(a)*r,Math.sin(a)*r,2.9))}
   let z=-15;while(z>-95&&ground(-24,z)>.35)z-=.5;P.docks={x:-24,z:z+1.5,r:2,turn:0};
   /* newer buildings take what ground is left, so nothing older moves */
-  P.shrine={...put(-30,-14,5.5),r:3.2};plotLater(P,put,used);P.lean=put(-4,-6,1.7);return P}
+  P.shrine={...put(-30,-14,5.5),r:3.2};plotLater(P,put,used);P.lean=put(-4,-6,1.7);if(S.guest===NAZ)plotNazareth(P,put);return P}
 const box=(w,h,d,x=0,y=0,z=0)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),pole=(r,h,x,y,z)=>new THREE.CylinderGeometry(r,r*1.15,h,6).translate(x,y,z);
 /* a pitched roof with its ridge along z */
 function gable(w,h,d,y,x=0){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(x,y,-d/2)}
@@ -149,17 +149,17 @@ Land.drawTown=function(){const b=S.built,s=S.site,stage=s?Math.min(3,Math.floor(
   if(has('pottery'))for(let i=0;i<4;i++)at(own([[lathe([[0,0],[.14,.02],[.24,.22],[.2,.42],[.12,.5],[.15,.56]]),0xa85f3c]]),2.6+i*.5,2.6+(i%2)*.4);
   /* homes: brick houses take the place of the oldest huts */
   const homes=P.home.slice(0,b.home),busy=s&&stage&&(s.k==='brick'||s.k==='stone')?b[s.k]:-1,shops=S.shops.filter(x=>x.slot<b.home),taken=new Set(shops.map(x=>x.slot)),of=(from,to)=>homes.filter((_,i)=>i>=from&&i<to&&i!==busy&&!taken.has(i));
-  const stones=of(0,b.stone),bricks=of(b.stone,b.brick),huts=of(b.brick,b.home);homes.forEach(a=>{this.clearFor(a,2.6);this.solid.push([a.x,a.z,2.2])});many('home',huts);many('brick',bricks);many('stone',stones);
+  const stones=of(0,b.stone),bricks=of(b.stone,b.brick),huts=of(b.brick,b.home);homes.forEach(a=>{this.clearFor(a,2.6);this.solid.push([a.x,a.z,2.2])});if(S.guest===NAZ)FLAT.forEach((k,i)=>many(k,huts.filter((_,j)=>j%FLAT.length===i)));else many('home',huts);many('brick',bricks);many('stone',stones);
   for(const k in AWNING)many('shop-'+k,shops.filter(x=>x.kind===k).map(x=>homes[x.slot]));
   this.glow=this.glow||new THREE.MeshBasicMaterial({color:0xff9238,transparent:true,opacity:0});
   const face=(w,h,x,y,z)=>[new THREE.PlaneGeometry(w,h).rotateY(1.571).translate(x,y,z),0xffffff];Shape.hutGlow=Shape.hutGlow||join([[new THREE.SphereGeometry(.625,12,8).scale(.5,1.25,1).translate(1.62,.35,0),0xffffff]]);Shape.houseGlow=Shape.houseGlow||join([face(.5,.5,1.62,1.45,1.25),face(.5,.5,1.62,1.45,-1.25)]);
-  many(Shape.hutGlow,huts,this.glow);many(Shape.houseGlow,bricks,this.glow);Shape.tallGlow=Shape.tallGlow||join([[1.1,1.35],[1.1,-1.35],[2.95,1.2],[2.95,0],[2.95,-1.2]].map(([y,z])=>face(.5,.66,1.71,y,z)));many(Shape.tallGlow,stones,this.glow);Shape.shopGlow=Shape.shopGlow||join([face(1.8,1,1.59,1.45,.65),face(.6,.7,1.88,3.5,1.25),face(.6,.7,1.88,3.5,-1.25)]);many(Shape.shopGlow,shops.map(x=>homes[x.slot]),this.glow);
+  many(S.guest===NAZ?flatGlow():Shape.hutGlow,huts,this.glow);many(Shape.houseGlow,bricks,this.glow);Shape.tallGlow=Shape.tallGlow||join([[1.1,1.35],[1.1,-1.35],[2.95,1.2],[2.95,0],[2.95,-1.2]].map(([y,z])=>face(.5,.66,1.71,y,z)));many(Shape.tallGlow,stones,this.glow);Shape.shopGlow=Shape.shopGlow||join([face(1.8,1,1.59,1.45,.65),face(.6,.7,1.88,3.5,1.25),face(.6,.7,1.88,3.5,-1.25)]);many(Shape.shopGlow,shops.map(x=>homes[x.slot]),this.glow);
   if(has('fire'))homes.filter((_,i)=>i%4===0).slice(0,8).forEach((a,i)=>{for(let j=0;j<4;j++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:Space.dot,color:0xd4d6d8,transparent:true,depthWrite:false,opacity:0}));m.userData={x:a.x,z:a.z,y:ground(a.x,a.z)+2.9,o:j/4+i*.13};c.add(m);this.smoke.push(m)}});
   if(b.lean&&!b.home)one('lean',P.lean);
-  for(const k of['well','granary','workshop','market','hall','docks','shrine'])if(b[k]){const m=one(k,P[k]);if(k==='docks')m.position.y=0}
+  for(const k of['well','granary','workshop','market','hall','docks','shrine'])if(b[k]){const m=one(k==='well'&&S.guest===NAZ?'spring':k,P[k]);if(k==='docks')m.position.y=0}
   if(b.docks)for(const[x,z,r]of[[1.8,-9,.1],[-1.9,-12,-.15]]){const m=shadow(new THREE.Mesh(shape('boat'),paint('plain')));m.position.set(P.docks.x+x,.22,P.docks.z+z);m.rotation.y=r;c.add(m);this.boats.push(m)}
   if(has('herding')){one('pen',P.pen);this.solid.pop();for(let i=0;i<6;i++){const m=shadow(new THREE.Mesh(shape('goat'),paint('plain')));m.userData={a:i*1.05,r:.8+(i%3)*.8};c.add(m);this.goats.push(m)}}
-  this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);this.drawLater(c,{one,many});
+  this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);this.drawLater(c,{one,many});if(S.guest===NAZ)this.drawNazareth(c,{one,many});
   /* fields */
   const wheat=[];P.field.slice(0,b.field).forEach((a,k)=>{this.clearFor(a,a.r);for(let i=0;i<340;i++){const x=a.x-4.4+(i%20)*.45+R()*.12,z=a.z-5+Math.floor(i/20)*.62;if(ground(x,z)>1&&!homes.some(h=>Math.hypot(h.x-x,h.z-z)<2.4))wheat.push([x,z])}});
   if(wheat.length){const m=Paint.wheat||(Paint.wheat=new THREE.MeshLambertMaterial({color:0xe0bd55}));Shape.stalk=Shape.stalk||new THREE.ConeGeometry(.045,1,5).translate(0,.5,0);const I=new THREE.InstancedMesh(Shape.stalk,m,wheat.length),o=new THREE.Object3D();wheat.forEach(([x,z],i)=>{o.position.set(x,ground(x,z),z);o.rotation.set(.1,R()*6,.08);o.scale.setScalar(1+R()*.24);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.frustumCulled=false;c.add(shadow(I))}
@@ -301,7 +301,7 @@ Land.plotRoads=function(){const N=97,C2=4,o=(N-1)/2,at=i=>[(i%N-o)*C2,(Math.floo
   return bearing=>{let best=s,top=1e9;for(let i=0;i<N*N;i++){const[x,z]=at(i),r=Math.hypot(x,z);if(r<172||r>184)continue;let a=Math.atan2(z,x)-bearing;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));const v=D[i]+a*160;if(v<top){top=v;best=i}}
     let p=[];for(let i=best;i>=0;i=from[i])p.push(at(i));p.reverse();p=p.filter(q=>Math.hypot(...q)>5);
     for(let k=0;k<3;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=[p[i],p[i+1]];q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}q.push(p[p.length-1]);p=q}return p}};
-Land.drawRoads=function(c,part){this.roads=[];this.long=[];this.wayOn=this.wayOn||{};this.roadEnd=null;const list=S.towns.filter(t=>t.road),next=part&&S.towns.find(t=>!t.road);if(next)list.push(next);if(!list.length)return;
+Land.drawRoads=function(c,part){this.roads=[];this.long=[];this.wayOn=this.wayOn||{};this.roadEnd=null;const list=everyPlace().filter(t=>t.road),next=part&&S.towns.find(t=>!t.road);if(next)list.push(next);if(!list.length)return;
   this.wayOut=this.wayOut||{};const m=Paint.road||(Paint.road=mat({polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},'road'));
   for(const t of list){if(!this.wayOut[t.id]){const f=this.wayOut.f||(this.wayOut.f=this.plotRoads()),w=this.wayFrom(t),q=wayTo(t);this.wayOut[t.id]=f(w?w.start:Math.atan2(-q.n,q.e))}
     const all=this.wayOut[t.id],base=t===next?all.slice(0,Math.max(4,Math.ceil(all.length*part))):all,q=t===next?base:[...all,...(this.wayOn[t.id]=this.wayOn[t.id]||this.onward(all,t))],P=[],N=[],C1=[],I=[],k=C(has('line')?0x4d4e52:has('factory')?0x98907f:0xb79a6c),wide=has('line')?1.5:1;if(t.road){this.roads.push(base);this.long.push(q)}

@@ -280,7 +280,7 @@ const walk=t=>Math.max(1,Math.round(wayTo(t).far*6371/(t.road?35:25)));
 const heading=t=>{const w=wayTo(t);return['east','north-east','north','north-west','west','south-west','south','south-east'][(Math.round(Math.atan2(w.n,w.e)/(Math.PI/4))+8)%8]};
 /* dry land a few days away, not on top of another town */
 function findPlace(){const h=S.home;let best=null,top=-1e9;for(let i=0;i<400;i++){const a=R()*6.283,d=.016+R()*.03,lat=h.lat+Math.sin(a)*d,lon=h.lon+Math.cos(a)*d/Math.cos(h.lat),e=goodLand(lat,lon);
-    const near=Math.min(...S.towns.map(t=>Math.hypot(t.lat-lat,(t.lon-lon)*Math.cos(lat))),1),s=(e>0?1:e<0?-9:.3)+Math.min(near,.02)*40-d*4;if(s>top){top=s;best={lat,lon}}}return best}
+    const near=Math.min(...everyPlace().map(t=>Math.hypot(t.lat-lat,(t.lon-lon)*Math.cos(lat))),1),s=(e>0?1:e<0?-9:.3)+Math.min(near,.02)*40-d*4;if(s>top){top=s;best={lat,lon}}}return best}
 /* someone, their partner, and the children still at home */
 function household(p,all){const m=p.mate&&all.find(q=>q.id===p.mate);return all.filter(q=>q===p||q===m||q.age<16*365&&q.par.some(i=>i===p.id||m&&i===m.id))}
 /* moving house. Nobody is copied: they leave one list as they join the other. */
@@ -375,7 +375,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   if(s.hr==null){s.hr=s.day*24+7;s.clock=s.hr/24}set(s,{sound:.7,mute:0});
   if(!s.earth){if(s.home)ontoEarth(s);s.earth=1}
   const old=s.built==null,live=s.people.filter(p=>p.alive);
-  set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0,star:{},money:null,shops:[],realms:[],realm:0,war:null,wars:0,more:0,firms:[],bank:null,paper:null,homes:{},radio:null,feed:null,arrived:0});
+  set(s,{built:{},goods:{},month:{},census:{base:live.length},towns:[],place:'',creed:'',tales:[],chron:[],promise:null,hope:0,site:null,leader:0,since:0,trust:60,rule:'',ruled:-9999,mindRule:-9999,town:0,salted:0,star:{},money:null,shops:[],realms:[],realm:0,war:null,wars:0,more:0,firms:[],bank:null,paper:null,homes:{},radio:null,feed:null,arrived:0,naz:null});
   /* there was a town wall once. The land is open now. */
   if(s.site&&s.site.k==='wall')s.site=null;
   if(s.built.wall)s.log.unshift({d:s.day,h:s.hr%24,t:'The town wall is taken down, stone by stone. Now the land is open on every side.',ai:false});delete s.built.wall;
@@ -391,6 +391,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
   for(const t of s.towns)set(t,{realm:0,more:0,rail:0});
   {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older)}
   if(!s.life)catchUp(s);
+  findNazareth(s);
   if(!s.when){s.when={};const was=S;S=s;
     /* the journal and the chronicle may still tell when something was discovered */
     for(const l of[...s.log].reverse().concat(s.chron)){const k=KNOW.find(k=>l.t.endsWith(' discovers something new: '+k[1].toLowerCase()+'.'));if(k&&s.when[k[0]]==null)s.when[k[0]]=l.d}

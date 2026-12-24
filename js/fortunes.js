@@ -101,7 +101,8 @@ function festival(live){const F=S.fest,a=dateOf(S.day),k=Object.keys(FESTS).find
   if(S.plague||S.sky.lean||foodDays()<8||S.star.on||genna()||feast()||fighting(S.realm)){if(k==='harvest')note('There is no harvest festival this year.');return}
   F.d=S.day;F.k=k;S.trust=clamp(S.trust+2,0,100);const soil=S.sky.soil,good=S.sky.bad>S.day-200?'poor':soil>.6?'rich':soil<.32?'thin':'good';
   if(!F.seen[k]){F.seen[k]=S.day;great('For the first time the people keep '+FESTS[k][2]+'. '+FESTS[k][3])}else if(k==='harvest')note('The harvest is '+good+' this year. The people dance around the fire.')}
-const festToday=()=>S.fest.d===S.day?S.fest.k:'';
+/* Nazareth keeps no festivals of ours */
+const festToday=()=>S.fest.d===S.day&&S.guest!==NAZ?S.fest.k:'';
 
 /* ---------- old places ----------
    Some families keep huts on a far pasture. When trouble comes nobody goes back, grass grows over the walls, and generations later someone finds them.

@@ -70,6 +70,13 @@ The way to the other towns (`js/travel.js`, asked for by the owner on 23 Decembe
 - While you are in another town the People tab shows its people. The world's own rules still count only the first town in full; nothing you see in another town changes the world.
 - The birth of Christ and the scenes of his life always bring you back to the first valley.
 
+Nazareth (`js/nazareth.js`, asked for by the owner on 23 December 2026: "why can't I see the village Jesus is in, Nazareth, when he comes back home"):
+- From the return home in year 6 on, Nazareth stands in the world, about 150 km from the first valley. Its place is found once for each world, on dry land and away from the ways to the other towns, and kept in `S.naz`. Worlds that are already past that scene get it when they open.
+- It is on the globe and in the World tab, and one walks there like to any other town, about four days by road.
+- A small village on a hillside: stone houses with flat roofs, a spring, terraces with olive trees, a threshing floor, fields and sheep. It stays a village through all the ages.
+- Ordinary people live there. Jesus, Mary and Joseph are never among them, nobody speaks of them, and no house is marked as theirs. He is seen only in the painted scenes.
+- It takes no part in kingdoms, wars, trade, the counts of people or the newspaper, and the AI is never told of it.
+
 The timeline button shows every era up to modern times, the day each big moment came and where the people are now. The list is `ERAS` in `js/eras.js`; eras that are not built yet have no moments. `S.when` keeps the days.
 
 Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
@@ -187,4 +194,4 @@ Asked for by the owner on 24 December 2026, with the wish that nothing is made t
 - New: a story for every person from birth to death; family trees; four festivals (12 January, 28 May, 21 June, 10 October) that belong to the seasons and never fall on a holy day; a trade map; caravans on foot; old places that are found again; a button to pick a person; photos.
 - Added to what was there: weather now comes by itself and brings floods, dry years and hunger; sickness spreads and people care for the sick; herding grew into family flocks with sheep; metals got a mine, ore and bronze; children really learn crafts and reading; quarrels are settled at a gate (it stands alone, without a wall); towns build their own shrines; boats move and ships go to sea; stories travel between towns; moments on the timeline can be pressed; picture quality joined the sound slider.
 - Left as it was: coins and markets.
-- Nothing here speaks of Jesus, the feasts or the promise.
+- Nothing here speaks of Jesus, the feasts or the promise. Nazareth has a small flock of its own, and none of the festivals.

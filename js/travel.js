@@ -3,13 +3,13 @@
 const EARTHR=6371000,WAIT0=1000;/* metres to the middle of the Earth, and how far a town's own roads and rails are drawn with the town */
 const Org={x:0,z:0};
 /* every town with its valley, and the ways between them: a wide, gentle pass from the first town to each of the others. Every place has its lake to the north. */
-let Places=[{id:0,x:0,z:0}],Ways=[];
+let Places=[{id:0,x:0,z:0}],Ways=[],ringed=false;/* ringed: more than one railway may leave the first town */
 const LAKEWARD=Math.atan2(-128,-15),turnOf=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* a way that would run into the lake leaves beside it instead */
 const aside=out=>{const d=turnOf(out-LAKEWARD);return Math.abs(d)<1.05?(d<0?-1.05:1.05)-d:0};
-Land.setPlaces=function(){const key=S.towns.map(t=>t.id+':'+t.lat+':'+t.lon).join()+S.home.lat+S.home.lon+S.seed;if(this.placeKey===key)return false;this.placeKey=key;Places=[{id:0,x:0,z:0}];Ways=[];
-  for(const t of S.towns){const n=t.lat-S.home.lat,e=(t.lon-S.home.lon)*Math.cos(S.home.lat),x=Math.round(e*EARTHR/PIECE)*PIECE,z=Math.round(-n*EARTHR/PIECE)*PIECE,len=Math.hypot(x,z);if(len<4000)continue;const d=[x/len,z/len],out=Math.atan2(d[1],d[0]),A=aside(out),B=aside(out+Math.PI);
-    Places.push({id:t.id,x,z});Ways.push({id:t.id,x,z,len,d,n:[-d[1],d[0]],out,A,B,a:Math.tan(clamp(A*1.12,-1.18,1.18)),b:-Math.tan(clamp(B*1.12,-1.18,1.18))})}return true};
+Land.setPlaces=function(){const key=everyPlace().map(t=>t.id+':'+t.lat+':'+t.lon).join()+S.home.lat+S.home.lon+S.seed;if(this.placeKey===key)return false;this.placeKey=key;Places=[{id:0,x:0,z:0}];Ways=[];
+  for(const t of everyPlace()){const n=t.lat-S.home.lat,e=(t.lon-S.home.lon)*Math.cos(S.home.lat),x=Math.round(e*EARTHR/PIECE)*PIECE,z=Math.round(-n*EARTHR/PIECE)*PIECE,len=Math.hypot(x,z);if(len<4000)continue;const d=[x/len,z/len],out=Math.atan2(d[1],d[0]),A=aside(out),B=t.id===NAZ?0:aside(out+Math.PI);
+    Places.push({id:t.id,x,z});Ways.push({id:t.id,x,z,len,d,n:[-d[1],d[0]],out,A,B,a:Math.tan(clamp(A*1.12,-1.18,1.18)),b:-Math.tan(clamp(B*1.12,-1.18,1.18))})}ringed=Ways.filter(w=>w.id!==NAZ).length>1;return true};
 /* how far a way lies beside the straight line, s metres along it */
 const bend=(w,s)=>{const e=w.len-s;return w.a*s*Math.exp(-s/300)+w.b*e*Math.exp(-e/300)+((noise(s/3000+9,w.id*1.7+.5,3.3)-.5)*760+(noise(s/650+5,w.id*2.3+.5,8.1)-.5)*120)*sstep(150,1900,s)*sstep(150,1900,e)};
 const alongWay=(w,s)=>{const o=bend(w,s);return[w.d[0]*s+w.n[0]*o,w.d[1]*s+w.n[1]*o]};
@@ -17,17 +17,19 @@ const alongWay=(w,s)=>{const o=bend(w,s);return[w.d[0]*s+w.n[0]*o,w.d[1]*s+w.n[1
 function wayNear(x,z){let best=1e9;for(const w of Ways){const s=x*w.d[0]+z*w.d[1];if(s<60||s>w.len-60)continue;const l=x*w.n[0]+z*w.n[1];if(Math.abs(l)>1500)continue;const o=bend(w,s);if(Math.abs(l-o)>1100)continue;const e=(l-o)/Math.hypot(1,(bend(w,s+8)-o)/8);if(Math.abs(e-5)<Math.abs(best-5))best=e}return best}
 /* the height of the roads, wherever they are: long, easy slopes and never under water */
 const level=(x,z)=>2.7+Math.max(0,n2(x+70,z-40,.0018)-.38)*34;
+/* Nazareth lies in a hollow of the hills: they rise behind it, and the side where the road comes in is open. It has a spring instead of a lake. */
+const hollow=(p,x,z,u,v,r)=>4.4+(f2(x,z,.012,4)-.45)*7*sstep(14,110,r)+(f2(x,z,.09,2)-.5)*.6*sstep(5,20,r)+sstep(-.35,.5,r?(u*p.x+v*p.z)/r/Math.hypot(p.x,p.z):0)*36*sstep(14,190,r);
 /* the country itself, everywhere */
 function earth(x,z){let p=null;for(const q of Places){const a=x-q.x,b=z-q.z;if(a*a+b*b<6.8e6){p=q;break}}
   const u=p?x-p.x:1e5,v=p?z-p.z:1e5,r=Math.hypot(u,v);let h=2.4+(f2(x,z,.012,4)-.45)*15*sstep(14,110,r)+(f2(x,z,.09,2)-.5)*.7*sstep(5,20,r);
-  if(r<420){const a=Math.hypot((u+15)/150,(v+128)/88)+(f2(x,z,.016,3)-.5)*.55;h=lerp(-7,h,sstep(.74,1.12,a))}   // lake
+  if(r<420&&p.id===NAZ)h=lerp(hollow(p,x,z,u,v,r),h,sstep(230,420,r));else if(r<420){const a=Math.hypot((u+15)/150,(v+128)/88)+(f2(x,z,.016,3)-.5)*.55;h=lerp(-7,h,sstep(.74,1.12,a))}   // lake
   /* beyond a valley: hills and lakes, and a range of mountains here and there. One range always stands in sight of every town. */
   const q=Math.hypot(u*.92,v+40),m=sstep(195,420,q);if(m<=0&&r<200)return h;
   const e=Ways.length?wayNear(x,z):1e9;let peak=0;if(p){const b=noise(3.3+p.id,1.1,9.9)*12.57,far=Math.hypot(u-Math.cos(b)*980,v-Math.sin(b)*980)/430;peak=.42*Math.exp(-far*far)}
   const M=sstep(.56,.72,f2(x+900,z-300,.0013,2)+peak)*sstep(430,900,q)*sstep(40,430,Math.abs(e)),rg=M>0?1-Math.abs(f2(x,z,.0075,5)*2-1):0;
   h+=m*(f2(x+70,z-40,.0042,3)-.41)*58+M*(25+rg*rg*150)*(.55+.75*n2(x,z,.004));
   /* the pass, and the ring round the first town where the railways part */
-  let w=Math.abs(e-5)<90?(1-sstep(18,88,Math.abs(e-5)))*sstep(200,285,r):0;if(p&&!p.id&&Ways.length>1&&r<430)w=Math.max(w,1-sstep(9,62,Math.abs(r-RING)));
+  let w=Math.abs(e-5)<90?(1-sstep(18,88,Math.abs(e-5)))*sstep(200,285,r):0;if(p&&!p.id&&ringed&&r<430)w=Math.max(w,1-sstep(9,62,Math.abs(r-RING)));
   return w>0?lerp(h,level(x,z),w):h}
 const RING=345;
 /* scene coordinates in, metres above the water out */
@@ -35,9 +37,9 @@ function ground(x,z){return earth(x+Org.x,z+Org.z)}
 
 /* ---- which town you are in ---- */
 Land.place=0;Land.away=false;
-const placeAt=id=>Places.find(p=>p.id===id)||Places[0],townOf=id=>S.towns.find(t=>t.id===id);
+const placeAt=id=>Places.find(p=>p.id===id)||Places[0],townOf=id=>id===NAZ?S.naz:S.towns.find(t=>t.id===id);
 /* A town as the valley sees itself: its people, houses and work, made from what the world keeps about it. The world's own record is only read, never changed. */
-Land.guest=function(){const t=this.place&&!this.away?townOf(this.place):null;if(!t)return null;const key=[t.id,Math.floor(S.day/30),t.folk.length,Math.round(Math.sqrt(t.more||0)),t.road,t.rail,S.know.length,S.realms.map(r=>r.id+'-'+r.seat).join(),Object.values(S.built).join('')].join();const c=this.visit;if(c&&c.key===key&&c.from===S)return c.o;
+Land.guest=function(){const t=this.place&&!this.away?townOf(this.place):null;if(!t)return null;if(t.id===NAZ)return this.villagers(t);const key=[t.id,Math.floor(S.day/30),t.folk.length,Math.round(Math.sqrt(t.more||0)),t.road,t.rail,S.know.length,S.realms.map(r=>r.id+'-'+r.seat).join(),Object.values(S.built).join('')].join();const c=this.visit;if(c&&c.key===key&&c.from===S)return c.o;
   const n=t.folk.length,more=t.more||0,o=Object.create(S),old=new Map(c&&c.from===S&&c.id===t.id?c.o.people.map(p=>[p.id,p]):[]);
   /* what each of them does all day follows from what the world knows */
   const jobs=['farmer','farmer','fisher','gatherer','builder','healer','trader','potter','weaver','hunter',...(has('copper')||has('iron')?['smith']:[]),...(has('school')?['teacher']:[]),...(has('crown')?['soldier']:[]),...(more>1500?['worker','worker','worker','worker','farmer']:[])];
@@ -131,6 +133,6 @@ Land.tripLook=function(dt,T,L){const side=L.way*3.1;let p,f;if(T.train){const q=
   const face=Math.atan2(-(f[0]-p[0]),-(f[1]-p[1]))+(T.train?L.way*.62:0);if(!App.drag)this.yaw=T.yaw==null?face:this.yaw+turnOf(face-T.yaw);T.yaw=face;this.look.set(p[0],ground(...p)+(T.train?2.2:1.5),p[1]);this.free=this.look.clone()};
 Land.endTrip=function(){const T=this.trip;if(!T)return;this.trip=null;$('#veil').style.opacity=0;for(const q of this.strips||[])if(q.train)q.train.held=false;setSpeed(Math.min(T.was,1));this.whereabouts();dirty=true;render()};
 /* the road comes into the town: you stand where the houses begin */
-Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');render()};
+Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');/* kept out of the news on the screen and away from the AI */if(T.id===NAZ)S.log[0].holy=1;render()};
 Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
 const tripTime=d=>{const h=Math.max(1,Math.round(d*24));return h<20?h===1?'an hour':h+' hours':Math.max(1,Math.round(d))===1?'a day':Math.round(d)+' days'};

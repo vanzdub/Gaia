@@ -4,7 +4,7 @@ const PIECE=160,CORE=320,SEEN=1120;/* one piece, half the width of the ground ar
 /* the colour of the ground: grass, forest, rock, sand and snow */
 Land.tint=(()=>{let q=null;return(x,y,z,up)=>{q=q||{k:C(0),a:C(0x5f7f35),b:C(0x86963f),rock:C(0x766d62),sand:C(0xc4ad7c),mud:C(0x5a6a52),snow:C(0xeef3f8),dark:C(0x3c5a2c)};const v=f2(x+Org.x,z+Org.z,.03,3),r=Land.away?99:Math.hypot(x,z);
   q.k.copy(q.a).lerp(q.b,sstep(.35,.65,v)).lerp(q.dark,sstep(12,45,y)*.8).lerp(q.rock,Math.max(sstep(.86,.70,up),sstep(48,78,y+v*20))).lerp(q.snow,sstep(82,112,y+v*34)*sstep(.42,.66,up)).lerp(q.sand,sstep(1.7,.7,y+(v-.5)*.8)).lerp(q.mud,sstep(0,-2.5,y));
-  /* the worn place round the fire */return r<8?q.k.lerp(q.sand,sstep(3.6,1.6,r+(v-.5)*3)*.45):q.k}})();
+  /* the worn place round the fire */if(Land.nazAt)Land.dryLand(q.k,x+Org.x,z+Org.z,v);return r<8?q.k.lerp(q.sand,sstep(3.6,1.6,r+(v-.5)*3)*.45):q.k}})();
 /* water lies wherever the ground is lower than the lake. Squares that are all dry land are left out. */
 Land.water=function(size,n,x0,z0,h=earth){const P=[],D=[],I=[],s=size/n;let low=false;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=x0+i*s,z=z0+j*s,d=-h(x,z);if(d>0)low=true;P.push(i*s,0,j*s);D.push(d)}if(!low)return null;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=j*(n+1)+i;if(Math.max(D[v],D[v+1],D[v+n+1],D[v+n+2])>-1.2)I.push(v,v+n+1,v+1,v+1,v+n+1,v+n+2)}
