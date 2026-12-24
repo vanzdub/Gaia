@@ -71,6 +71,9 @@ const CALL={
   step(o,snow,sand){if(snow){Sound.puff(o,0,.13,.5,'bandpass',1900,.8,900);Sound.puff(o,.05,.09,.35,'bandpass',2700)}else if(sand)Sound.puff(o,0,.14,.5,'bandpass',900,.6,500);else{Sound.puff(o,0,.09,.38,'bandpass',750+R()*200,.7,380);Sound.puff(o,.02,.1,.12,'highpass',3200)}Sound.struck(o,75+R()*15,0,.07,.45)},
   /* a new thing is found out */
   found(o){[523.3,659.3,784,1046.5].forEach((f,i)=>{Sound.struck(o,f,i*.11,1.5,.22);Sound.struck(o,f*2,i*.11,.7,.05)})},
+  /* four bars of a dance: drums, and a flute that goes up and down five notes. It is never the same twice. */
+  dance(o){const beat=.4,f=[523.3,587.3,659.3,784,880,1046.5];let n=2;for(let b=0;b<4;b++){for(const[at,p,l]of[[0,92,.9],[1.5,132,.45],[2,92,.7],[3,132,.6],[3.5,132,.4]]){const t=(b*4+at)*beat;Sound.struck(o,p,t,.3,l);Sound.puff(o,t,.05,l*.35,'bandpass',p*6,.8)}
+    for(let i=0;i<4;){const l=b===3&&i>=2?2:R()<.35?2:R()<.5?.5:1;n=clamp(n+Math.floor(R()*5)-2,0,5);if(b===3&&i>=2)n=0;const q=Math.min(l,4-i),t=(b*4+i)*beat;Sound.tone(o,[f[n]*.985,f[n],f[n]],t,q*beat*.94,.2,'triangle',.12);Sound.tone(o,f[n]*2,t,q*beat*.8,.035,'sine',.2);i+=q}}},
   tap(o){Sound.struck(o,620,0,.05,.35);Sound.puff(o,0,.015,.2,'bandpass',2500)},
   bang(o){Sound.puff(o,0,7,2.4,'lowpass',900,.4,38);Sound.puff(o,0,1.4,1.1,'lowpass',4500,.3,200);Sound.tone(o,[74,31],0,5.5,1.1,'sine',.01)}};
 /* k is a call, loud from 0 to 1. Nothing plays twice within `gap` seconds. */
@@ -85,7 +88,7 @@ Sound.frame=function(dt){if(!this.ctx||!this.loud()||!S)return;this.t+=dt;if(thi
   if(m==='bang'){const b=App.b;if(b>1.5&&!this.banged){this.banged=true;this.play('bang',.55,0,{echo:.6,sec:8})}L('space',.12+.1*sstep(5,12,b),0,1.5);L('deep',.3*sstep(1.5,2.2,b)*(1-sstep(6,15,b))+.18*sstep(11,13,b)*(1-sstep(17,20,b)));L('rain',.17*sstep(18.6,20,b)*(1-sstep(22,24,b)));L('wind',.14*sstep(21,25,b))}
   else{this.banged=false;L('space',quiet?0:m==='space'?.2*sstep(.05,.8,Space.alt)+.05:m==='intro'?.1:0,0,1);L('deep',m==='intro'?.12:0,0,1)}
   if(!land){for(const k in this.beds)if(!['space','deep',...(m==='bang'?['rain','wind']:[])].includes(k))L(k,k==='wind'&&m==='space'&&!quiet?.1*(1-sstep(.05,.5,Space.alt)):0,0,.6);this.knew=S.know.length;return}
-  const G=Land.G,cam=Land.cam.position,up=Math.max(0,cam.y-Math.max(0,ground(cam.x,cam.z))),low=1/(1+Math.pow(up/70,2)),night=Land.skyU.uNight.value,warm=1-G.uSnow.value,fx=S.fx,go=speed>0,day=speed<=1440,near=day?1:.0,wet=(Land.skyU.uGrey.value>.3)&&(fx.rain||fx.storm)?1:0,storm=fx.storm?1:0,cloud=move?1:0;
+  const G=Land.G,cam=Land.cam.position,up=Math.max(0,cam.y-Math.max(0,ground(cam.x,cam.z))),low=1/(1+Math.pow(up/70,2)),night=Land.skyU.uNight.value,warm=1-G.uSnow.value,fx=S.fx,go=speed>0,day=speed<=1440,near=day?1:.0,wet=(Land.skyU.uGrey.value>.3)&&(fx.rain||fx.shower||fx.storm)?1:0,storm=fx.storm?1:0,cloud=move?1:0;
   /* the wind wanders. It is stronger high up, in winter and in a storm. */
   this.wind=clamp(this.wind+(R()-.5)*dt*.9+(.5-this.wind)*dt*.12,.1,1);const w=(.16+.2*sstep(15,200,up)+.09*G.uSnow.value+.5*storm+.12*wet+.35*cloud)*(.55+this.wind*.9);L('wind',w*.42,(this.wind-.5)*.5,.6);this.beds.wind.F[0].frequency.setTargetAtTime(280+420*this.wind+260*storm,this.ctx.currentTime,.6);
   const town=Land.away?0:this.ear(0,1,0,45).v;L('leaves',(.02+.05*this.wind+.07*storm)*low*warm*(1-town*.6));
@@ -105,6 +108,8 @@ Sound.frame=function(dt){if(!this.ctx||!this.loud()||!S)return;this.t+=dt;if(thi
   const h=hourNow(),se=seasonOf(S.day),dawn=h>=5&&h<9?2.2:1,side=()=>(R()-.5)*1.6;if(night<.35&&!wet&&some('bird',(se===3?14:se===0?2.2:3.6)/dawn*(speed>60?1.6:1)))this.play('bird',(.05+R()*.12)*low,side(),{echo:.55,args:[R()<.06&&se<2?2:[0,1,3,4][Math.floor(R()*4)]]});
   if(night>.7&&!wet&&some('owl',26))this.play('owl',(.06+R()*.06)*low,side(),{echo:.9,gap:9,sec:3});
   if(!Land.away&&Land.goats&&Land.goats.length&&night<.7&&some('sheep',7)){const g=Land.goats[Math.floor(R()*Land.goats.length)].position,e=this.ear(g.x,g.y+.6,g.z,13);this.play('sheep',e.v*.4,e.pan)}
+  /* music by the fire on the evenings of the four festivals */
+  if(festToday()&&festHours(h)&&!Land.away&&Land.place!==NAZ&&Land.folk.size>5){const e=this.ear(0,1,0,24);this.play('dance',e.v*.42,e.pan,{echo:.35,gap:6.4,sec:8})}
   if(storm&&some('thunder',9)){const n=R();this.play('thunder',.25+n*.45,side()*.6,{echo:.7,gap:3.5,sec:7,args:[n]})}
   /* a stroke for every stroke of the arm */
   busy.sort((a,b)=>b[0].v-a[0].v);for(const[e,g]of busy.slice(0,3)){const u=g.userData,n=Math.floor((App.t*6.5+u.id-1.57)/6.283);if(u.struck!==n){u.struck=n;const p=byId(u.id)||{};this.play(p.job==='smith'&&has('iron')?'iron':'wood',e.v*(p.job==='smith'?.3:.5),e.pan,{echo:.35,sec:1})}}

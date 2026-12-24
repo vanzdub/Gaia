@@ -67,7 +67,7 @@ function invent(live){const y=yearsOn();if(y<0)return;
     /* the longer it has been possible, the likelier it is */
     if(R()>=2*(y-from+1)/(usual*usual*365)*(k!=='school'&&S.built.school?1.2:1))continue;
     if(k==='crown'){if(!S.leader||!S.towns.length)continue;S.know.push(k);crownDay()}
-    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);S.know.push(k);p.deeds++;turning(words.replace('{who}',p.name));lastFind={k,id:p.id};S.log[0].fresh=k;if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p);modernAge(k,p)}
+    else{const a=live.filter(p=>p.alive&&adult(p)&&p.health>40);if(!a.length)return;const p=pickOne(a);if(k==='iron'&&!has('bronze'))S.know.push('bronze');S.know.push(k);p.deeds++;happened(p,'d',[...LATER].find(x=>x[0]===k)[1]);turning(words.replace('{who}',p.name));lastFind={k,id:p.id};S.log[0].fresh=k;if(k==='coins')firstCoins(live);machineAge(k,p);electricAge(k,p);modernAge(k,p)}
     urgent=true;return}}
 
 /* ---------- money ----------
@@ -152,7 +152,7 @@ function crowns(){if(!S.realms.length)return;tidyRealms();const w=S.war;
 function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adultsIn(place).filter(p=>p.age<45*365&&!(p.preg>0)&&p.id!==(place?S.towns.find(t=>t.id===place).lead:S.leader)),k=Math.min(a.length,Math.round(a.length*part*(.5+R())*(place?1:S.built.castle?.5:S.built.wall?.7:1)));
     a.sort((x,y)=>(y.job==='soldier')-(x.job==='soldier')||(y.sex==='m')-(x.sex==='m')||R()-.5);for(const p of a.slice(0,k)){n++;if(!place){name=name||p.name;die(p,'the war')}else{const t=S.towns.find(t=>t.id===place);t.folk=t.folk.filter(q=>q!==p);S.census.died++;const m=t.folk.find(q=>q.id===p.mate);if(m)m.mate=0}}}
   sum={};S.war.lost+=n;S.war.name=S.war.name||name;return n}
-function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;
+function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;
   note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'))}
 function peace(a,b,w){S.war=null;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
   if(Math.abs(w.won)<2)end='Nobody has won.';
@@ -171,7 +171,7 @@ const ERAS=[
   ['First people',[['wake','Two people wake in the valley',()=>true],found('tools'),found('fire'),found('words')]],
   ['Settling down',[found('shelter'),found('farming'),found('village')]],
   ['Town builders',[found('trade'),found('copper'),['town','The village becomes a town',()=>S.town>0,()=>Math.min(80,S.people.filter(p=>p.alive).length)+' of 80 people']]],
-  ['Towns and writing',[found('writing'),['second','A second town',()=>S.towns.length>0,()=>S.people.filter(p=>p.alive).length+' of 130 people'],['road','The first road between towns',()=>S.towns.some(t=>t.road)]]],
+  ['Towns and writing',[found('writing'),found('bronze'),['second','A second town',()=>S.towns.length>0,()=>S.people.filter(p=>p.alive).length+' of 130 people'],['road','The first road between towns',()=>S.towns.some(t=>t.road)]]],
   ['The birth of Christ',[['promise','The promise is spoken',()=>!!S.promise],['birth','Jesus is born',()=>S.star.born>0,()=>signs().filter(s=>s[1]).length+' of 5 signs ready']]],
   ['His life, the cross and the resurrection',LIFE.map((l,i)=>['life'+i,l.name,()=>S.life.at>i])],
   ['Iron and coins',[...['iron','wheel','coins','shops'].map(found),['shop','The first shop opens',()=>S.shops.length>0]]],

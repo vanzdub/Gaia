@@ -64,6 +64,6 @@ Land.villageFolk=function(){const l=[],used=new Set(),h=(i,k)=>noise(i*3.7+.5,k*
 Land.villagers=function(t){const key=[NAZ,Math.floor(S.day/30),S.know.length].join(),c=this.visit;if(c&&c.key===key&&c.from===S)return c.o;const o=Object.create(S),old=new Map(c&&c.from===S&&c.id===NAZ?c.o.people.map(p=>[p.id,p]):[]),jobs=['farmer','farmer','gatherer','builder','potter','weaver','healer','trader','farmer'];
   o.people=this.villageFolk().map(p=>Object.assign(old.get(p.id)||{w:65,water:90,energy:90,vitc:85,pro:85,health:94,cond:{},plan:'gather',thought:'',kcal:0,deeds:0,mind:0,tales:[],coins:0,firm:0,dad:0,preg:0},p,{alive:true,job:p.age>=16*365?jobs[p.id%jobs.length]:''}));
   const b=o.built={};for(const k in S.built)b[k]=0;b.home=VILLAGE;b.well=1;b.field=has('farming')?4:0;
-  Object.assign(o,{guest:NAZ,place:t.name,more:0,leader:0,realm:0,site:null,creed:'',promise:null,shops:[],firms:[],home:{lat:t.lat,lon:t.lon},star:{...S.star,on:0},life:{...S.life,news:0},realms:[],war:null,
+  Object.assign(o,{guest:NAZ,place:t.name,more:0,leader:0,realm:0,site:null,creed:'',promise:null,shops:[],firms:[],home:{lat:t.lat,lon:t.lon},star:{...S.star,on:0},life:{...S.life,news:0},realms:[],war:null,flocks:has('herding')&&o.people[0]?[{id:NAZ,who:o.people[0].id,goats:4,sheep:5}]:[],fold:null,ruins:[],plague:null,caravans:[],spots:{},law:{n:0,fair:0,now:null},
     towns:[{id:0,name:S.place||'The valley',lat:S.home.lat,lon:S.home.lon,road:1,rail:0,more:S.more,folk:S.people,realm:0}]});
   this.visit={key,from:S,id:NAZ,o,sum:{}};return o};
