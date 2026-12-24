@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -94,7 +94,7 @@ for(let m=0;m<12*50&&alive().length;m++){const was=S.month,mv=was.moved+was.left
     if(!seen.has(p.id)){seen.add(p.id);const x=fam.get(p.par[0]),y=fam.get(p.par[1]);if(x&&y&&kin(x,y))kinBirths++}if(!Number.isFinite(p.age+p.bel))nan++}
   big=Math.max(big,...S.towns.map(t=>t.folk.length));
   if(has('writing')){const now=new Map(S.tales.map(x=>[x.id,x.t]));if(fixed)for(const[i,t]of now)if(fixed.has(i)&&fixed.get(i)!==t)rewritten++;fixed=now}}
-const f=S.census;({year:Math.round(S.day/365),valley:alive().length,towns:S.towns.map(t=>t.name+' '+t.folk.length),n:S.towns.length,roads:S.towns.filter(t=>t.road).length,road:S.built.road,lost,twice,badPairs,kinPairs,kinBirths,nan,big,cap:TOWNCAP,moved,rewritten,born:f.born-start.born,came:f.came-start.came,writing:has('writing'),chron:S.chron.length,creed:S.creed,shrine:S.built.shrine,promise:S.promise,words:PROMISE,told:S.log.concat(S.chron).map(l=>l.t).join(' ')+S.tales.map(x=>x.t).join(' '),beliefs:[...new Set(alive().filter(p=>p.age>13*365).map(belief))].filter(Boolean).sort().join(),names:all().length-new Set(all().map(p=>p.name)).size,size:JSON.stringify(S).length,text:JSON.stringify(S),keys:Object.keys(S)})}`);
+const f=S.census;({year:Math.round(S.day/365),valley:alive().length,towns:S.towns.map(t=>t.name+' '+t.folk.length),n:S.towns.length,roads:S.towns.filter(t=>t.road).length,road:S.built.road,lost,twice,badPairs,kinPairs,kinBirths,nan,big,cap:TOWNCAP,moved,rewritten,born:f.born-start.born,came:f.came-start.came,writing:has('writing'),chron:S.chron.length,creed:S.creed,shrine:S.built.shrine,promise:S.promise,words:PROMISE,told:S.log.concat(S.chron).map(l=>l.t).join(' ')+S.tales.map(x=>x.t).join(' '),beliefs:[...new Set(all().filter(p=>p.age>13*365).map(belief))].filter(Boolean).sort().join(),names:all().length-new Set(all().map(p=>p.name)).size,size:JSON.stringify(S).length,text:JSON.stringify(S),keys:Object.keys(S)})}`);
 console.log('  Year ' + w.year + ': ' + w.valley + ' people in the valley, other towns: ' + (w.towns.join(', ') || 'none') + '. Since the second town began, ' + w.born + ' born and ' + w.came + ' strangers. ' + w.moved + ' people moved house. Save is ' + Math.round(w.size / 1024) + ' KB.');
 check(w.n >= 2, 'families leave a full valley and begin new towns');
 check(w.roads >= 1 && w.roads === w.road, 'roads are built to them');
@@ -326,6 +326,29 @@ check(!T.wait && !T.ends, 'every way is as long as the true distance, and goes f
 check(!T.wet, 'no road runs under water');
 check(!T.steps, 'no road has a step or a cliff in it');
 check(!T.off, 'the first valley keeps its shape when a town is founded');
+console.log('Hard blows, and the years after');
+const y = run(`{const T=${JSON.stringify(l.text)},go=n=>{for(let i=0;i<n;i++)advance(1)},texts=[],n0=note;note=function(t,ai){n0(t,ai);texts.push(t)};const fresh=()=>{S=repair(JSON.parse(T));sum={};S.fx={};S.plague=null;S.war=null;S.scars=[];S.woe=null;S.ill=S.day;S.grim=S.day;S.sky.next=S.day+9e4;for(const t of S.towns)t.woe=null},whole=()=>worldPop()===S.census.base+S.census.born+S.census.came-S.census.died;
+const wars=(seat,back)=>{for(let i=0;i<900;i++){fresh();S.know.push('iron','crown');S.realms=[];S.realm=0;const mine=newRealm(0),t=S.towns.find(t=>t.road);for(const x of S.towns)x.realm=mine.id;const its=newRealm(t.id);S.war={a:mine.id,b:its.id,d:S.day,end:S.day,won:0,lost:0,why:QUARREL[0]};raid(seat?its:mine,seat?mine:its,S.war);if(seat?t.woe:S.woe)return t}};
+const out={};wars(0);out.war=!!S.woe&&S.woe.k==='war'&&S.woe.dead>0&&S.woe.broke.some(k=>typeof k==='number')&&S.woe.broke.some(k=>typeof k==='string');out.counted=whole();out.crown=!S.woe.names.includes((byId(S.leader)||{}).name);
+{const lost=bedsLost();out.beds=lost>0&&beds()===S.built.home*4+S.built.brick*2-lost;const k=S.woe.broke.find(k=>typeof k==='string');out.shut=works(k)===0&&S.built[k]>0}
+S.war=null;const n=S.woe.all,was=S.woe.broke.length;let last=was,up=0;const d=S.day,saved=JSON.stringify(S);out.same=JSON.stringify(repair(JSON.parse(saved)))===saved;while(S.woe&&S.day-d<365*14){go(5);const now=S.woe?S.woe.broke.length:0;if(now>last)up++;last=now}
+out.years=(S.day-d)/365;out.up=up;out.scar=S.scars.find(x=>x.p===0);out.mended=bedsLost()===0;out.countedAfter=whole();
+{const t=wars(1);out.town=t.woe.k==='war'&&t.woe.broke.length>0&&housesOf(t)>=Math.max(...t.woe.broke.filter(k=>typeof k==='number'))}
+{fresh();const t=S.towns.find(t=>t.road),was=t.folk.length;fallsIll(t,'the red fever',true);const d=S.day;while(t.woe&&t.woe.ill&&S.day-d<200)go(5);out.townSick=t.woe&&t.woe.dead>0&&t.woe.broke.length>0&&t.folk.length>=16;while(t.woe&&S.day-d<365*14)go(5);out.townYears=(S.day-d)/365;out.townOver=!t.woe&&whole()}
+{let ill=0,dead=0,pop=0;out.never=0;for(let i=0;i<5;i++){fresh();pop+=alive().length;breakOut(alive(),'',1);const q=S.plague;for(let j=0;j<400&&S.plague;j++)advance(1);ill+=q.n;dead+=q.dead;if(!whole()||S.plague)out.never++}out.great=dead/pop}
+{fresh();S.life.at=3;out.spared=spared();const t=S.towns[0];S.war=null;const r=newRealm(t.id),m=newRealm(0);let hit=0;for(let i=0;i<300;i++){raid(r,m,{lost:0});highFlood(alive());if(t.woe||S.woe)hit++}out.quiet=!hit}
+{fresh();delete S.woe;delete S.scars;delete S.grim;for(const t of S.towns)delete t.woe;repair(S);out.old=S.woe===null&&Array.isArray(S.scars)&&S.towns.every(t=>t.woe===null)}
+note=n0;out.texts=texts.join('\\n');out}`);
+console.log('  The valley took ' + y.years.toFixed(1) + ' years to recover from a war, a town ' + y.townYears.toFixed(1) + ' from a sickness. A great sickness kills ' + Math.round(y.great * 100) + ' of 100.');
+check(y.war && y.counted && y.crown, 'a war can reach the valley: houses and a building are lost, and the dead are counted once');
+check(y.beds && y.shut, 'nobody lives in a broken house, and a broken building does no work');
+check(y.scar && y.mended && !y.up && y.years > 1.5 && y.years < 13, 'the valley recovers over years, house by house, and it is remembered');
+check(y.countedAfter && y.same, 'nobody is lost while families move in, and a world in recovery opens again as it was');
+check(y.town && y.townSick && y.townOver && y.townYears > 1 && y.townYears < 13, 'other towns are struck too, and recover');
+check(y.great > .06 && y.great < .4 && !y.never, 'a great sickness is grave, and it ends');
+check(y.spared && y.quiet, 'no great blow falls while the life of Christ is being told');
+check(y.old, 'an older world gets all of this');
+check(!/undefined|NaN|null/.test(y.texts) && !/Jesus|Christ|Mary|Joseph|Nazareth/.test(y.texts.split('\n').filter(t => /houses?|sickness|itself again|stone for|sends/.test(t)).join('\n')), 'its words have no holes in them, and say nothing about Jesus');
 (async () => {
   run(`S=repair(JSON.parse(${JSON.stringify(c.text)}));sum={};speed=1;lastAI=0;busy=false`);
   await run('think()');
