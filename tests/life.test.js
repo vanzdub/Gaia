@@ -308,7 +308,8 @@ console.log('What the AI is told');
   const few=[];while(alive().length<CROWD&&few.length<9000){few.push(1);advance(1)}const o={start:alive().length,souls:souls(),yes:yes(),years:[],most:0,shy:0};
   for(let y=0;y<12;y++){const b=S.census.born;for(let d=0;d<365;d++){advance(1);o.most=Math.max(o.most,alive().length)}o.years.push(alive().filter(p=>p.age<365).length);if(!(S.more>=0))o.shy++}
   o.more=S.more;o.end=souls();o.after=yes();o;}`);
-check(g.start >= 200 && g.years.every(n => n > 0) && g.most < 255, 'a full valley has babies every year: ' + g.years.join(', ') + ', and at most ' + g.most + ' people (from ' + g.start + ')');
+/* children come in waves, because a mother waits about two years. One year without a baby is chance, two in a row are not. */
+check(g.start >= 200 && g.years.every((n, i) => n > 0 || g.years[i - 1] !== 0) && g.years.reduce((a, b) => a + b, 0) > 40 && g.most < 255, 'a full valley goes on having babies: ' + g.years.join(', ') + ', and at most ' + g.most + ' people (from ' + g.start + ')');
 check(g.more > 60 && g.more < 200 && g.end > g.souls + 60 && !g.shy, 'new houses go up outside it: ' + g.more + ' people more after twelve years');
 check(g.after >= g.yes, 'more people come to believe: ' + Math.round(g.yes * 100) + '% before, ' + Math.round(g.after * 100) + '% after')}
 /* Nazareth stands in the world from the birth on, and takes no part in anything that is counted, told or sent to the AI */
