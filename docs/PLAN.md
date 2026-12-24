@@ -181,3 +181,10 @@ What the people do with it:
   - It is Siklet, the day of the cross. The church is hung with black, and the people bow down and fast until evening.
   - It is Fasika. The people pray through the night with candles, and at cockcrow the bells ring out. Christ is risen.
   - It is Buhe. Young people crack whips and sing from house to house, and the people give them bread.
+
+## Twenty ideas
+Asked for by the owner on 24 December 2026, with the wish that nothing is made twice. Rules are in `js/lives.js` and `js/fortunes.js`, how they look in `js/folkways.js`, buttons and windows in `js/tools.js`, and checks in `tests/folk.test.js`.
+- New: a story for every person from birth to death; family trees; four festivals (12 January, 28 May, 21 June, 10 October) that belong to the seasons and never fall on a holy day; a trade map; caravans on foot; old places that are found again; a button to pick a person; photos.
+- Added to what was there: weather now comes by itself and brings floods, dry years and hunger; sickness spreads and people care for the sick; herding grew into family flocks with sheep; metals got a mine, ore and bronze; children really learn crafts and reading; quarrels are settled at a gate (it stands alone, without a wall); towns build their own shrines; boats move and ships go to sea; stories travel between towns; moments on the timeline can be pressed; picture quality joined the sound slider.
+- Left as it was: coins and markets.
+- Nothing here speaks of Jesus, the feasts or the promise.
