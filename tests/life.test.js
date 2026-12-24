@@ -297,11 +297,14 @@ check(o.n >= 5 && o.born, 'it lives on, and the expected baby is born');
 
 console.log('What the AI is told');
 // the last check waits for an answer, so it comes at the end
-/* Nazareth stands in the world from the return home on, and takes no part in anything that is counted, told or sent to the AI */
-{const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};while(S.star.on!==3)advance(30);o.before=!S.naz;tellLife(0);while(S.star.on!==3)advance(30);o.still=!S.naz;const n=worldPop(),t=S.towns.length;tellLife(1);
+/* Nazareth stands in the world from the birth on, and takes no part in anything that is counted, told or sent to the AI */
+{const z = run(`{const K=${JSON.stringify(c.after)};setSpeed=v=>{speed=v};S=repair(JSON.parse(K));sum={};const o={};const n0=JSON.stringify(S.naz);{const w=JSON.parse(K);delete w.naz;w.star.at=3;w.star.on=1;o.before=!repair(w).naz}S.naz=null;advance(1);o.morning=!!S.naz&&JSON.stringify(S.naz)===n0;while(S.star.on!==3)advance(30);tellLife(0);
+  /* a world saved in year 4, while the family is still in Egypt */advance(300);{const w=JSON.parse(JSON.stringify(S));delete w.naz;o.year=+dateText(S.day).split('year ')[1];o.four=!!repair(w).naz&&everyPlace().length===S.towns.length+1}while(S.star.on!==3)advance(30);o.still=!homeTold();const n=worldPop(),t=S.towns.length;tellLife(1);o.home=homeTold();
   o.there=!!S.naz&&S.naz.name==='Nazareth';o.km=Math.round(wayTo(S.naz).far*6371);o.land=groundAt(S.naz.lat,S.naz.lon)!==-1;o.apart=S.towns.length===t&&worldPop()===n;const at=JSON.stringify(S.naz),w=JSON.parse(JSON.stringify(S));delete w.naz;o.same=JSON.stringify(repair(w).naz)===at&&JSON.stringify(repair(JSON.parse(JSON.stringify(S))).naz)===at;
   advance(365*3);o.stays=JSON.stringify(S.naz)===at;o;}`);
-check(z.before && z.still && z.there, 'Nazareth appears with the return home, not before');
+check(z.before && z.morning && z.there, 'Nazareth stands in the world from the birth on, not before');
+check(z.four && z.year === 4, 'a world saved in year ' + z.year + ', before the return home, has it too');
+check(z.still && z.home, 'his home there can be watched only after the return home');
 check(z.km >= 140 && z.km <= 160 && z.land, 'it lies on dry land, ' + z.km + ' km from the valley');
 check(z.apart && z.same && z.stays, 'it is not counted as a town, and an older saved world gets it in the same place');
 const h = run(`({t:HOMELIFE.t,n:LIFE.length,in:JSON.stringify(S).includes(HOMELIFE.t)})`);

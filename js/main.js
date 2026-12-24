@@ -32,7 +32,7 @@ function wayText(){const T=Land.trip;if(T)return(T.how==='train'?'On the train t
 const canWalk=()=>App.mode==='land'&&!move&&!Birth.on&&!Gospel.on&&!Land.trip&&$('#time').hidden&&$('#sheet').hidden;
 function walking(dt){const on=canWalk();if(on)Land.stride(Math.min(dt,.1));else{Land.keys.clear();Land.pace=[0,0]}
   if(on&&!App.walked)App.keyT=(App.keyT||0)+dt;const w=App.mode==='land'&&!move&&!Birth.on?wayText():'';$('#keys').hidden=!w;if(w&&$('#keys').textContent!==w)$('#keys').textContent=w;const b=$('#bHome'),l=Land.trip?'Stop here':Land.place?'Go home to '+(S.place||'the valley'):'Back to the people';b.hidden=!(Land.trip||on&&farFromHome()>240);if(b.textContent!==l)b.textContent=l;
-  /* in Nazareth, the painted scene of his home */$('#bScene').hidden=!(on&&Land.place===NAZ)}
+  /* in Nazareth, the painted scene of his home */$('#bScene').hidden=!(on&&Land.place===NAZ&&homeTold())}
 const ease=k=>k*k*(3-2*k);
 /* `id` is the town to come down in. Without one it is the first people. */
 function descend(id){if(move||App.mode==='land')return;const t=typeof id==='number'&&townOf(id),H=t||S.home,a={la:Space.lat,lo:Space.lon,al:Space.alt};let lo=H.lon;while(lo-a.lo>Math.PI)lo-=6.2832;while(lo-a.lo<-Math.PI)lo+=6.2832;const hop=Math.max(0,Math.min(1.5,vdir(a.la,a.lo).angleTo(vdir(H.lat,lo))*.7)-a.al*.6),veil=$('#veil');

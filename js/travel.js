@@ -57,12 +57,16 @@ for(const k of['sync','stride'])Land[k]=(f=>function(...a){return this.asHere(()
 Land.frame=(f=>function(t,dt){const d=speed>0?dt:0;this.whereabouts();this.liveStrips(d,this.skyU.uNight.value);if(this.trip)this.tripFrame(dt);this.layStrips();this.asHere(()=>f.call(this,t,dt))})(Land.frame);
 /* move scene zero, and everything that is not part of a town with it */
 Land.moveZero=function(x,z){const a=Org.x-x,b=Org.z-z;if(!a&&!b)return;Org.x=x;Org.z=z;for(const v of[this.look,this.free,this.cam.position])if(v){v.x+=a;v.z+=b}for(const p of this.pieces.values()){p.g.position.x+=a;p.g.position.z+=b}
-  this.wildAt=this.turfAt=this.syncAt=null;this.clearStrips()};
-/* come into a town, or leave it behind */
-Land.enter=function(id){const p=placeAt(id);this.place=p.id;this.away=false;this.moveZero(p.x,p.z);this.visit=null;this.asHere(()=>this.build(true));this.sync()};
-Land.whereabouts=function(){/* a new town has been founded: the land gets a pass to it */if(this.setPlaces()){if(this.place&&!townOf(this.place))return this.goHome();for(const k of[...this.pieces.keys()])this.dropPiece(k);this.clearStrips();this.visit=null;this.asHere(()=>this.build(true));this.sync();this.wander(0,true)}const x=this.look.x+Org.x,z=this.look.z+Org.z,near=Places.find(p=>Math.hypot(p.x-x,p.z-z)<2300);
-  if(near){if(near.id!==this.place)this.enter(near.id);else if(this.away){this.away=false;this.moveZero(near.x,near.z);this.solid=this.solidHere||[];this.wildAt=null;this.sync()}}
-  else{const here=placeAt(this.place);if(!this.away&&Math.hypot(here.x-x,here.z-z)>2600){this.away=true;this.follow=null;this.solidHere=this.solid;this.solid=[];this.wildAt=null}
+  this.wildAt=this.syncAt=null;if(this.grass){this.grass.position.x+=a;this.grass.position.z+=b;if(this.turfAt)this.turfAt={x:this.turfAt.x+a,z:this.turfAt.z+b}}this.clearStrips()};
+/* Come into a town. It is made in steps while you are still two kilometres off, so that the picture never stops. Until it is done you are still out on the open land. */
+Land.enter=function(id){const p=placeAt(id);this.place=p.id;this.away=true;this.follow=null;this.solid=this.solidHere=[];this.moveZero(p.x,p.z);this.visit=null;this.stale=true;
+  this.job=(function*(){yield*Land.raise(true);yield*Land.raiseTown()})()};
+/* go on with it for so many milliseconds */
+Land.goOn=function(ms){const J=this.job;if(!J)return;const t=performance.now();let r;this.away=false;try{this.asHere(()=>{do r=J.next();while(!r.done&&performance.now()-t<ms)})}finally{this.away=true}
+  if(r.done){this.job=null;this.stale=false;this.away=false;this.wildAt=null;this.sync(ms<1e6)}};
+Land.whereabouts=function(){/* a new town has been founded: the land gets a pass to it */if(this.setPlaces()){if(this.place&&!townOf(this.place))return this.goHome();for(const k of[...this.pieces.keys()])this.dropPiece(k);this.clearStrips();this.visit=null;if(this.away){this.job=null;this.stale=true}else{this.asHere(()=>this.build(true));this.sync()}this.wander(0,true)}const x=this.look.x+Org.x,z=this.look.z+Org.z,near=Places.find(p=>Math.hypot(p.x-x,p.z-z)<2300);
+  if(near){if(near.id!==this.place||this.stale&&!this.job)this.enter(near.id);if(this.job)this.goOn(Math.hypot(near.x-x,near.z-z)<900&&!this.trip?1e9:this.trip?25:6);else if(this.away){this.away=false;this.moveZero(near.x,near.z);this.solid=this.solidHere||[];this.wildAt=null;this.sync()}}
+  else{this.job=null;const here=placeAt(this.place);if(!this.away&&Math.hypot(here.x-x,here.z-z)>2600){this.away=true;this.follow=null;this.solidHere=this.solid;this.solid=[];this.wildAt=null}
     if(this.away&&Math.hypot(this.look.x,this.look.z)>3000)this.moveZero(Math.round(x/PIECE)*PIECE,Math.round(z/PIECE)*PIECE)}
   this.world.visible=!this.away};
 Land.goHome=function(){if(this.trip){setSpeed(Math.min(this.trip.was,1));this.trip=null;if(!Birth.fade)$('#veil').style.opacity=0}this.follow=null;this.free=null;this.pace=[0,0];if(this.place||this.away||Org.x||Org.z){Org.x=Org.z=0;for(const k of[...this.pieces.keys()])this.dropPiece(k);this.clearStrips();this.place=0;this.away=false;this.visit=null;this.look.set(0,3,0);this.build(true);this.sync()}this.look.set(0,ground(0,0)+1.15,0);this.wildAt=this.turfAt=null;this.world.visible=true};
@@ -123,6 +127,7 @@ Land.nextLeg=function(){const T=this.trip,L=T.legs[++T.i];if(!L)return this.arri
   this.wander(0,true);this.layStrips();this.tilt=null;const q=this.strips.find(q=>q.w===L.w);T.train=L.rail&&q&&q.train?q.train:null;if(T.train)Object.assign(T.train,{s,way:L.way,wait:0,held:true,v:null});this.dist=clamp(this.dist,T.train?16:5,60);this.pitch=T.train?.17:.13;this.tod=((S.clock%1*24-5.5)/24+1)%1};
 Land.tripFrame=function(dt){const T=this.trip,L=T.legs[T.i],veil=$('#veil');T.k+=dt;
   if(L&&T.phase!=='jump')this.tripLook(dt,T,L);
+  /* the town at the end of the way is still being made: the screen stays white a little longer */if(this.job&&T.phase==='show')T.k=0;
   if(T.phase==='show'){veil.style.opacity=1-Math.min(1,T.k/.45);if(T.k>=SIGHT){T.phase='out';T.k=0}}
   else if(T.phase==='out'){veil.style.opacity=Math.min(1,T.k/.45);if(T.k>=.45){T.phase='jump';T.k=0;const n=T.legs[T.i+1];let to=T.c0+(n?n.d:T.days);if(onFoot(n||L)){const h=to%1*24;if(h<8)to+=(8-h)/24;else if(h>16.5)to+=(32-h)/24}T.to=Math.max(S.clock,to);const gap=T.to-S.clock;if(gap>.01)setTrip(gap*86400/.8);else this.nextLeg()}}
   else if(S.clock>=T.to||speed<=1||T.k>5)this.nextLeg()};
@@ -134,5 +139,5 @@ Land.tripLook=function(dt,T,L){const side=L.way*3.1;let p,f;if(T.train){const q=
 Land.endTrip=function(){const T=this.trip;if(!T)return;this.trip=null;$('#veil').style.opacity=0;for(const q of this.strips||[])if(q.train)q.train.held=false;setSpeed(Math.min(T.was,1));this.whereabouts();dirty=true;render()};
 /* the road comes into the town: you stand where the houses begin */
 Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');/* kept out of the news on the screen and away from the AI */if(T.id===NAZ)S.log[0].holy=1;render()};
-Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
+Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.goOn(1e9);this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
 const tripTime=d=>{const h=Math.max(1,Math.round(d*24));return h<20?h===1?'an hour':h+' hours':Math.max(1,Math.round(d))===1?'a day':Math.round(d)+' days'};
