@@ -20,7 +20,7 @@ function broadcast(){const r=S.radio||(S.radio={name:'Radio '+(S.place||'Valley'
 /* the work of this age: what someone in each kind of company is called, and what they are doing */
 const WORKAT={store:['Shop assistant','Serving in the department store'],phone:['Telephone operator','Putting calls through'],power:['Electrician','Looking after the wires'],car:['Car builder','Building cars'],film:['Projectionist','Getting the film ready'],radio:['Radio builder','Building radios'],rail:['Railway worker','Working on the railway'],print:['Printer','Printing'],trade:['Clerk','Writing letters for the company']};
 const workAt=p=>{if(p.job!=='worker'||!has('power'))return null;const f=(S.firms||[]).find(f=>f.id===p.firm);return f&&WORKAT[f.kind]||null};
-const jobName=p=>p.job==='gatherer'&&S.built.super?'Looking after the home':(workAt(p)||JOB[p.job])[0];
+const jobName=p=>roleOf(p)||(p.job==='gatherer'&&S.built.super?'Looking after the home':(workAt(p)||JOB[p.job])[0]);
 
 /* what a new invention of this age sets in motion */
 function electricAge(k,p){if(k!=='phone')return;const t=pickOne(S.towns.filter(t=>t.road))||S.towns[0],q=t&&pickOne(t.folk.filter(adult));if(q)note('The first call to another town goes to '+q.name+' in '+t.name+'. Both of them shout, to be sure.')}

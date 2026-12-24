@@ -242,6 +242,15 @@ Asked for by the owner on 24 December 2026 ("add all"). Rules are in `js/bonds.j
 - The map of the places in the life of Christ is painted, not to scale, and shows a place only once its scene has been told. It uses only names from the approved words.
 - Notes on a person or a town are the owner's own and are never sent to Claude. The family tree and the chronicle can be saved as pictures. Every main button has a key; the list is under K.
 
+## Witchcraft and magic
+Asked for by the owner on 24 December 2026. The owner chose "Believed, as in real history": people believe in magic, but nobody has real power. Rules are in `js/lore.js`, how it looks in `js/charms.js`, and checks in `tests/lore.test.js`.
+- From about the year 400 a wise man or woman lives in the last house, with herbs, a kettle and a wishing tree. Herbs can help the sick. Charms only comfort. Some doors have rowan over them against bad luck.
+- From about 1000 a star reader has a tower. The readings come true about half the time, by chance. A comet comes about every 76 years and frightens people. From about 1080 somebody tries to turn lead into gold, and never does.
+- People tell of omens, and of lights by the lake on some nights.
+- When times are hard, fear of witches grows and someone may be blamed. They are heard at the gate. From about 1430 to 1500 there is a law against witchcraft. Most are let go; some are sent away, and a few are put to death. It is told in the journal and never shown. The law ends between about 1690 and 1740, and the names of the dead are read aloud.
+- The owner can send the leader a dream to let the accused go, and can try a what-if on a judgement.
+- Nothing here speaks of the birth, the life of Christ, the church or the feasts. Claude is told that nobody has real powers.
+
 ## Wars, quarrels and protests
 The owner asked to see wars, escalations and protests. This replaces the earlier rule that a war is never shown up close.
 - A war no longer falls from the sky. Two kingdoms first quarrel, then stop their trade, then gather soldiers at the border, then send a last warning. Each step takes one to two months. At every step it can be talked out, and about six in ten are. A dream of peace or a quiet season also ends it.
