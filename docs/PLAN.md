@@ -232,3 +232,12 @@ Asked for by the owner on 24 December 2026 ("do 1 2 4 5"). A separate sandbox wo
 - Seen from space, every town has a colour and a word for how it feels, the reasons, its belief, and what changed since the owner last stepped in. Nazareth is left out.
 - What if: a copy of the world is kept just before the owner steps in or a dream is decided, and before a new leader, a new town, a war, a dry summer or a sickness. Twelve are kept; the oldest always stays. Another outcome is played for ten years on the copy and shown beside what really happened. Moments from before this was built cannot be replayed.
 - While the world waits for the birth or a scene of the life of Christ, no power works and no dream is sent. A what-if stops before any of those days and tells nothing of them or of the promise.
+
+## Fifteen ideas
+Asked for by the owner on 24 December 2026 ("add all"). Rules are in `js/bonds.js` and `js/wander.js`, how they look in `js/meadow.js`, windows and keys in `js/keep.js`, and checks in `tests/folk.test.js`.
+- People: everyone has two natures (brave, shy, funny, stubborn, kind, curious, calm, proud), often one from a parent. They show in what people do, how they talk, a little in how they decide, and in what Claude is told about them. Friendships and rivalries grow from working and quarrelling together. A first hunt, coming of age at sixteen and a first marriage are written in their story.
+- Short lines are said at big moments, all from a fixed list. Nobody says one for the birth, the life of Christ, the promise or the feasts, or on those days.
+- Watching: the camera can stay with one family, and goes on with the children. Bookmarks sit on the timeline with a small picture; going there does not turn back time. Slow motion slows only what is seen in the valley, not the clock. Each morning tells of the day before, or of the whole time you were away.
+- Land: colours, light and what falls through the air follow the year. Wild dogs, horses and cattle wander from town to town, and some are tamed. A river runs past every town and finds a new bed every few decades, round everything that stands. Nazareth has none.
+- The map of the places in the life of Christ is painted, not to scale, and shows a place only once its scene has been told. It uses only names from the approved words.
+- Notes on a person or a town are the owner's own and are never sent to Claude. The family tree and the chronicle can be saved as pictures. Every main button has a key; the list is under K.

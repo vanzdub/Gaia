@@ -4,12 +4,12 @@ const App={mode:'intro',t:0,halt:false};let ren,move=null,glide=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sizeUp(){const w=innerWidth,h=innerHeight;ren.setSize(w,h);const wide=w>760,open=App.mode!=='intro'&&!Birth.on&&!document.body.classList.contains('folded'),dx=wide&&open?170:0,dy=!wide&&open?h*.2:0;
   for(const c of[Space.cam,Land.cam]){c.aspect=w/h;c.fov=(c===Space.cam?38:42)*(w<h?(c===Space.cam?1.75:1.25):1);c.setViewOffset(w,h,dx,dy,w,h);c.updateProjectionMatrix()}}
-function step(dt){App.t+=dt;const t=App.t;
+function step(dt){/* in slow motion only what is seen in the valley goes slower */const lazy=slowNow()?dt*.25:dt;App.t+=lazy;const t=App.t;
   if(App.mode==='bang'){App.b+=dt;Space.poseIntro(App.b);const c=CAPS.filter(c=>App.b>c[0]).pop(),i=CAPS.indexOf(c),end=i<CAPS.length-1&&c?CAPS[i+1][0]:INTRO_END;if(c&&$('#cap').textContent!==c[1])$('#cap').textContent=c[1];$('#cap').style.opacity=c&&App.b<end-1?1:0;if(App.b>=INTRO_END)endBang()}
   if(move){move.k=Math.min(1,move.k+dt/move.d);move.f(move.k);if(move.k>=1){const e=move.end;move=null;e&&e()}}
   if(glide){if(move)glide=null;else{const g=glide;g.k=Math.min(1,g.k+dt/.42);zoomTo(g.from*Math.pow(g.to/g.from,1-Math.pow(1-g.k,3)),g);if(g.k>=1)glide=null}}
   walking(dt);
-  if(Gospel.on&&Gospel.G){Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;if(Gospel.G)Gospel.frame(Math.min(dt,.1))}else if(App.mode==='land'){Land.frame(t,Math.min(dt,.1));Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;ren.render(Land.scene,Land.cam)}else{if(App.mode==='space'&&!move&&!App.drag&&!glide&&Space.alt>1.1&&performance.now()-(App.touched||-1e9)>15000)Space.lon+=dt*.006;Space.roads();Space.halos();Space.frame(t);ren.render(Space.scene,Space.cam)}
+  if(Gospel.on&&Gospel.G){Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;if(Gospel.G)Gospel.frame(Math.min(dt,.1))}else if(App.mode==='land'){Land.frame(t,Math.min(lazy,lazy<dt?.025:.1));Birth.frame(t,Math.min(dt,.1));ren.shadowMap.enabled=true;ren.render(Land.scene,Land.cam)}else{if(App.mode==='space'&&!move&&!App.drag&&!glide&&Space.alt>1.1&&performance.now()-(App.touched||-1e9)>15000)Space.lon+=dt*.006;Space.roads();Space.halos();Space.frame(t);ren.render(Space.scene,Space.cam)}
   if(!Birth.on)tags();clock();Sound.frame(dt)}
 function tags(){return App.mode==='land'?Land.asHere(tagsHere):tagsHere()}
 function tagsHere(){const T=$('#tags'),L=[],w=innerWidth,h=innerHeight,P=(v,c,n,on,sub)=>{v.project(c);if(v.z<1)L.push([(v.x+1)*w/2,(1-v.y)*h/2,n,on,sub])};
@@ -20,6 +20,8 @@ function tagsHere(){const T=$('#tags'),L=[],w=innerWidth,h=innerHeight,P=(v,c,n,
   if(App.mode==='land'&&!move&&farFromHome()>300)for(const p of Places){const x=p.x-Org.x-Land.look.x,z=p.z-Org.z-Land.look.z,d=Math.hypot(x,z),t=townOf(p.id);if(d<300||p.id&&!t)continue;const c=Land.cam.position;P(V3(c.x+x/d*900,c.y+40,c.z+z/d*900),Land.cam,'◦ '+(t?t.name:S.place||'Home')+', '+(d<2000?Math.round(d/100)*100+' m':Math.round(d/1000)+' km'),1)}
   if(App.mode==='space'&&!move){const v=vdir(S.home.lat,S.home.lon);const m=Mood.at(0);if(v.dot(Space.cam.position)>1.05){P(v,Space.cam,(m?'':'◦ ')+(S.place||'They are here'),1,m&&m.text);if(m&&L.length)L[L.length-1][5]=m.colour}
     if(Space.alt<1.6){const q=shipAt();if(q){const u=vdir(q.lat,q.lon);if(u.dot(Space.cam.position)>1.05)P(u,Space.cam,'◦ '+q.name+', at sea',0)}}
+    /* wild animals on their way from one town to another */
+    if(Space.alt<.7&&!S.star.on)for(const h of S.herds){const q=packSpot(h);if(!q)continue;const u=vdir(q.lat,q.lon);if(u.dot(Space.cam.position)>1.05)P(u,Space.cam,'◦ '+BEAST[h.k][0],0)}
     /* the other towns show once you are close enough to tell them apart */
     if(Space.alt<1.1)for(const t of everyPlace()){const q=vdir(t.lat,t.lon);if(q.dot(Space.cam.position)<=1.05)continue;q.project(Space.cam);const x=(q.x+1)*w/2,y=(1-q.y)*h/2;const m=Mood.at(t.id);if(!L.some(l=>Math.abs(l[1]-y)<(m||l[5]?36:17)&&Math.abs(l[0]-x)<(m||l[5]?160:100)))L.push([x,y,(m?'':'◦ ')+t.name,0,m?m.text:'',m&&m.colour])}}
   /* where two people stand together, only the nearer one's words are shown */
@@ -173,12 +175,12 @@ function wire(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(S.star.born)S.life.hold=+(b.dataset.p==='hold');else S.star.pick=b.dataset.p;dirty=true;render()});
   $('#bCall').onclick=()=>{$('#bCall').textContent='The year goes by…';$('#bCall').disabled=true;setTimeout(()=>{callBirth();$('#bCall').textContent='Call it now';render();writeWorld()},50)};
   $('#bTime').onclick=()=>showTime(true);$('#bTimeX').onclick=()=>showTime(false);$('#time').onclick=e=>{if(e.target===$('#time'))showTime(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#time').hidden)showTime(false)});
-  addEventListener('keydown',e=>{if(!STEPKEYS[e.code]&&!e.code.startsWith('Shift')||e.target.matches&&e.target.matches('input[type=search]')||e.ctrlKey||e.metaKey||e.altKey)return;if(Land.trip&&STEPKEYS[e.code])Land.endTrip();if(!canWalk())return;if(e.code.startsWith('Arrow')&&e.target.closest&&e.target.closest('aside,#time,#sheet'))return;if(STEPKEYS[e.code]){e.preventDefault();App.walked=true}Land.keys.add(e.code)});
+  addEventListener('keydown',e=>{if(!STEPKEYS[e.code]&&!e.code.startsWith('Shift')||canType(e)||e.ctrlKey||e.metaKey||e.altKey)return;if(Land.trip&&STEPKEYS[e.code])Land.endTrip();if(!canWalk())return;if(e.code.startsWith('Arrow')&&e.target.closest&&e.target.closest('aside,#time,#sheet'))return;if(STEPKEYS[e.code]){e.preventDefault();App.walked=true}Land.keys.add(e.code)});
   addEventListener('keyup',e=>{Land.keys.delete(e.code);if(e.key==='Meta')Land.keys.clear()});addEventListener('blur',()=>Land.keys.clear());$('#bHome').onclick=()=>{$('#bHome').blur();if(Land.trip)return Land.endTrip();Land.goHome();Land.sync()};$('#bScene').onclick=()=>{$('#bScene').blur();Gospel.watch('home')};
   $('#bWatch').onclick=()=>Birth.watch();$('#bNext').onclick=()=>Birth.next();
   let armed=0;const nw=$('#bNew');nw.onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();nw.textContent='Press again to erase this world';setTimeout(()=>nw.textContent='Start a new world',4000);return}armed=0;nw.textContent='Start a new world';restart()};
   $('#bOver').onclick=restart;$('#bWhy').onclick=()=>{tab('journal');fold(false)};
-  $('#bSound').onclick=()=>Sound.toggle();$('#vol').oninput=e=>Sound.set(e.target.value/100);addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(e.target.matches&&e.target.matches('input[type=search]'))&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#ui').hidden)Sound.toggle()});
+  $('#bSound').onclick=()=>Sound.toggle();$('#vol').oninput=e=>Sound.set(e.target.value/100);addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(canType(e))&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#ui').hidden)Sound.toggle()});
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))Sound.play('tap',.16,0,{echo:0,sec:.3})});document.addEventListener('visibilitychange',()=>{const x=Sound.ctx;if(!x)return;if(document.hidden)x.suspend().catch(()=>{});else Sound.wake()});
   addEventListener('resize',sizeUp)}
 function prepare(){Space.bake(ren,App.bake||(innerWidth<760?2048:4096));Land.build();Land.sync();Land.wander(0,true);Land.tod=.055}

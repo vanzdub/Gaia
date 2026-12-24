@@ -83,7 +83,8 @@ function tradeMap(c,w,h,d){c.setTransform(d,0,0,d,0,0);const all=[{...S.home,id:
   for(const v of S.caravans){const f=W.get(v.to);if(f)mark(f(caravanAt(v)),'foot',S.clock-v.d<v.go+3?listed(v.load.map(goodName)):listed(v.home.map(goodName)))}
   /* a train is there and back many times a day, so it is simply seen going to and fro */
   const best=Object.keys(GOODS).filter(k=>k!=='ore'&&S.goods[k]>=1).sort((a,b)=>S.goods[b]-S.goods[a]);S.towns.filter(t=>t.rail).forEach((t,i)=>{const u=(T*.05+i*.37)%2,b=best.length?goodName(best[(i+(u>1?1:0))%best.length]):'';mark(W.get(t.id)(u>1?2-u:u),'train',b)});
-  if(q)mark(at(q),'ship',q.name)}
+  if(q)mark(at(q),'ship',q.name);
+  for(const h of S.herds){const p=packSpot(h);if(p)mark(at(p),'herd',BEAST[h.k][1])}}
 
 /* ---- the timeline: a strip of moments, and going to the place where one happened ---- */
 const OWNPLACE=k=>k==='promise'||k==='birth'||/^life/.test(k); /* these are told in their own places */
@@ -111,8 +112,10 @@ Photo.again=function(){if(this.url)URL.revokeObjectURL(this.url);this.url=this.b
 Photo.take=function(){const was=ren.getPixelRatio(),want=clamp(2560/Math.max(innerWidth,1),was,3),land=App.mode==='land',c=land?Land:Space,v={...c.cam.view};
   /* the picture is centred on what you look at, without room for the panel */c.cam.clearViewOffset();c.cam.updateProjectionMatrix();ren.setPixelRatio(want);ren.render(c.scene,c.cam);ren.domElement.toBlob(b=>{if(!b)return;this.blob=b;this.url=URL.createObjectURL(b);$('#shot img').src=this.url;$('#shot').hidden=false;$('#snap').hidden=true;$('#bKeep').focus()},'image/png');ren.setPixelRatio(was);sizeUp();ren.render(c.scene,c.cam);Sound.play('tap',.3)};
 Photo.name=()=>'Gaia, '+dateText(S.day).replace(/,/g,'')+' '+String(hourNow()).padStart(2,'0')+'h.png';
-Photo.save=async function(){const say=t=>$('#shotP').textContent=t,b=this.blob;if(!b)return;if(window.claude){let d=null;try{d=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}if(!d)return say('This view cannot save files. Press and hold the picture, or right-click it, to keep it.');try{await d.save({filename:this.name(),data:b});say('Saved.')}catch(e){say('The picture was not saved. You can try again.')}return}
-  const a=el('a');a.href=this.url;a.download=this.name();document.body.append(a);a.click();a.remove();say('Saved to your downloads.')};
+Photo.save=function(){if(this.blob)return keepFile(this.blob,this.url,this.name(),t=>$('#shotP').textContent=t)};
+/* hand a picture over: `say` tells how it went */
+async function keepFile(b,url,name,say){if(window.claude){let d=null;try{d=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}if(!d)return say('This view cannot save files. Press and hold the picture, or right-click it, to keep it.');try{await d.save({filename:name,data:b});say('Saved.')}catch(e){say('The picture was not saved. You can try again.')}return}
+  const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();say('Saved to your downloads.')}
 
 /* ---- how fine the picture is ---- */
 const FINE={low:{px:1,shade:0,grass:.3},medium:{px:1.25,shade:1024,grass:.65},high:{px:1.75,shade:2048,grass:1}};
@@ -156,4 +159,3 @@ function wireTools(){wirePad();wireAbove();$('#bGo').onclick=openTowns;$('#bPick
   $('#people').addEventListener('keydown',e=>{const b=e.target.closest('[data-see]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();seeThem(b)}});
   addEventListener('resize',()=>{if(Sheet.draw)Sheet.draw()});setInterval(()=>{if(S&&App.ready&&!$('#ui').hidden)followCard();if(Photo.on&&(Birth.on||Gospel.on||S.star.on))Photo.close();if(!$('#moment').hidden&&(App.mode!=='land'||Birth.on||Gospel.on))closeMoment()},400);applyQuality()}
 const seeThem=b=>{const id=+b.closest('.who').dataset.id;b.dataset.see==='story'?openStory(id):openFamily(id)};
-boot();

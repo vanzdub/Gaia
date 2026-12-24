@@ -13,7 +13,7 @@ function tie(p){const K=S.kin,r=K[p.id];if(r){r.n=p.name;return r}const n=K[p.id
   /* born in another town: the names of the parents are kept, as far as anyone knows them */
   if(n.p.length&&!n.p.some(i=>K[i])){const q=n.p.map(i=>{for(const t of S.towns||[]){const f=t.folk.find(x=>x.id===i);if(f)return f.name}return''}).filter(Boolean);if(q.length)n.q=q}return n}
 function happened(p,kind,x='',day=S.day){const r=tie(p),e=r.e;e.push([day,kind,x]);if('dlk'.includes(kind))r.w=1;
-  /* a long life keeps what mattered most */if(e.length>LONGEST){const i=e.findIndex(q=>'ijqhn'.includes(q[1]));e.splice(i<0?1:i,1)}return r}
+  /* a long life keeps what mattered most */if(e.length>LONGEST){const i=e.findIndex(q=>'ijqhnfxt'.includes(q[1]));e.splice(i<0?1:i,1)}return r}
 /* an illness is only worth telling when it was a grave one */
 function fellIll(p,k){if(k==='a broken bone'||k==='scurvy'||SICKNESS.includes(k)){if(!tie(p).e.some(q=>q[1]==='i'&&q[2]===k))happened(p,'i',k)}}
 function ended(p,why){const r=tie(p);r.d=S.day;r.c=why}
@@ -32,14 +32,16 @@ function keepRecords(){const K=S.kin,seen=new Set(),nameOfId=i=>(K[i]||{}).n||''
   if(S.day%360<30)letGo()}
 function letGo(){const K=S.kin,keep=new Set(['1','2']);let row=Object.keys(K).filter(i=>!K[i].d);for(let g=0;g<=ELDERS&&row.length;g++){for(const i of row)keep.add(i);row=[...new Set(row.flatMap(i=>K[i].p.map(String)))].filter(i=>K[i]&&!keep.has(i))}
   Object.keys(K).filter(i=>K[i].w&&K[i].d).sort((a,b)=>K[b].d-K[a].d).slice(0,NOTABLE).forEach(i=>keep.add(i));
-  for(const i in K)if(!keep.has(i))delete K[i];else if(K[i].d&&!K[i].w&&S.day-K[i].d>40*365&&K[i].e.length>5){const e=K[i].e,q=e.filter(x=>!'ijqhn'.includes(x[1]));K[i].e=(q.length>4?q:e).slice(0,5)}}
+  for(const i in K)if(!keep.has(i))delete K[i];else if(K[i].d&&!K[i].w&&S.day-K[i].d>40*365&&K[i].e.length>5){const e=K[i].e,q=e.filter(x=>!'ijqhnfxt'.includes(x[1]));K[i].e=(q.length>4?q:e).slice(0,5)}}
 /* a life in sentences: [day, words] from the first to the last */
 const TOLD={a:()=>'Came over the hills and asked to stay.',c:([n,s])=>'A '+(s==='f'?'daughter':'son')+' was born: '+n+'.',m:n=>n?'Chose '+n+' as partner, and was chosen.':'Found a partner.',
   j:k=>'Began to work as a '+JOB[k][0].toLowerCase()+'.',l:()=>'Was chosen to lead the people.',k:()=>'Was crowned.',o:n=>'Ran '+n+'.',v:n=>'Went to live in '+n+'.',d:n=>'Found out something nobody knew: '+n.toLowerCase()+'.',
-  i:k=>k==='a broken bone'?'Broke a bone.':'Fell ill with '+k+'.',n:k=>'Sat with the sick through '+k+'.',h:n=>'Walked to '+n+' and back with a caravan.',y:n=>'Sailed far away on '+n+', and came home.',g:([k,n])=>'Learned the work of a '+JOB[k][0].toLowerCase()+(n?' from '+n:'')+'.',w:()=>'Learned to read and write.',z:([n,yes])=>yes?'Had a dream, and followed it: '+n.toLowerCase()+'.':'Had a dream, and let it go.',q:n=>'Stood at the gate in a quarrel with '+n+'.'};
+  i:k=>k==='a broken bone'?'Broke a bone.':'Fell ill with '+k+'.',n:k=>'Sat with the sick through '+k+'.',h:n=>'Walked to '+n+' and back with a caravan.',y:n=>'Sailed far away on '+n+', and came home.',g:([k,n])=>'Learned the work of a '+JOB[k][0].toLowerCase()+(n?' from '+n:'')+'.',w:()=>'Learned to read and write.',z:([n,yes])=>yes?'Had a dream, and followed it: '+n.toLowerCase()+'.':'Had a dream, and let it go.',q:n=>'Stood at the gate in a quarrel with '+n+'.',
+  b:()=>'Came of age, and sat with the grown people.',u:([n,got])=>'Went on a first hunt with '+n+(got?', and brought home a deer.':', and came home with nothing.'),f:n=>'Became close friends with '+n+'.',x:n=>'Fell out with '+n+', and they became rivals.',t:n=>'Made peace with '+n+'.',s:k=>'Tamed a wild '+k+'.'};
 function storyOf(id){const r=S.kin[id];if(!r)return[];const own=r.p.map(i=>(S.kin[i]||{}).n).filter(Boolean),names=own.length?own:r.q||[],age=d=>Math.max(0,Math.floor((d-r.b)/365)),l=[];
   if(+id<=2&&!r.p.length)l.push([0,age(0),'Woke in this valley, with no one to teach them anything.']);else if(names.length||r.p.length)l.push([r.b,0,'Was born'+(names.length?' to '+listed(names):'')+'.']);
-  for(const[d,k,x]of r.e.slice().sort((a,b)=>a[0]-b[0]))if(TOLD[k])l.push([d,age(d),TOLD[k](x)]);
+  /* a stranger with nothing else on record yet */if(!l.length&&!r.e.length)l.push([r.b,0,'Was born far away from here.']);
+  for(const[d,k,x]of r.e.slice().sort((a,b)=>a[0]-b[0]))/* a child born after its father died is in the tree, not in his story */if(TOLD[k]&&!(r.d&&d>r.d))l.push([d,age(d),TOLD[k](x)]);
   if(r.d)l.push([r.d,age(r.d),r.c?'Died'+(r.c==='old age'?' of old age':r.c==='childbirth'?' in childbirth':r.c==='the war'?' in the war':r.c==='the sea'?' at sea':' of '+r.c)+'.':'Died'+(r.at?' in '+whereNow(r):'')+'.']);return l}
 /* the people nearest to someone in the family: ids only */
 function familyOf(id){id=+id;const K=S.kin,r=K[id];if(!r)return null;const all=Object.keys(K).map(Number),kids=i=>all.filter(j=>K[j].p.includes(i)),here=l=>[...new Set(l)].filter(i=>K[i]);
@@ -62,10 +64,10 @@ const readers=()=>{const a=S.people.filter(p=>p.alive&&p.age>=12*365);return a.l
    The gate stands by itself, with benches on both sides. Nobody ever built a wall to go with it. */
 const DISPUTE=[['a goat that ate a garden',1],['a borrowed tool that came back broken',1],['where one field ends and the next begins',0],['who may draw water first',0],['a dog that barks all night',0],['a pot that was not paid for',2],['wages for a day of work',2],['a tree that fell on a roof',1],['harsh words at the fire',0]];
 function justice(live){if(!S.built.gate||live.length<25||R()>=(has('law')?.07:.09))return;const L=S.law,a=live.filter(p=>p.alive&&adult(p)&&!p.away&&p.health>40),lead=byId(S.leader),judge=lead&&lead.alive&&!lead.away?lead:a.slice().sort((x,y)=>y.age-x.age)[0],free=a.filter(p=>p!==judge);if(!judge||free.length<4)return;
-  const x=pickOne(free),y=pickOne(free.filter(q=>q!==x&&q.mate!==x.id&&!kin(q,x)));if(!y)return;const[what,kind]=pickOne(DISPUTE),fair=R()<(has('law')?.95:.45+S.trust/220);let end;
+  const x=pickOne(free),foe=R()<.6&&free.find(q=>q.id===rivalOf(x.id)),y=foe||pickOne(free.filter(q=>q!==x&&q.mate!==x.id&&!kin(q,x)));if(!y)return;const[what,kind]=pickOne(DISPUTE),fair=R()<(has('law')?.95:.45+S.trust/220);let end;
   if(!fair){end=x.name+' goes home angry, and says it was not fair';S.trust=clamp(S.trust-2,0,100)}
   else{S.trust=clamp(S.trust+1,0,100);if(kind===2&&S.money&&y.coins>=2){const c=Math.min(8,Math.floor(y.coins/2));y.coins-=c;x.coins+=c;end=y.name+' pays '+c+' '+S.money.coin+(c===1?'':'s')}else end=kind?pickOne([y.name+' will work three days for '+x.name,y.name+' makes good the damage']):pickOne(['they agree to share','both say they are sorry','they take turns from now on'])}
-  L.n++;L.fair+=fair?1:0;L.now={d:S.day+1,a:x.id,b:y.id,j:judge.id,what,end};happened(x,'q',y.name);happened(y,'q',x.name);
+  getOn(x,y,fair?R()<.4?.9:-.4:-2.2);L.n++;L.fair+=fair?1:0;L.now={d:S.day+1,a:x.id,b:y.id,j:judge.id,what,end};happened(x,'q',y.name);happened(y,'q',x.name);
   const text=x.name+' and '+y.name+' bring a quarrel '+(has('factory')?'to the court':'to the gate')+': '+what+'. '+judge.name+' hears them both'+(has('law')?', and reads from the laws':'')+'. In the end '+end+'.';L.last=text;L.day=S.day;note(text)}
 
 /* ---------- prayer in the other towns ----------

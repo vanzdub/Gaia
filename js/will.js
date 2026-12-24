@@ -67,7 +67,7 @@ const FORLEADER=['food','homes','health','learning','peace'],DREAMDAYS=30;
 const dreamsFor=p=>Object.keys(DREAM).filter(k=>FORLEADER.includes(k)?p.id===S.leader&&(k==='peace'?fighting(S.realm):S.rule!==k):!DREAM[k][2]||has(DREAM[k][2]));
 const dreamOf=p=>S.will.dreams.find(e=>e.id===p.id&&(e.yes==null||e.yes&&S.day<e.until));
 /* how likely someone is to act on a dream: those who believe listen more readily */
-const listens=p=>clamp(.2+(p.bel<0?45:p.bel)*.006+(p.age>60*365?.1:0)-(p.health<50?.1:0),.1,.9);
+const listens=p=>clamp(.2+(p.bel<0?45:p.bel)*.006+(p.age>60*365?.1:0)-(p.health<50?.1:0)+(isLike(p,'curious')?.08:0)-(isLike(p,'stubborn')?.1:0),.1,.9);
 const listenWord=p=>{const c=listens(p);return c>.6?'They will probably listen.':c>.42?'They may listen, or they may not.':'They will probably shrug it off.'};
 function noDream(p){return S.star.on?'The world is waiting for you first.':!p||!p.alive||!adult(p)?'Only grown people can be sent a dream.':p.away?'They are far from home.':S.will.dreams.some(e=>e.yes==null)?'Someone else is dreaming now.':S.will.dreams.some(e=>e.id===p.id&&S.day-e.d<DREAMDAYS)?p.name+' has had a dream this month. Let them sleep.':''}
 function sendDream(id,k){const p=byId(id);if(noDream(p)||!dreamsFor(p).includes(k))return false;S.will.dreams.push({id,k,d:S.day,yes:null,until:0});if(S.will.dreams.length>12)S.will.dreams.shift();note(p.name+(asleep(hourNow())?' turns over in the dark, and dreams.':' sits down for a moment, falls asleep, and dreams.'));return true}
@@ -95,7 +95,7 @@ const measure=()=>[souls(),cityOf(null),Math.round(moodOf(null).v),Math.max(0,Ma
 function crossroads(k,t,o,x=0){if(trying||!keepPast||S.star.on||!o.length)return;const w=S.will,l=w.turns;
   /* the list thins out toward the past, so that some of every age stay, the very first always does, and what the owner did stays longer */
   if(l.length>=TURNS){let i=1,least=1e99;for(let j=1;j<l.length-1;j++){const v=(l[j+1].d-l[j-1].d)/(S.day-l[j].d+30)*(l[j].k==='power'||l[j].k==='dream'?6:1);if(v<least){least=v;i=j}}l.splice(i,1)}
-  const q={n:w.nid,slot:[...Array(TURNS).keys()].find(i=>!l.some(y=>y.slot===i)),d:S.day,k,t,o,x,real:[measure()]};keepPast(q.slot,pastName(q),JSON.stringify(S));w.nid++;l.push(q)}
+  const q={n:w.nid,slot:[...Array(TURNS).keys()].find(i=>!l.some(y=>y.slot===i)),d:S.day,k,t,o,x,real:[measure()]};/* the little pictures of the bookmarks stay with the real world */keepPast(q.slot,pastName(q),JSON.stringify(S,(k,v)=>k==='pic'?undefined:v));w.nid++;l.push(q)}
 /* the first of the days that no what-if may reach, after a given day. S is the real world here. */
 function holyAfter(d){const L=S.life,a=[S.star.born,S.star.kings,...L.days,S.star.on?S.day:0].filter(x=>x>d);return a.length?Math.min(...a):Infinity}
 /* a what-if in a world of its own. step(ms) plays on for a moment and says whether there is more; the real world is always back in its place afterwards. */

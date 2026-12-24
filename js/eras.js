@@ -147,7 +147,7 @@ function crowns(){if(!S.realms.length||quietAt(null))return;tidyRealms();const w
   /* two kingdoms fall out: about once in two generations */
   if(S.realms.length<2||putOff('war')||R()>=.012)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));if(![...lands(a),...lands(b)].every(p=>adultsIn(p).length>12))return;
   crossroads('war','War began between '+a.name+' and '+b.name,[['not','They settle it by talking']]);
-  S.war={a:a.id,b:b.id,d:S.day,end:S.day+Math.round((.8+R()*3.5)*365),won:0,lost:0,why:pickOne(QUARREL)};urgent=true;S.wars++;
+  S.war={a:a.id,b:b.id,d:S.day,end:S.day+Math.round((.8+R()*3.5)*365),won:0,lost:0,why:pickOne(QUARREL)};urgent=true;S.wars++;today('bad','War between '+a.name+' and '+b.name);speak('war',witness());
   (S.wars===1?turning:great)((S.wars===1?'The first war begins. ':'War. ')+titled(rulerOf(a))+' of '+a.name+' and '+titled(rulerOf(b))+' of '+b.name+' fall out over '+S.war.why+'.')}
 /* those who fall are real people of these towns. The one who wears the crown, and women expecting a child, stay at home. */
 function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adultsIn(place).filter(p=>p.age<45*365&&!(p.preg>0)&&p.id!==(place?S.towns.find(t=>t.id===place).lead:S.leader)),k=Math.min(a.length,Math.round(a.length*part*(.5+R())*(place?1:S.built.castle?.5:S.built.wall?.7:1)));
@@ -160,7 +160,7 @@ function peace(a,b,w){S.war=null;urgent=true;const x=w.won>=0?a:b,y=x===a?b:a,l=
   else if(l.length){const p=pickOne(l);give(p,x.id);end=(p?placeOf(p):'The valley')+' now belongs to '+x.name+'.'}
   else if(R()<.5){const loser=titled(rulerOf(y));for(const p of lands(y))give(p,x.id);S.realms=S.realms.filter(r=>r!==y);end=loser+' gives up the crown, and '+y.name+' now belongs to '+x.name+'.'}
   else end=y.name+' pays '+x.name+' in grain, and keeps its crown.';
-  great('Peace. The war over '+w.why+' lasted '+(yrs===1?'a year':yrs+' years')+', and '+w.lost+(w.lost===1?' person':' people')+' died in it. '+end);if(w.name)tale('war',w.name)}
+  great('Peace. The war over '+w.why+' lasted '+(yrs===1?'a year':yrs+' years')+', and '+w.lost+(w.lost===1?' person':' people')+' died in it. '+end);if(w.name)tale('war',w.name);speak('peace',witness())}
 
 /* every day of the years after the birth */
 function history(live){invent(live);if(S.money&&S.day%30===9)market(S.people.filter(p=>p.alive));if(S.day%182===20)crowns();industry(live)}
