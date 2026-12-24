@@ -19,7 +19,7 @@ function moodOf(t){const why=[],w=woeOf(t),add=(n,x)=>{if(n)why.push([n,x])};
   else{const live=folkOf(null),n=live.length||1,d=foodDays(),ill=live.filter(p=>Object.keys(p.cond).length).length/n,trust=S.leader?Math.round((S.trust-50)*.16):0;
     if(S.sky.lean||d<4)add(-24,'hunger');else if(d<10)add(-9,'little food');else if(d>30)add(9,'plenty of food');
     if(S.plague)add(-18,'sickness');else if(ill>.12)add(-8,'many are ill');else if(ill<.03)add(5,'good health');
-    if(has('village')&&beds()<n)add(-6,'too few beds');if(S.fx.drought)add(-9,'the drought');if(S.fx.storm)add(-6,'the storm');if(festToday())add(10,'the festival');
+    if(has('village')&&beds()<n)add(-6,'too few beds');if(S.fx.drought)add(-9,'the drought');if(S.fx.storm)add(-6,'the storm');if(S.lore&&S.lore.fear>30)add(-Math.round(S.lore.fear/7),'fear of witches');if(festToday())add(10,'the festival');
     if(trust)add(trust,trust>0?'a leader they trust':'a leader they do not trust');if(!has('fire')||!S.built.home&&!S.built.lean)add(-7,'no roof and no fire')}
   why.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));const v=clamp(52+why.reduce((s,x)=>s+x[0],0),0,100),m=moodWord(v);
   return{v,word:m[1],colour:m[2],/* the reasons that fit the mood */why:(l=>l.length?l:why)(why.filter(x=>x[0]>0===v>=52)).slice(0,2).map(x=>x[1])}}
@@ -62,9 +62,10 @@ const DREAM={
   explore:['Look beyond the hills','explore','','a path that goes on behind the last hill'],experiment:['Try something new','experiment','','their own hands, making something nobody has a name for'],
   build:['Build','build','','a roof, and people laughing under it'],care:['Look after the others','care','','a child who is cold, and a blanket'],farm:['Work the fields','farm','farming','a field so full that it hums'],
   food:['Put food first','','','an empty bowl that everyone is looking at'],homes:['Build more homes','','','a row of doors, and a light behind each one'],health:['Keep the people well','','','clean water running over their hands'],learning:['Let them try new ideas','','','a box that opens, and another box inside'],
+  mercy:['Let the accused go','','','a frightened face, and a door that opens'],
   peace:['Make peace','','','two old enemies sharing one loaf']};
-const FORLEADER=['food','homes','health','learning','peace'],DREAMDAYS=30;
-const dreamsFor=p=>Object.keys(DREAM).filter(k=>FORLEADER.includes(k)?p.id===S.leader&&(k==='peace'?fighting(S.realm):S.rule!==k):!DREAM[k][2]||has(DREAM[k][2]));
+const FORLEADER=['food','homes','health','learning','peace','mercy'],DREAMDAYS=30;
+const dreamsFor=p=>Object.keys(DREAM).filter(k=>FORLEADER.includes(k)?p.id===S.leader&&(k==='mercy'?!!S.lore.case&&S.lore.case.id!==p.id:k==='peace'?fighting(S.realm):S.rule!==k):!DREAM[k][2]||has(DREAM[k][2]));
 const dreamOf=p=>S.will.dreams.find(e=>e.id===p.id&&(e.yes==null||e.yes&&S.day<e.until));
 /* how likely someone is to act on a dream: those who believe listen more readily */
 const listens=p=>clamp(.2+(p.bel<0?45:p.bel)*.006+(p.age>60*365?.1:0)-(p.health<50?.1:0)+(isLike(p,'curious')?.08:0)-(isLike(p,'stubborn')?.1:0),.1,.9);
@@ -77,7 +78,7 @@ function waking(){const e=S.will.dreams.find(e=>e.yes==null);if(!e)return;const 
 function decide(e,p,yes){const[name,,,of]=DREAM[e.k];e.yes=yes?1:0;happened(p,'z',[name,e.yes]);
   if(!yes){note(p.name+' wakes from a dream of '+of+', shakes it off, and goes back to work.');return}
   p.thought='I dreamed of '+of.replace('their own','my own').replace('their','my')+'. I cannot stop thinking about it.';if(p.bel>=0)p.bel=Math.min(100,p.bel+6);
-  if(FORLEADER.includes(e.k)){e.until=S.day+1;note(p.name+' wakes from a dream of '+of+', and calls the people together.');if(e.k==='peace'){const w=S.war,a=w&&realmOf(w.a),b=w&&realmOf(w.b);if(a&&b)peace(a,b,w)}else{setRule(e.k);S.mindRule=S.day}return}
+  if(FORLEADER.includes(e.k)){e.until=S.day+1;note(p.name+' wakes from a dream of '+of+', and calls the people together.');if(e.k==='mercy')S.lore.mercy=1;else if(e.k==='peace'){const w=S.war,a=w&&realmOf(w.a),b=w&&realmOf(w.b);if(a&&b)peace(a,b,w)}else{setRule(e.k);S.mindRule=S.day}return}
   e.until=S.day+DREAMDAYS;p.plan=DREAM[e.k][1];p.mind=S.hr;sum={};note(p.name+' wakes from a dream of '+of+', and sets out to follow it.')}
 /* someone who follows a dream finds things out more easily */
 const dreaming=p=>{const w=S.will;return w.dreams.length&&w.dreams.some(e=>e.id===p.id&&e.yes&&S.day<e.until)};
@@ -113,6 +114,7 @@ function another(q,c){const w=S.will,x=q.x;
   if(q.k==='power'){if(c!=='not')usePower(c,x)}
   else if(q.k==='dream'){const e=w.dreams.find(e=>e.yes==null),p=e&&byId(e.id);if(p)decide(e,p,c==='yes')}
   else if(q.k==='war'||q.k==='town')w.hold[q.k]=S.day+5*365;
+  else if(q.k==='witch'){const p=S.lore.case&&byId(S.lore.case.id),j=loreLeader();S.lore.mercy=1;if(p&&j)judgement(folkOf(null),p,j)}
   else if(q.k==='dry'){S.sky.next=S.day+500;if(c==='rain')usePower('rain')}
   else if(q.k==='sick'){S.ill=S.day;if(x[1])S.grim=S.day;if(c==='shut'){breakOut(folkOf(null),x[0],x[1]);if(S.plague)S.plague.shut=1}}
   else if(q.k==='leader'){const p=byId(+c);if(p){S.leader=p.id;S.since=S.day;S.trust=60;great(p.name+' is chosen to lead the people.')}}}
