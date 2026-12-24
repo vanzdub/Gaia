@@ -154,7 +154,7 @@ function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adult
   sum={};S.war.lost+=n;S.war.name=S.war.name||name;return n}
 function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;
   note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'));raid(y,x,w)}
-function peace(a,b,w){S.war=null;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
+function peace(a,b,w){S.war=null;urgent=true;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
   if(Math.abs(w.won)<2)end='Nobody has won.';
   else if(l.length){const p=pickOne(l);give(p,x.id);end=(p?placeOf(p):'The valley')+' now belongs to '+x.name+'.'}
   else if(R()<.5){const loser=titled(rulerOf(y));for(const p of lands(y))give(p,x.id);S.realms=S.realms.filter(r=>r!==y);end=loser+' gives up the crown, and '+y.name+' now belongs to '+x.name+'.'}

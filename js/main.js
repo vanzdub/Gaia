@@ -196,6 +196,6 @@ async function boot(){try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e)
   setInterval(()=>{if(!S||App.mode==='bang'||App.mode==='intro')return;tellNews();/* the panel follows you into another town at once, also while the world is paused */const at=App.mode+Land.place+Land.away;if(at!==App.panelAt){App.panelAt=at;render()}folkNow()},400);
   let was=Date.now(),wrote=was,drawn=0,due=0;setInterval(()=>{const now=Date.now(),gap=(now-was)/1000;was=now;if(!speed||App.halt||App.mode==='bang'||App.mode==='intro')return;
     /* fast forward only while watched; a hidden or sleeping page keeps real time */
-    const n=advance(gap*(document.hidden||gap>5?1:speed)/86400);if(n&&over()){setSpeed(0);writeWorld(true);due=1;drawn=0}due+=n;if(due&&now-drawn>(speed>2592000?400:190)){due=0;drawn=now;render()}if(n&&(urgent||S.hr-(S.think??-99)>=3))think();
+    const n=advance(gap*(document.hidden||gap>5?1:speed)/86400);if(n&&over()){setSpeed(0);writeWorld(true);due=1;drawn=0}due+=n;if(due&&now-drawn>(speed>2592000?400:190)){due=0;drawn=now;render()}if(n)think();
     if(now-wrote>60000){wrote=now;dirty=true}},50);setInterval(()=>writeWorld(),6000);document.addEventListener('visibilitychange',()=>{dirty=true;writeWorld()});App.ready=true}
 let home=null,menu;
