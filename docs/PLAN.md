@@ -71,7 +71,7 @@ The way to the other towns (`js/travel.js`, asked for by the owner on 23 Decembe
 - The birth of Christ and the scenes of his life always bring you back to the first valley.
 
 Nazareth (`js/nazareth.js`, asked for by the owner on 23 December 2026: "why can't I see the village Jesus is in, Nazareth, when he comes back home"):
-- From the return home in year 6 on, Nazareth stands in the world, about 150 km from the first valley. Its place is found once for each world, on dry land and away from the ways to the other towns, and kept in `S.naz`. Worlds that are already past that scene get it when they open.
+- From the birth on, Nazareth stands in the world, about 150 km from the first valley. It was an ordinary village before the family came home to it. The button "Watch his home" comes only after the return home in year 6. (At first the village came with the return home, so it was missing from a world in year 4.) Its place is found once for each world, on dry land and away from the ways to the other towns, and kept in `S.naz`. Worlds that are already past the birth get it when they open.
 - It is on the globe and in the World tab, and one walks there like to any other town, about four days by road.
 - A small village on a hillside: stone houses with flat roofs, a spring, terraces with olive trees, a threshing floor, fields and sheep. It stays a village through all the ages.
 - Ordinary people live there. Jesus, Mary and Joseph are never among them, nobody speaks of them, and no house is marked as theirs. He is seen only in the painted scenes.
@@ -119,6 +119,13 @@ Step 4, stage 4, computers and modern times (`js/modern.js`, looks in `js/glass.
 - In the valley: glass towers that show the sky, new flats, big screens with the news and the companies, lit shop fronts with the shops' names, a supermarket with a car park, solar panels on roofs, white mills on the hills, new cars, buses and lamps, a fast train, new clothes, people looking at phones, less smoke. New towers take the place of older towers, so nothing older moves. The old town stays.
 - In the sky: first a small aeroplane, then airliners with propellers, then jets that draw white lines, with lights at night. Satellites cross the stars, and go round the Earth when seen from space.
 - The timeline marks the day their calendar reaches our own year (`THISYEAR`). After that no new inventions come.
+
+Five repairs (asked for by the owner on 24 December 2026):
+- Coming into a big city no longer stops the picture. The town is made in small steps while you come near. Its streets and houses stand exactly where they stood before.
+- Every older world has Nazareth and a way to every town.
+- On a phone or tablet a round pad walks: push it a little to walk, further to run, and turn the view with another finger. The button "Towns" lists every place, with walking and the train. The pad never changes the camera's distance.
+- The sounds have a new mix. The murmur of people was far too loud and covered everything, the festival music most of all. It was set by measuring; nobody has listened to it by ear yet.
+- What the minds use is told before the world starts, beside every speed, and in the World tab: at real time about 1 thought every 3 hours, at one hour a minute about 20 an hour, faster than that never more than 80 an hour, and a few more for big news. The page counts thoughts and words. It cannot see the plan, so it never names a price or a share of it.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 

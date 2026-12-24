@@ -12,7 +12,7 @@ const yearsOf=n=>n===0?'under one year':n===1?'1 year':n+' years';
 function openPicker(){Land.asHere(()=>{const live=S.people.filter(p=>p.alive).sort((a,b)=>rank(b)-rank(a)),list=el('div','people'),find=el('input');find.type='search';find.placeholder='Search by name or work';find.setAttribute('aria-label','Search by name or work');
   const items=live.map(p=>{const b=pressed('',()=>{Sheet.close();followThem(p.id)}),what=adult(p)&&p.job?(p.id===S.leader?crowned()?p.sex==='f'?'Queen':'King':'Leader':jobName(p)):Math.floor(p.age/365)<1?'Baby':'Child';b.append(el('strong',0,p.name),el('small',0,what+', '+yearsOf(Math.floor(p.age/365))),el('small',0,Land.saying(p)));return[b,(p.name+' '+what).toLowerCase()]}),NOBODY='Nobody by that name lives here now.',none=el('p',0,NOBODY),holy=pressed('Watch his home',()=>{Sheet.close();Gospel.watch('home')});holy.hidden=true;
   const past=S.guest?[]:Object.entries(S.kin).filter(([,r])=>r.d).sort((a,b)=>(b[1].w||0)-(a[1].w||0)||b[1].d-a[1].d).slice(0,80).map(([i,r])=>{const b=pressed('',()=>openStory(+i));b.append(el('strong',0,r.n),el('small',0,'Died in '+dateText(r.d).split(', ')[1]+', aged '+Math.floor((r.d-r.b)/365)));return[b,r.n.toLowerCase()]}),old=el('div','people'),oldH=el('h3',0,'People of the past');
-  const draw=()=>{const q=find.value.trim().toLowerCase(),a=items.filter(x=>x[1].includes(q)),z=past.filter(x=>x[1].includes(q)).slice(0,q?40:12);list.replaceChildren(...a.map(x=>x[0]));none.hidden=!!a.length;/* the holy family are never among the people */const h=!a.length&&/^(jesus|christ|mary|joseph)\b/.test(q)&&!!S.star.born;none.textContent=h?'Jesus, Mary and Joseph are seen only in the painted scenes.':NOBODY;holy.hidden=!h||Land.place!==NAZ;old.replaceChildren(...z.map(x=>x[0]));oldH.hidden=!z.length};find.oninput=draw;draw();
+  const draw=()=>{const q=find.value.trim().toLowerCase(),a=items.filter(x=>x[1].includes(q)),z=past.filter(x=>x[1].includes(q)).slice(0,q?40:12);list.replaceChildren(...a.map(x=>x[0]));none.hidden=!!a.length;/* the holy family are never among the people */const h=!a.length&&/^(jesus|christ|mary|joseph)\b/.test(q)&&!!S.star.born;none.textContent=h?'Jesus, Mary and Joseph are seen only in the painted scenes.':NOBODY;holy.hidden=!h||Land.place!==NAZ||!homeTold();old.replaceChildren(...z.map(x=>x[0]));oldH.hidden=!z.length};find.oninput=draw;draw();
   Sheet.open('Pick a person','Choose someone, and the camera stays with them. '+live.length+(live.length===1?' person lives':' people live')+' in '+(S.place||'the camp')+'.',[find,pressed('Surprise me',()=>{const p=live[Math.floor(R()*live.length)];if(p){Sheet.close();followThem(p.id)}}),list,none,holy,oldH,old])})}
 function followThem(id){if(Land.follow!==id)choose(id);if(innerWidth<=760)fold(true);FollowCard.id=id;followCard()}
 /* the card of whoever you follow, at the foot of the screen */
@@ -24,6 +24,19 @@ function followCard(){const c=$('#card'),F=FollowCard;if(!S)return;Land.asHere((
   if(key!==F.key){F.key=key;const b=el('div','row');if(r)b.append(pressed(gone?'Read their story':'Their story',()=>openStory(F.id)),pressed('Family',()=>openFamily(F.id)));if(!gone)b.append(pressed('Previous',()=>stepPerson(-1)),pressed('Next',()=>stepPerson(1)));b.append(pressed(gone?'Close':'Stop',()=>{if(gone){F.id=F.seen=null;Land.follow=null}else{const id=F.id;F.id=F.seen=null;if(Land.follow===id)choose(id)}followCard()}));c.replaceChildren(el('strong',0,name),el('small'),el('p'),b)}
   const[,s,q]=c.children;if(s.textContent!==sub)s.textContent=sub;if(q.textContent!==say)q.textContent=say})}
 function stepPerson(d){Land.asHere(()=>{const l=S.people.filter(p=>p.alive&&!p.away).sort((a,b)=>a.name<b.name?-1:1),i=l.findIndex(p=>p.id===Land.follow),p=l[(i+d+l.length)%l.length];if(p)followThem(p.id)})}
+
+/* ---- where to go ---- */
+/* every town with its buttons in one window, so that nobody has to look for them at the foot of the World tab */
+function openTowns(){const here=App.mode==='land'&&!Land.away?Land.place:-1,go=Places.length>1&&!S.star.on&&!over(),box=el('div','places'),shut=()=>Sheet.close(),add=(name,sub,id,rail)=>{const r=el('div','place'),n=el('div');n.append(el('strong',0,name),el('small',0,sub));r.append(n);if(go)r.append(goButtons(name,id,rail,here,shut));box.append(r)},t=townOf(Land.place),souls=n=>n.toLocaleString('en')+' people';
+  add(S.place||'The valley','Where the first people live, '+souls(cityOf()),0,t?t.rail:S.towns.some(t=>t.rail));for(const t of S.towns)add(t.name,'To the '+heading(t)+', '+souls(cityOf(t))+(t.road?'':', no road yet'),t.id,t.rail);if(S.naz)add(S.naz.name,'To the '+heading(S.naz)+', a village',NAZ,0);
+  Sheet.open('Towns',S.star.on?'The world is waiting for you. You can travel afterwards.':'Choose where to go.',[box])}
+
+/* ---- walking with a thumb ---- */
+/* The pad is there as soon as the page is used with a finger. It has a finger of its own, so you can turn the view with the other hand while you walk. */
+function padTo(x,y){Land.stick=[x,-y];$('#pad i').style.transform='translate('+(x*36).toFixed(1)+'px,'+(y*36).toFixed(1)+'px)'}
+function wirePad(){const pad=$('#pad');let id=null;App.finger=matchMedia('(pointer:coarse)').matches;addEventListener('pointerdown',e=>{if(e.pointerType==='touch')App.finger=true;else if(e.pointerType==='mouse')App.finger=false},true);
+  const to=e=>{const b=pad.getBoundingClientRect(),r=b.width/2-14;let x=(e.clientX-b.left-b.width/2)/r,y=(e.clientY-b.top-b.height/2)/r;const l=Math.hypot(x,y);if(l<.12)x=y=0;else if(l>1){x/=l;y/=l}padTo(x,y);if(x||y)App.walked=true},end=e=>{if(e.pointerId!==id)return;id=null;pad.classList.remove('on');padTo(0,0)};
+  pad.onpointerdown=e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;pad.setPointerCapture(id);pad.classList.add('on');to(e)};pad.onpointermove=e=>{if(e.pointerId===id)to(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=end;pad.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>{id=null;pad.classList.remove('on');padTo(0,0)})}
 
 /* ---- their story ---- */
 const lifeSpan=r=>r.d?'Born '+dateText(r.b)+'. Died '+dateText(r.d)+', aged '+Math.floor((r.d-r.b)/365)+'.':'Born '+dateText(r.b)+'. '+yearsOf(Math.floor((S.day-r.b)/365)).replace(/^./,c=>c.toUpperCase())+' old now.';
@@ -107,7 +120,7 @@ function applyQuality(){if(!S||!ren)return;const q=FINE[S.quality]||FINE.high,px
   s.castShadow=q.shade>0;if(q.shade&&s.shadow.mapSize.x!==q.shade){s.shadow.mapSize.set(q.shade,q.shade);if(s.shadow.map){s.shadow.map.dispose();s.shadow.map=null}}
   if(Land.grass)Land.grass.count=Math.floor(Land.blades.length*q.grass);for(const[I,list]of Land.plants||[])if(Land.trees&&I.geometry===Land.trees.blade)I.count=Math.floor(list.length*q.grass);
   document.querySelectorAll('[data-q]').forEach(b=>{const on=b.dataset.q===S.quality;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-Land.build=(f=>function(keep){f.call(this,keep);if(typeof ren!=='undefined'&&ren)applyQuality()})(Land.build);
+Land.raise=(f=>function*(keep){yield*f.call(this,keep);if(typeof ren!=='undefined'&&ren)applyQuality()})(Land.raise);
 
 /* ---- the newer parts of the World tab ---- */
 function worldPanel(){const live=S.people.filter(p=>p.alive),fx=S.fx,K=S.sky,L=[],add=(h,rows,...p)=>L.push([h,rows,p.filter(Boolean)]),per=(n,of)=>of?Math.round(n/of*100)+' of 100':'0';
@@ -130,9 +143,9 @@ function toOldPlace(){const l=[...(S.fold?[S.fold]:[]),...S.ruins.filter(r=>r.se
 function toSpot(at){if(S.star.on||move)return;if(App.mode==='space'){App.mode='land';$('#bWhere').innerHTML='<span>See the </span>Earth';sizeUp()}Land.endTrip();if(Land.place||Land.away||App.mode!=='land')Land.goHome();const a=typeof at==='function'?at():at;Land.follow=null;Land.free=V3(a.x,ground(a.x,a.z)+1.2,a.z);openSide([a.x,a.z],a);if(innerWidth<=760)fold(true)}
 
 /* ---- joining it all to the page ---- */
-render=(f=>function(){f();if(!S)return;worldPanel();followCard();$('#bPick').disabled=over()||!!S.star.on})(render);
+render=(f=>function(){f();if(!S)return;worldPanel();followCard();$('#bPick').disabled=over()||!!S.star.on;$('#bGo').hidden=!everyPlace().length||over()})(render);
 restart=(f=>function(){const q=S.quality;Sheet.close();closeMoment();Photo.close();FollowCard.id=FollowCard.seen=null;f();S.quality=q;applyQuality()})(restart);
-function wireTools(){$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
+function wireTools(){wirePad();$('#bGo').onclick=openTowns;$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
   $('#bSheetX').onclick=()=>Sheet.close();$('#sheet').onclick=e=>{if(e.target===$('#sheet'))Sheet.close()};
   $('#bSnap').onclick=()=>Photo.take();$('#bPhotoX').onclick=()=>Photo.close();$('#bAgain').onclick=()=>Photo.again();$('#bKeep').onclick=()=>Photo.save();
   addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#sheet').hidden)Sheet.close();else if(Photo.on)Photo.close();else if(!$('#moment').hidden)closeMoment()});

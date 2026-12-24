@@ -34,7 +34,8 @@ const puff=()=>{if(puff.t)return puff.t;const v=document.createElement('canvas')
 
 /* ---- where it all stands ---- */
 /* worked out from the older plots, the edge of the town and the roads, so none of those ever move. Up to this age nothing of it is needed, and it is left alone. */
-Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rail?'r':'')).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return this.city;
+Land.layCity=function(){for(const _ of this.planCity());return this.city};
+Land.planCity=function*(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rail?'r':'')).join();if(this.city&&this.city.key===key&&this.city.world===this.world)return;
   const P=this.plots,W=P.wall,used=[[0,0,7],...P.home.map(a=>[a.x,a.z,3]),...P.field.map(a=>[a.x,a.z,a.r+.6])];for(const k of['well','market','granary','workshop','hall','pen','shrine','forge','school','mill'])used.push([P[k].x,P[k].z,P[k].r]);used.push([P.castle.x,P.castle.z,10.5],[P.docks.x,P.docks.z,7]);
   if(S.star.born&&!S.guest&&typeof Birth!=='undefined'){const a=Birth.place();used.push([a.x,a.z,9])}
   {const a=this.churchAt();used.push([a.x,a.z,6])}for(const k in S.spots)used.push([...S.spots[k],k.startsWith('old')?8:3.6]);
@@ -46,26 +47,26 @@ Land.layCity=function(){const key=S.towns.filter(t=>t.road).map(t=>t.id+(t.rail?
   if(q){/* the road in even steps of a metre, then its bends taken out: a train cannot turn as a cart does */
     const step=p=>{const T=[];let left=0;for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(left<l){T.push([lerp(a[0],b[0],left/l),lerp(a[1],b[1],left/l)]);left+=1}left-=l}return T};
     const road=step(q),from=Math.max(0,road.findIndex(([x,z])=>Math.hypot(x,z)>rim(x,z)+13)),out=road.slice(from);let best=null,top=1e9;
-    for(const side of[-1,1]){let p=out;for(let n=0;n<260;n++)p=p.map((v,i)=>i&&i<p.length-1?[(p[i-1][0]+v[0]*2+p[i+1][0])/4,(p[i-1][1]+v[1]*2+p[i+1][1])/4]:v);
+    for(const side of[-1,1]){yield;let p=out;for(let n=0;n<260;n++)p=p.map((v,i)=>i&&i<p.length-1?[(p[i-1][0]+v[0]*2+p[i+1][0])/4,(p[i-1][1]+v[1]*2+p[i+1][1])/4]:v);
       p=p.map(([x,z],i)=>{const a=p[Math.max(0,i-6)],b=p[Math.min(p.length-1,i+6)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[x-(b[1]-a[1])/l*9*side,z+(b[0]-a[0])/l*9*side]});
       /* it stands straight beside the platform */const J=30,h=p[J],g=p[J+6],l=Math.hypot(g[0]-h[0],g[1]-h[1])||1;p=p.map((v,i)=>i<J?[h[0]-(g[0]-h[0])/l*(J-i),h[1]-(g[1]-h[1])/l*(J-i)]:v);
       for(let n=0;n<40;n++)p=p.map((v,i)=>i>J-6&&i<p.length-1?[(p[i-1][0]+v[0]*2+p[i+1][0])/4,(p[i-1][1]+v[1]*2+p[i+1][1])/4]:v);
       const v=p.reduce((s,[x,z],i)=>s+(ground(x,z)<1.2?6:0)+(used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+3)?4:0)+(i<J&&Math.hypot(x,z)<rim(x,z)+7?30:0)+(i<J&&road.some(r=>Math.hypot(r[0]-x,r[1]-z)<5)?3:0),0)/p.length+p.slice(1).reduce((s,b,i)=>s+Math.abs(ground(...b)-ground(...p[i])),0)*.05;if(v<top){top=v;best={p,side}}}
-    /* from there it follows the road over the open land, all the way to the other town */const n0=best.p.length,beyond=this.wayOn[line.id]=this.wayOn[line.id]||this.onward(q,line);let far=[...best.p,...this.railBeside(beyond,!!S.guest,best.side).slice(6)];for(let n=0;n<120;n++)far=far.map((v,i)=>i>n0-24&&i<far.length-1?[(far[i-1][0]+v[0]*2+far[i+1][0])/4,(far[i-1][1]+v[1]*2+far[i+1][1])/4]:v);
+    yield;/* from there it follows the road over the open land, all the way to the other town */const n0=best.p.length,beyond=this.wayOn[line.id]=this.wayOn[line.id]||this.onward(q,line);let far=[...best.p,...this.railBeside(beyond,!!S.guest,best.side).slice(6)];for(let n=0;n<120;n++)far=far.map((v,i)=>i>n0-24&&i<far.length-1?[(far[i-1][0]+v[0]*2+far[i+1][0])/4,(far[i-1][1]+v[1]*2+far[i+1][1])/4]:v);
     const T=step(far);
-    /* the bank keeps the rails even where the ground is not */const even=T=>{let y=T.map(([x,z])=>Math.max(this.onGround(x,z)+.3,1.2));const floor=T.map(p=>this.onGround(...p)+.22);for(let n=0;n<60;n++)y=y.map((v,i)=>{const s=(y[Math.max(0,i-1)]+v+y[Math.min(y.length-1,i+1)])/3;return Math.max(s,floor[i])});return y};let y=even(T);
+    /* the bank keeps the rails even where the ground is not */const even=T=>{let y=T.map(([x,z])=>Math.max(this.onGround(x,z)+.3,1.2));const floor=T.map(p=>this.onGround(...p)+.22);for(let n=0;n<60;n++)y=y.map((v,i)=>{const s=(y[Math.max(0,i-1)]+v+y[Math.min(y.length-1,i+1)])/3;return Math.max(s,floor[i])});return y};yield;let y=even(T);yield;
     const flatY=Math.max(...y.slice(0,26));y=y.map((v,i)=>i<26?flatY:i<46?lerp(flatY,v,sstep(26,46,i)):v);C1.track=T.map(([x,z],i)=>[x,y[i],z]);C1.lines=this.branches(far,used).map(l=>{const B=step(l.p),h=even(B),e=B[0];let k=0,d=1e9;C1.track.forEach((p,i)=>{const q=Math.hypot(p[0]-e[0],p[2]-e[1]);if(q<d){d=q;k=i}});return{id:l.id,k,T:B.map(([x,z],i)=>[x,lerp(C1.track[k][1],h[i],sstep(0,30,i)),z])}});const mid=T[13]||T[0],n=T[16]||T[1];let a=Math.atan2(n[1]-mid[1],n[0]-mid[0]);
     /* the platform lies on the side away from the road */
     C1.station={x:mid[0],z:mid[1],y:C1.track[13][1],dir:a,side:best.side,r:12};for(let i=0;i<T.length;i+=3)used.push([T[i][0],T[i][1],3.2]);const s=best.side;for(let k=-11;k<=11;k+=4)used.push([mid[0]+Math.cos(a)*k-Math.sin(a)*5*s,mid[1]+Math.sin(a)*k+Math.cos(a)*5*s,5])}
-  const find=(r,from,to,steep,x0=0,z0=0)=>{for(const k of[1,1.8,3])for(let i=0;i<1600;i++){const a=i*2.4,d=Math.sqrt(i)*2.1,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,h=Math.hypot(x,z)-rim(x,z);if(h<from||h>to||!ok(x,z,r,steep*k))continue;used.push([x,z,r]);return{x,z,r}}return null};
+  const find=(r,from,to,steep,x0=0,z0=0)=>{for(const k of[1,1.8,3])for(let i=0;i<1600;i++){const a=i*2.4,d=Math.sqrt(i)*2.1,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,h=Math.hypot(x,z)-rim(x,z);if(h<from||h>to||!ok(x,z,r,steep*k))continue;used.push([x,z,r]);return{x,z,r}}return null};yield;
   const town=(r,x,z)=>find(r,-99,-r-2.5,r*.4,x,z)||find(r,r+4,60,r*.4,x,z)||{x:60,z:60,r};
-  C1.bank=town(4.6,-12,-10);C1.press=town(3.9,12,-6);C1.hospital=town(6.6,20,18);
+  C1.bank=town(4.6,-12,-10);C1.press=town(3.9,12,-6);yield;C1.hospital=town(6.6,20,18);yield;
   const s=C1.station||{x:60,z:20},k=1+16/Math.hypot(s.x,s.z);C1.factory=[...Array(FACTORIES)].map(()=>find(11.5,14,75,4,s.x*k,s.z*k)||find(10,12,110,9,0,0)).filter(Boolean);
   /* streets run round the town in rings, the nearest first */
-  const rows=[];for(let ring=0;ring<11;ring++){const off=8+ring*10.5+Math.floor(ring/2)*3;for(let a=ring*.13;a<6.2832+ring*.13-.05;){const r0=rim(Math.cos(a),Math.sin(a)),r=r0+off,x=Math.cos(a)*r,z=Math.sin(a)*r,step=21.5/r;if(r>178){a+=step;continue}
+  const rows=[];for(let ring=0;ring<11;ring++){if(ring%2)yield;const off=8+ring*10.5+Math.floor(ring/2)*3;for(let a=ring*.13;a<6.2832+ring*.13-.05;){const r0=rim(Math.cos(a),Math.sin(a)),r=r0+off,x=Math.cos(a)*r,z=Math.sin(a)*r,step=21.5/r;if(r>178){a+=step;continue}
       const a2=a+.02,r2=rim(Math.cos(a2),Math.sin(a2))+off,dir=Math.atan2(Math.sin(a2)*r2-z,Math.cos(a2)*r2-x),t=[Math.cos(dir),Math.sin(dir)],spots=[-7.2,-2.4,2.4,7.2].map(d=>[x+t[0]*d,z+t[1]*d]),hs=spots.map(p=>ground(...p));
       if(Math.max(...hs)-Math.min(...hs)<3.4&&spots.every(p=>ok(p[0],p[1],3,3,1.4)))rows.push({x,z,r:3,ring,off:off+(noise(x*.03+9,3,z*.03+9)-.5)*34,/* doors face the street between two rings */turn:-dir+(ring%2?Math.PI/2:-Math.PI/2),low:Math.min(...hs),spots});a+=step}}
-  C1.rows=rows.sort((a,b)=>a.off-b.off);return this.city=C1};
+  C1.rows=rows.sort((a,b)=>a.off-b.off);this.city=C1};
 /* the place of a building of this age that is going up now */
 Land.citySite=function(k){if(NEWPLACES.includes(k)){const a=this.newCity(this.layCity())[k];return a.turn!=null?{...a,r:5}:a}if(!['bank','press','hospital','factory','rail'].includes(k))return null;const Y=this.layCity(),s=Y.station;return k==='factory'?Y.factory[S.built.factory]:k!=='rail'?Y[k]:s&&{x:s.x-Math.sin(s.dir)*5*s.side,z:s.z+Math.cos(s.dir)*5*s.side,r:3}};
 /* how many rows of houses are drawn for the people counted in numbers */
@@ -74,7 +75,9 @@ Land.cityKey=function(){return[S.towns.find(t=>t.rail)?.id,this.rowsNow(),has('f
 /* the houses of the families who are only counted: as in the old town, and later more and more of stone */
 Land.earlyHomes=function(k,rows){const H={home:[],brick:[],stone:[]};rows.forEach((a,i)=>a.spots.forEach(([x,z],j)=>{const v=n2(x*3+i,z*3+j,7);if(v<.2&&i>1)return;H[has('stone')&&v>.52?'stone':has('brick')?'brick':'home'].push({x:x+(n2(z,x,3)-.5)*1.1,z:z+(n2(x,z,5)-.5)*1.1,turn:a.turn+(n2(x,z,9)-.5)*.5})}));
   for(const n in H)k.many(n,H[n]);k.many(Shape.houseGlow,H.brick,this.glow);k.many(Shape.tallGlow,H.stone,this.glow);k.many(Shape.hutGlow,H.home,this.glow)};
-Land.drawCity=function(c,k){const b=S.built;this.train=null;this.mills=this.telly=null;this.screens=[];this.lamps=null;this.edge=3;if(!S.more&&!b.bank&&!b.press&&!b.factory&&!b.hospital&&!b.rail&&!has('gas')){this.autos=null;return}const Y=this.layCity(),lit=(name,make)=>Shape[name]||(Shape[name]=join(make())),W=0xffffff;
+/* whether there is anything of this age to draw */
+Land.grownCity=()=>{const b=S.built;return!!(S.more||b.bank||b.press||b.factory||b.hospital||b.rail||has('gas'))};
+Land.drawCity=function(c,k){const b=S.built;this.train=null;this.mills=this.telly=null;this.screens=[];this.lamps=null;this.edge=3;if(!this.grownCity()){this.autos=null;return}const Y=this.layCity(),lit=(name,make)=>Shape[name]||(Shape[name]=join(make())),W=0xffffff;
   if(this.glow)this.glow.color.set(b.power?0xffc27a:0xff9238);
   if(has('factory'))this.drawSquare(c);
   for(const n of['bank','press','hospital'])if(b[n])k.one(n,Y[n]);

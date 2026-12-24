@@ -3,6 +3,11 @@
    What is near the camera is loud. The scenes of the birth and the life of Christ are kept silent. */
 const Sound={ctx:null,beds:{},due:{},voices:0,t:0,steps:0,wind:.5};
 const RATE=22050;
+/* The mix: how much each sound is turned up or down, so that all of them sit well together. It was set by measuring how loud each one is to the ear (in LUFS, at the usual
+   volume, close to the fire): the background lies near -35, people talking near -30, single sounds between -35 and -25, and only thunder and the big bang are louder.
+   Beds first, then single sounds. What is not named here is left as it is. */
+const MIX={talk:.13,rain:.5,pour:.7,steam:.8,
+  wood:1.5,iron:1.5,tap:1.6,sheep:1.4,horn:1.5,dance:1.25,bang:.75};
 /* ---- the raw material ---- */
 Sound.buffer=function(sec,f,rate=RATE){const b=this.ctx.createBuffer(1,Math.floor(sec*rate),rate);f(b.getChannelData(0),rate);return b};
 /* the ends of a loop flow into each other, so that you never hear where it starts again */
@@ -24,10 +29,11 @@ const MADE={
 /* a loop through one or two filters */
 Sound.bed=function(name,made,filters,rate=1){const x=this.ctx,s=x.createBufferSource(),g=x.createGain(),p=x.createStereoPanner(),d=this.raw(made);s.buffer=d;s.loop=true;s.loopEnd=d.loopEnd;s.playbackRate.value=rate;g.gain.value=0;let n=s;const F=filters.map(([type,f,q=.5])=>{const b=x.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;n.connect(b);n=b;return b});n.connect(g);g.connect(p);p.connect(this.out);s.start(0,R()*d.loopEnd);return this.beds[name]={s,g,p,F,last:n}};
 Sound.raw=function(k){const c=this.bank=this.bank||{};if(!c[k]){const[sec,f]=MADE[k];c[k]=this.buffer(sec,f,k==='echo'?this.ctx.sampleRate:RATE);if(k!=='echo')c[k].loopEnd=seamless(c[k].getChannelData(0),Math.floor(.35*RATE))/RATE}return c[k]};
-Sound.level=function(name,v,pan=0,soft=.45){const b=this.beds[name];if(!b)return;const t=this.ctx.currentTime;b.g.gain.setTargetAtTime(Math.max(0,v),t,soft);b.p.pan.setTargetAtTime(clamp(pan,-.8,.8),t,.2)};
+Sound.level=function(name,v,pan=0,soft=.45){const b=this.beds[name];if(!b)return;const t=this.ctx.currentTime;b.g.gain.setTargetAtTime(Math.max(0,v*(MIX[name]||1)),t,soft);b.p.pan.setTargetAtTime(clamp(pan,-.8,.8),t,.2)};
 /* begins with the first press of a button, because a page may not make a sound before that */
 Sound.start=function(ctx){if(this.ctx){this.wake();return}const A=window.AudioContext||window.webkitAudioContext;if(!ctx&&!A)return;let x;try{x=this.ctx=ctx||new A()}catch(e){return}
-  this.all=x.createGain();this.all.gain.value=0;const c=x.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.3;this.out=x.createGain();this.out.connect(c);c.connect(this.all);this.all.connect(x.destination);
+  this.all=x.createGain();this.all.gain.value=0;const c=x.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.3;this.out=x.createGain();this.out.connect(c);c.connect(this.all);
+  /* nothing may ever crackle, also with the volume all the way up */const lim=x.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=3;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;this.all.connect(lim);lim.connect(x.destination);
   /* a dark valley echo for everything that carries far */this.far=x.createGain();const e=x.createConvolver(),w=x.createGain();e.buffer=this.raw('echo');w.gain.value=.5;this.far.connect(e);e.connect(w);w.connect(this.out);
   this.bed('wind','pink',[['bandpass',420,.7],['highpass',130]]);this.bed('leaves','pink',[['bandpass',2600,.6]]);this.bed('water','pink',[['bandpass',680,.6]],.9);this.bed('rain','white',[['highpass',900],['lowpass',6500]]);this.bed('pour','pink',[['lowpass',480]]);this.bed('night','night',[['highpass',2500]]);this.bed('fire','fire',[['highpass',70]]);this.bed('talk','talk',[['highpass',330],['lowpass',2100]],1.04);
   this.bed('road','brown',[['bandpass',300,.45]],1.5);this.bed('works','brown',[['bandpass',170,1.2],['highpass',95]]);
@@ -71,13 +77,14 @@ const CALL={
   step(o,snow,sand){if(snow){Sound.puff(o,0,.13,.5,'bandpass',1900,.8,900);Sound.puff(o,.05,.09,.35,'bandpass',2700)}else if(sand)Sound.puff(o,0,.14,.5,'bandpass',900,.6,500);else{Sound.puff(o,0,.09,.38,'bandpass',750+R()*200,.7,380);Sound.puff(o,.02,.1,.12,'highpass',3200)}Sound.struck(o,75+R()*15,0,.07,.45)},
   /* a new thing is found out */
   found(o){[523.3,659.3,784,1046.5].forEach((f,i)=>{Sound.struck(o,f,i*.11,1.5,.22);Sound.struck(o,f*2,i*.11,.7,.05)})},
-  /* four bars of a dance: drums, and a flute that goes up and down five notes. It is never the same twice. */
-  dance(o){const beat=.4,f=[523.3,587.3,659.3,784,880,1046.5];let n=2;for(let b=0;b<4;b++){for(const[at,p,l]of[[0,92,.9],[1.5,132,.45],[2,92,.7],[3,132,.6],[3.5,132,.4]]){const t=(b*4+at)*beat;Sound.struck(o,p,t,.3,l);Sound.puff(o,t,.05,l*.35,'bandpass',p*6,.8)}
-    for(let i=0;i<4;){const l=b===3&&i>=2?2:R()<.35?2:R()<.5?.5:1;n=clamp(n+Math.floor(R()*5)-2,0,5);if(b===3&&i>=2)n=0;const q=Math.min(l,4-i),t=(b*4+i)*beat;Sound.tone(o,[f[n]*.985,f[n],f[n]],t,q*beat*.94,.2,'triangle',.12);Sound.tone(o,f[n]*2,t,q*beat*.8,.035,'sine',.2);i+=q}}},
+  /* Four bars of a dance: drums, and a flute that goes up and down five notes. It is never the same twice. It begins `on` seconds from now, so that one part runs into the next
+     without missing a beat. The flute leads, because the small speaker of a phone cannot play a low drum. */
+  dance(o,on=0){const beat=.4,f=[523.3,587.3,659.3,784,880,1046.5];let n=2;for(let b=0;b<4;b++){for(const[at,p,l]of[[0,92,.9],[1.5,132,.45],[2,92,.7],[3,132,.6],[3.5,132,.4]]){const t=on+(b*4+at)*beat;Sound.struck(o,p,t,.3,l*.5);Sound.puff(o,t,.06,l*.55,'bandpass',p*6,.8)}
+    for(let i=0;i<4;){const l=b===3&&i>=2?2:R()<.35?2:R()<.5?.5:1;n=clamp(n+Math.floor(R()*5)-2,0,5);if(b===3&&i>=2)n=0;const q=Math.min(l,4-i),t=on+(b*4+i)*beat;Sound.tone(o,[f[n]*.985,f[n],f[n]],t,q*beat*.94,.36,'triangle',.12);Sound.tone(o,f[n]*2,t,q*beat*.8,.08,'sine',.2);i+=q}}},
   tap(o){Sound.struck(o,620,0,.05,.35);Sound.puff(o,0,.015,.2,'bandpass',2500)},
   bang(o){Sound.puff(o,0,7,2.4,'lowpass',900,.4,38);Sound.puff(o,0,1.4,1.1,'lowpass',4500,.3,200);Sound.tone(o,[74,31],0,5.5,1.1,'sine',.01)}};
 /* k is a call, loud from 0 to 1. Nothing plays twice within `gap` seconds. */
-Sound.play=function(k,loud,pan=0,{echo=.3,gap=0,sec=2.5,args=[]}={}){if(!this.ctx||loud<.004||!this.loud()||this.ctx.state==='suspended'&&!this.test)return;const t=this.ctx.currentTime;if(gap&&t<(this.due[k]||0))return;this.due[k]=t+gap;const o=this.voice(loud,pan,echo,sec);if(o)CALL[k](o,...args)};
+Sound.play=function(k,loud,pan=0,{echo=.3,gap=0,sec=2.5,args=[]}={}){if(!this.ctx||loud<.004||!this.loud()||this.ctx.state==='suspended'&&!this.test)return;const t=this.ctx.currentTime;if(gap&&t<(this.due[k]||0))return;this.due[k]=t+gap;const o=this.voice(loud*(MIX[k]||1),pan,echo,sec);if(o)CALL[k](o,...args)};
 /* ---- listening ---- */
 /* how loud something at a place is, from 0 to 1, and from which side it comes. `size` is how far off it is still half as loud. */
 Sound.ear=function(x,y,z,size){const c=Land.cam.position,dx=x-c.x,dy=y-c.y,dz=z-c.z,d=Math.hypot(dx,dy,dz)||1,e=Land.cam.matrixWorld.elements;return{v:1/(1+(d/size)*(d/size)),pan:(dx*e[0]+dy*e[1]+dz*e[2])/d*.8,d}};
@@ -91,13 +98,14 @@ Sound.frame=function(dt){if(!this.ctx||!this.loud()||!S)return;this.t+=dt;if(thi
   const G=Land.G,cam=Land.cam.position,up=Math.max(0,cam.y-Math.max(0,ground(cam.x,cam.z))),low=1/(1+Math.pow(up/70,2)),night=Land.skyU.uNight.value,warm=1-G.uSnow.value,fx=S.fx,go=speed>0,day=speed<=1440,near=day?1:.0,wet=(Land.skyU.uGrey.value>.3)&&(fx.rain||fx.shower||fx.storm)?1:0,storm=fx.storm?1:0,cloud=move?1:0;
   /* the wind wanders. It is stronger high up, in winter and in a storm. */
   this.wind=clamp(this.wind+(R()-.5)*dt*.9+(.5-this.wind)*dt*.12,.1,1);const w=(.16+.2*sstep(15,200,up)+.09*G.uSnow.value+.5*storm+.12*wet+.35*cloud)*(.55+this.wind*.9);L('wind',w*.42,(this.wind-.5)*.5,.6);this.beds.wind.F[0].frequency.setTargetAtTime(280+420*this.wind+260*storm,this.ctx.currentTime,.6);
+  this.fest=go&&day&&!!festToday()&&festHours(hourNow())&&!Land.away&&Land.place!==NAZ&&Land.folk.size>5;/* they hush a little while the music plays */
   const town=Land.away?0:this.ear(0,1,0,45).v;L('leaves',(.02+.05*this.wind+.07*storm)*low*warm*(1-town*.6));
   if((this.look=(this.look||0)-dt)<0){this.look=.5;this.shore()}const sh=this.shoreAt?this.ear(...this.shoreAt,20):{v:0,pan:0};this.lap=(this.lap||0)+dt;L('water',sh.v*.3*(.62+.38*Math.sin(this.lap*1.15)*Math.sin(this.lap*.37+1)),sh.pan);
   L('rain',wet*(.13+.15*storm)*(.4+.6*low));L('pour',wet*.09);L('night',go||night?.55*Math.pow(night,2)*warm*low*near*(1-wet)*(1-town*.4)*(has('car')?1-.6*town:1):0);
   const fire=!Land.away&&Land.flames?this.ear(0,.6,0,7):{v:0,pan:0};L('fire',fire.v*1.1*(1-wet*.6),fire.pan);
   /* the people: louder where many stand together, and hushed at night */
   let folk=0,px=0,busy=[];if(!Land.away&&go)for(const[,g]of Land.folk){if(!g.visible)continue;const e=this.ear(g.position.x,g.position.y+1.5,g.position.z,11),u=g.userData;if(u.act!=='sleep'){folk+=e.v;px+=e.v*e.pan}if(u.act==='hammer'&&e.v>.02)busy.push([e,g])}
-  L('talk',near*Math.min(.3,folk*.045+town*Math.min(.05,(S.more||0)/4e6+Land.folk.size*.0006))*(1-.75*night),folk?px/folk:0);
+  L('talk',near*(this.fest?.6:1)*Math.min(.3,folk*.045+town*Math.min(.05,(S.more||0)/4e6+Land.folk.size*.0006))*(1-.75*night),folk?px/folk:0);
   const cars=Land.away?0:Land.carsNow()/60,rid=(Land.strips||[]).reduce((b,q)=>{for(const r of q.riders||[]){if(r.v<5)continue;const p=r.m.position,e=this.ear(p.x+q.g.position.x,p.y,p.z+q.g.position.z,16);if(e.v>b.v)b=e}return b},{v:0,pan:0});
   L('road',go?Math.min(.3,cars*.5*this.ear(0,1,0,90).v*(1-.5*night)+rid.v*.4):0,rid.v>.1?rid.pan:0);
   const fac=(Land.city&&Land.city.factory||[]).slice(0,Land.away?0:S.built.factory||0).map(a=>this.ear(a.x,4,a.z,28)).sort((a,b)=>b.v-a.v)[0]||{v:0,pan:0};L('works',go?fac.v*.5:0,fac.pan);
@@ -109,7 +117,7 @@ Sound.frame=function(dt){if(!this.ctx||!this.loud()||!S)return;this.t+=dt;if(thi
   if(night>.7&&!wet&&some('owl',26))this.play('owl',(.06+R()*.06)*low,side(),{echo:.9,gap:9,sec:3});
   if(!Land.away&&Land.goats&&Land.goats.length&&night<.7&&some('sheep',7)){const g=Land.goats[Math.floor(R()*Land.goats.length)].position,e=this.ear(g.x,g.y+.6,g.z,13);this.play('sheep',e.v*.4,e.pan)}
   /* music by the fire on the evenings of the four festivals */
-  if(festToday()&&festHours(h)&&!Land.away&&Land.place!==NAZ&&Land.folk.size>5){const e=this.ear(0,1,0,24);this.play('dance',e.v*.42,e.pan,{echo:.35,gap:6.4,sec:8})}
+  if(this.fest){const e=this.ear(0,1,0,24),now=this.ctx.currentTime,at=Math.max(now+.05,this.nextTune||0);if(at-now<.35){this.nextTune=at+6.4;this.play('dance',e.v*.42,e.pan,{echo:.35,sec:8.5,args:[at-now]})}}
   if(storm&&some('thunder',9)){const n=R();this.play('thunder',.25+n*.45,side()*.6,{echo:.7,gap:3.5,sec:7,args:[n]})}
   /* a stroke for every stroke of the arm */
   busy.sort((a,b)=>b[0].v-a[0].v);for(const[e,g]of busy.slice(0,3)){const u=g.userData,n=Math.floor((App.t*6.5+u.id-1.57)/6.283);if(u.struck!==n){u.struck=n;const p=byId(u.id)||{};this.play(p.job==='smith'&&has('iron')?'iron':'wood',e.v*(p.job==='smith'?.3:.5),e.pan,{echo:.35,sec:1})}}

@@ -28,7 +28,8 @@ const LIFE=[
 const HOMELIFE={t:'Joseph is a carpenter, and the family lives in Nazareth. The child obeys Mary and Joseph. He grows strong and full of wisdom, and the grace of God is on him. Mary keeps all these things in her heart.'};
 /* The world stops seven times: the name of each stop, and its first and last scene. */
 const STOPS=[['Egypt',0,0],['Home again',1,1],['The Jordan and after',2,5],['The mountain',6,6],['The holy week',7,12],['The Mount of Olives',13,13],['The Holy Spirit',14,14]];
-const HOMEAGAIN=1;/* from this scene on, Nazareth stands in the world */
+const HOMEAGAIN=1;/* from this scene on, his home in Nazareth can be watched. The village itself is older: it stands in the world from the birth on. */
+const homeTold=()=>S.life.at>HOMEAGAIN;
 const stopOf=i=>STOPS.findIndex(s=>i>=s[1]&&i<=s[2]);
 /* what is never dropped from the chronicle */
 const sacred=t=>BIRTH.some(b=>b.t===t)||LIFE.some(l=>l.t===t);
@@ -44,13 +45,14 @@ function lifeStops(){const s=S.star,L=S.life;if(!s.born||!s.kings||s.on||L.at>=L
 /* a scene has begun. The hours and days before it go by first. Each is told once and in order. */
 function tellLife(i){const s=S.star,L=S.life;if(s.on!==3||i!==L.at)return false;
   for(const to=sceneDay(i)*24+LIFE[i].h;S.hr<to;)hourTick();S.clock=S.hr/24;
-  L.at++;L.days[i]=S.day;holy(LIFE[i].t);findNazareth(S);if(i===STOPS[stopOf(i)][2])s.on=0;dirty=true;return true}
+  L.at++;L.days[i]=S.day;holy(LIFE[i].t);if(i===STOPS[stopOf(i)][2])s.on=0;dirty=true;return true}
 
 /* ---------- Nazareth ----------
    The village where he grew up, a place to walk to, about 150 km from the valley. It is not one of S.towns: it takes no part in kingdoms, wars, trade, the counts or
    the newspaper, and the AI is never told of it. The people seen there are ordinary villagers. He and his family are never among them, and nobody there speaks of them. */
 const NAZ=7e6;/* its number, far above any number the world gives out */
-function findNazareth(s){if(s.naz||!s.life||s.life.at<=HOMEAGAIN)return;const h=s.home,turn=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),at=s.towns.map(t=>({n:t.lat-h.lat,e:(t.lon-h.lon)*Math.cos(h.lat)}));let best=null,top=-1e9;
+/* It is there from the morning after the birth. A saved world that is already past it gets it when it opens. */
+function findNazareth(s){if(s.naz||!s.star.born||s.star.at<5)return;const h=s.home,turn=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),at=s.towns.map(t=>({n:t.lat-h.lat,e:(t.lon-h.lon)*Math.cos(h.lat)}));let best=null,top=-1e9;
   /* dry land, and a way there that does not run along the way to another town. No chance in it, so the same world always has it in the same place. */
   for(let i=0;i<600;i++){const a=i*2.39996,d=.0225+i%7*.0003,n=Math.sin(a)*d,e=Math.cos(a)*d,lat=h.lat+n,lon=h.lon+e/Math.cos(h.lat),g=goodLand(lat,lon),
       v=(g>0?1:g<0?-9:.3)+Math.min(.7,...at.map(t=>turn(Math.atan2(t.n,t.e),a)))+Math.min(.012,...at.map(t=>Math.hypot(t.n-n,t.e-e)))*60;if(v>top){top=v;best={lat,lon}}}

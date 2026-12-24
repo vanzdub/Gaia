@@ -6,15 +6,15 @@ Land.tint=(()=>{let q=null;return(x,y,z,up)=>{q=q||{k:C(0),a:C(0x5f7f35),b:C(0x8
   q.k.copy(q.a).lerp(q.b,sstep(.35,.65,v)).lerp(q.dark,sstep(12,45,y)*.8).lerp(q.rock,Math.max(sstep(.86,.70,up),sstep(48,78,y+v*20))).lerp(q.snow,sstep(82,112,y+v*34)*sstep(.42,.66,up)).lerp(q.sand,sstep(1.7,.7,y+(v-.5)*.8)).lerp(q.mud,sstep(0,-2.5,y));
   /* the worn place round the fire */if(Land.nazAt)Land.dryLand(q.k,x+Org.x,z+Org.z,v);return r<8?q.k.lerp(q.sand,sstep(3.6,1.6,r+(v-.5)*3)*.45):q.k}})();
 /* water lies wherever the ground is lower than the lake. Squares that are all dry land are left out. */
-Land.water=function(size,n,x0,z0,h=earth){const P=[],D=[],I=[],s=size/n;let low=false;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=x0+i*s,z=z0+j*s,d=-h(x,z);if(d>0)low=true;P.push(i*s,0,j*s);D.push(d)}if(!low)return null;
+Land.water=function(size,n,x0,z0,h=earth,here=false){const P=[],D=[],I=[],s=size/n;let low=false;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=x0+i*s,z=z0+j*s,d=-h(x,z);if(d>0)low=true;P.push(i*s,0,j*s);D.push(d)}if(!low)return null;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=j*(n+1)+i;if(Math.max(D[v],D[v+1],D[v+n+1],D[v+n+2])>-1.2)I.push(v,v+n+1,v+1,v+1,v+n+1,v+n+2)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('dp',new THREE.Float32BufferAttribute(D,1));g.setIndex(I);const m=new THREE.Mesh(g,this.lake);if(h===ground)m.position.set(x0,0,z0);return m};
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('dp',new THREE.Float32BufferAttribute(D,1));g.setIndex(I);const m=new THREE.Mesh(g,this.lake);if(here)m.position.set(x0,0,z0);return m};
 
 /* ---- the pieces ---- */
 Land.wildStart=function(keep){if(!keep||!this.wildG){if(this.wildG){for(const k of[...this.pieces.keys()])this.dropPiece(k);this.clearStrips();this.scene.remove(this.wildG)}this.wildG=new THREE.Group();this.scene.add(this.wildG);this.pieces=new Map();this.bare=new Set()}this.queue=[];this.wildAt=null;this.soil=this.soil||mat({},'ground');this.leaf=this.leaf||mat({},'leaf');
   /* trees far away need only a few corners */
   Shape.farPine=Shape.farPine||join([[new THREE.ConeGeometry(1.55,3.6,6).translate(0,3,0),0x2c5130],[new THREE.ConeGeometry(1.05,3.4,6).translate(0,5.4,0),0x31592f]]);Shape.farOak=Shape.farOak||join([[new THREE.IcosahedronGeometry(2,1).scale(1,.8,1).translate(0,3.7,0),0x4d782b]]);
-  this.turf()};
+  /* the grass under your feet stays while a town is being made */if(!keep||!this.grass||this.grass.parent!==this.wildG)this.turf()};
 /* a piece of ground. Its edges hang down a little, so no gap shows beside a piece that is drawn more roughly. */
 Land.ground=function(i,j,n){const s=PIECE/n,x0=i*PIECE,z0=j*PIECE,w=n+3,H=new Float32Array(w*w),P=[],N=[],K=[],I=[];for(let b=0;b<w;b++)for(let a=0;a<w;a++)H[b*w+a]=earth(x0+(a-1)*s,z0+(b-1)*s);let low=1e9;
   for(let b=0;b<w;b++)for(let a=0;a<w;a++){const A=clamp(a,1,n+1),B=clamp(b,1,n+1),v=B*w+A,x=x0+(A-1)*s,z=z0+(B-1)*s,y=H[v],nx=(H[v-1]-H[v+1])/(2*s),nz=(H[v-w]-H[v+w])/(2*s),l=1/Math.hypot(nx,1,nz),c=this.tint(x-Org.x,y,z-Org.z,l);low=Math.min(low,y);P.push(x-x0,a===A&&b===B?y:y-3-s*.5,z-z0);N.push(nx*l,l,nz*l);K.push(c.r,c.g,c.b);if(a&&b){const q=b*w+a;I.push(q-w-1,q-1,q-w,q-w,q-1,q)}}
@@ -40,15 +40,16 @@ Land.wander=function(dt,all){const L=this.look,T={x:L.x+Org.x,z:L.z+Org.z},at=th
 /* where a house, a road or a street lies, nothing may grow */
 const bareKey=(x,z)=>Math.floor((x+Org.x)/2)*1e6+Math.floor((z+Org.z)/2);
 Land.isBare=function(x,z){return this.bare.has(bareKey(x,z))};
-Land.setBare=function(x,z,r){for(let a=-r;a<=r+1.9;a+=2)for(let b=-r;b<=r+1.9;b+=2)if(Math.hypot(a,b)<=r+1){const X=x+a,Z=z+b,k=bareKey(X,Z);if(this.bare.has(k))continue;this.bare.add(k);const i=Math.floor((X+Org.x)/PIECE),j=Math.floor((Z+Org.z)/PIECE),p=this.pieces&&this.pieces.get(i+','+j);if(p&&p.trees.length){p.lod=-1;this.wildAt=null}}this.turfAt=null};
+Land.setBare=function(x,z,r){for(let a=-r;a<=r+1.9;a+=2)for(let b=-r;b<=r+1.9;b+=2)if(Math.hypot(a,b)<=r+1){const X=x+a,Z=z+b,k=bareKey(X,Z);if(this.bare.has(k))continue;this.bare.add(k);const i=Math.floor((X+Org.x)/PIECE),j=Math.floor((Z+Org.z)/PIECE),p=this.pieces&&this.pieces.get(i+','+j);if(p&&p.trees.length){p.lod=-1;this.wildAt=null}}if(Math.hypot(x-this.look.x,z-this.look.z)<TURF+r)this.turfAt=null};
 
 /* ---- grass under your feet ---- */
 /* the same blades are used again and again: those left behind are set down ahead of you */
 const TURF=84;
 Land.turf=function(){const n=innerWidth<700?6000:21000,I=this.grass=new THREE.InstancedMesh(this.trees.blade,this.trees.bladePaint,n);I.frustumCulled=false;I.receiveShadow=true;I.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.blades=[...Array(n)].map(()=>({u:R()*TURF,v:R()*TURF,r:R()*6.28,s:.55+R()*.75,q:R(),x:null}));
   const c=C(0);this.blades.forEach((b,i)=>I.setColorAt(i,c.set(0x7f9f45).lerp(C(0xb0b257),b.q*.6)));if(this.turfWas)this.wildG.remove(this.turfWas);this.turfWas=I;this.wildG.add(I);this.turfAt=null};
-Land.moveTurf=function(){const I=this.grass,L=this.look,far=this.dist<70&&(this.away||Math.hypot(L.x,L.z)>18);I.visible=far;if(!far)return;const at=this.turfAt;if(at&&Math.hypot(at.x-L.x,at.z-L.z)<1.5)return;const again=!at;this.turfAt={x:L.x,z:L.z};const o=this.turfO||(this.turfO=new THREE.Object3D()),wrap=(u,l)=>u+Math.ceil((l-TURF/2-u)/TURF)*TURF;let some=false;
-  this.blades.forEach((b,i)=>{const x=wrap(b.u,L.x),z=wrap(b.v,L.z);if(!again&&b.x===x&&b.z===z)return;b.x=x;b.z=z;some=true;const r=this.away?99:Math.hypot(x,z),y=!this.away&&Math.max(Math.abs(x),Math.abs(z))<CORE?ground(x,z):drawn(x,z),e=Ways.length?wayNear(x+Org.x,z+Org.z):99,ok=r>60&&y>1.35&&y<60&&!this.isBare(x,z)&&!(Math.abs(e)<2.6||Math.abs(e-11)<3.4);o.position.set(x,y-.03,z);o.rotation.y=b.r;o.scale.setScalar(ok?b.s*(r<66?(r-60)/6:1):0);o.updateMatrix();I.setMatrixAt(i,o.matrix)});if(some)I.instanceMatrix.needsUpdate=true};
+Land.moveTurf=function(){const I=this.grass,L=this.look,far=this.dist<70&&(this.away||Math.hypot(L.x,L.z)>18);I.visible=far;if(!far)return;/* the grass is moved along as a whole with scene zero, until that is too far for exact numbers */const O=I.position;if(Math.abs(O.x)+Math.abs(O.z)>8000){O.x=O.z=0;this.turfAt=null}
+  const at=this.turfAt;if(at&&Math.hypot(at.x-L.x,at.z-L.z)<1.5)return;const again=!at;this.turfAt={x:L.x,z:L.z};const o=this.turfO||(this.turfO=new THREE.Object3D()),wrap=(u,l)=>u+Math.ceil((l-TURF/2-u)/TURF)*TURF;let some=false;
+  this.blades.forEach((b,i)=>{let x=wrap(b.u,L.x-O.x),z=wrap(b.v,L.z-O.z);if(!again&&b.x===x&&b.z===z)return;b.x=x;b.z=z;some=true;x+=O.x;z+=O.z;const r=this.away?99:Math.hypot(x,z),y=!this.away&&Math.max(Math.abs(x),Math.abs(z))<CORE?ground(x,z):drawn(x,z),e=Ways.length?wayNear(x+Org.x,z+Org.z):99,ok=r>60&&y>1.35&&y<60&&!this.isBare(x,z)&&!(Math.abs(e)<2.6||Math.abs(e-11)<3.4);o.position.set(b.x,y-.03,b.z);o.rotation.y=b.r;o.scale.setScalar(ok?b.s*(r<66?(r-60)/6:1):0);o.updateMatrix();I.setMatrixAt(i,o.matrix)});if(some)I.instanceMatrix.needsUpdate=true};
 
 /* the height of the ground as it is drawn: flat pieces between points five metres apart */
 const drawn=(x,z,s=5)=>{const i=Math.floor(x/s),j=Math.floor(z/s),u=x/s-i,v=z/s-j,g=(a,b)=>ground((i+a)*s,(j+b)*s),b=g(1,0),c=g(0,1);return u+v<1?(a=>a+(b-a)*u+(c-a)*v)(g(0,0)):(d=>d+(c-d)*(1-u)+(b-d)*(1-v))(g(1,1))};
@@ -58,7 +59,10 @@ Land.onGround=(x,z)=>Math.max(Math.abs(x),Math.abs(z))<CORE?ground(x,z):Math.max
 /* W, A, S and D, or the arrow keys. Shift goes faster. From higher up the same keys cover more ground. */
 const STEPKEYS={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 Land.keys=new Set();Land.pace=[0,0];
-Land.stride=function(dt){let r=0,f=0;for(const k of this.keys)if(STEPKEYS[k]){r+=STEPKEYS[k][0];f+=STEPKEYS[k][1]}r=clamp(r,-1,1);f=clamp(f,-1,1);const l=Math.hypot(r,f)||1,v=Math.min(1500,Math.max(5,Math.min(this.dist,130)*.8)*(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')?2.6:1)*this.haste())/l,s=Math.sin(this.yaw),c=Math.cos(this.yaw),P=this.pace,k=Math.min(1,dt*8);
+/* On a touch screen the round pad does the same: `stick` is how far the thumb is from its middle, from 0 to 1 each way. Near the edge you go faster, as with Shift. */
+Land.stick=[0,0];
+const gait=m=>m<=0?0:m<.75?.25+m:1+sstep(.75,.98,m)*1.6;
+Land.stride=function(dt){let r=0,f=0;for(const k of this.keys)if(STEPKEYS[k]){r+=STEPKEYS[k][0];f+=STEPKEYS[k][1]}const T=this.stick,m=Math.min(1,Math.hypot(...T));if(!r&&!f&&m){r=T[0]/m;f=T[1]/m}r=clamp(r,-1,1);f=clamp(f,-1,1);const l=(Math.hypot(r,f)||1)/(m?gait(m):1),v=Math.min(1500,Math.max(5,Math.min(this.dist,130)*.8)*(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')?2.6:1)*this.haste())/l,s=Math.sin(this.yaw),c=Math.cos(this.yaw),P=this.pace,k=Math.min(1,dt*8);
   P[0]+=((-s*f+c*r)*v-P[0])*k;P[1]+=((-c*f-s*r)*v-P[1])*k;if(!r&&!f&&Math.hypot(...P)<.05){P[0]=P[1]=0;return}
   if((r||f)&&this.follow!=null){this.follow=null;dirty=true}this.shift(P[0]*dt,P[1]*dt,dt)};
 /* time skip: away from the towns, walking keeps up with the clock. It slows down again before the next town. */
