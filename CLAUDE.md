@@ -15,8 +15,9 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/lives.js`: one life at a time: everyone's story and family (`S.kin`), children learning from elders, quarrels at the gate, belief in the other towns, stories that travel. No drawing.
 - `js/fortunes.js`: weather, floods and hunger, sickness that spreads, family flocks, the mine and its metals, caravans, ships, the four festivals, and old places. No drawing.
 - `js/recovery.js`: hard blows and the years after them: a great sickness, a war that reaches a town, houses mended one by one, help from other towns, the stones that remember. `S.woe` is what the valley is getting over and `t.woe` that of another town; `works('market')` is a building that can be used, `S.built.market` one that stands. No drawing.
+- `js/will.js`: what the owner does from above: the powers and what they cost in belief (`usePower`), dreams (`sendDream`), the mood of each town (`moodOf`, worked out, never stored), and turning points and what-ifs. `crossroads()` is called just before something that could have gone another way and puts a copy of the world aside; `whatIf()` plays on such a copy with `S` swapped for a moment and `trying` set to 1, and always puts the real world back. A new turning point needs a `crossroads()` call and a line in `another()`. No drawing.
 - `js/minds.js`: AI decisions, and what they use of the owner's plan (`Used`, `perHour`), told on the first screen, beside every speed and in the World tab. Swap `connectMinds()` to use another AI.
-- `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
+- `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store, and `writePast()` and `readPast()` for the twelve copies that what-ifs go back to (`world/past0` and so on).
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
 - `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
 - `js/town.js`: how the later buildings look: shops, stone houses, smithy, school, mill, castle, carts.
@@ -34,17 +35,19 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look, and the one of his home in Nazareth.
 - `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds, and `MIX` how much each is turned up or down (set by measuring; when you measure a short sound, let it start half a second in, or the volume is still fading in). The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
 - `js/main.js`: camera, screen controls and the main loop.
+- `js/above.js`: the windows and marks for `js/will.js`: the Step in panel, the dream window, the moods on the globe, the what-ifs and their chart.
 - `js/tools.js`: the windows and buttons: pick a person, stories, family tree, trade map, moments on the timeline, photos, picture quality, and the newer parts of the World tab. It comes last and starts everything with `boot()`.
 
 The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole hours, `S.day` whole days. `speed` is world seconds per real second.
 
 ## Rules
 - Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
-- Run `node tests/life.test.js` and `node tests/folk.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js`, `js/fortunes.js` or `js/recovery.js`.
+- Run `node tests/life.test.js` and `node tests/folk.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js`, `js/fortunes.js`, `js/recovery.js` or `js/will.js`.
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - The camera's distance changes only when the player turns the wheel or pinches.
 - No births between close relatives. That is why strangers arrive.
 - AI calls use the owner's plan. Keep them to at most one every 45 seconds.
+- No power, dream or what-if may change or show the birth, the life of Christ, the promise or the feasts. Nothing from a what-if may reach `S`, the save or the screen outside its own window.
 - Text from the AI is shown with `textContent`, never as HTML.
 - Never put API keys in this repo or in page code.
 - Follow "The birth of Christ" and "The life of Christ, the cross and the resurrection" in the plan exactly. Show the owner each scene before adding it.

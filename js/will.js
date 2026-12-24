@@ -22,8 +22,8 @@ function moodOf(t){const why=[],w=woeOf(t),add=(n,x)=>{if(n)why.push([n,x])};
     if(has('village')&&beds()<n)add(-6,'too few beds');if(S.fx.drought)add(-9,'the drought');if(S.fx.storm)add(-6,'the storm');if(festToday())add(10,'the festival');
     if(trust)add(trust,trust>0?'a leader they trust':'a leader they do not trust');if(!has('fire')||!S.built.home&&!S.built.lean)add(-7,'no roof and no fire')}
   why.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));const v=clamp(52+why.reduce((s,x)=>s+x[0],0),0,100),m=moodWord(v);
-  return{v,word:m[1],colour:m[2],why:why.slice(0,2).map(x=>x[1])}}
-const feelings=()=>[null,...S.towns].map(t=>({id:t?t.id:0,name:t?t.name:S.place||'The valley',bel:beliefIn(t),faith:Math.round(faithful(t)*100),...moodOf(t)}));
+  return{v,word:m[1],colour:m[2],/* the reasons that fit the mood */why:(l=>l.length?l:why)(why.filter(x=>x[0]>0===v>=52)).slice(0,2).map(x=>x[1])}}
+const feelings=()=>[null,...S.towns].map(t=>({id:t?t.id:0,name:t?t.name:S.place||'The valley',bel:Math.round(beliefIn(t)),...moodOf(t)}));
 
 /* ---------- powers ----------
    Name, what it costs in belief, 1 when it can go to another town, what it does, and the story it may become. The hard ones cost nothing, as before. */
@@ -41,7 +41,7 @@ function cannot(k,t){if(S.star.on)return'The world is waiting for you first.';if
 function usePower(k,id=0){const t=id?townById(id):null,P=POWER[k];if(!P||id&&!t||cannot(k,t))return'';const at=t?t.name:S.place||'the valley',c=priceOf(k,t);
   crossroads('power','You sent '+{rain:'soft rain',harvest:'a good harvest',quiet:'a quiet season',heal:'healing',gift:'food',drought:'a drought',storm:'a storm',sick:'a sickness',sign:'a sign in the sky'}[k]+' to '+at,
     [['not','You did nothing'],...GENTLE.filter(g=>g!==k&&(k==='drought'||k==='storm'||c)&&!cannot(g,t)).slice(0,2).map(g=>[g,'You sent '+POWER[g][0].toLowerCase()+' instead'])],id);
-  S.will.last={k,id,d:S.day,was:Object.fromEntries(feelings().map(f=>[f.id,[Math.round(f.v),f.faith]]))};S.will.used++;
+  S.will.last={k,id,d:S.day,was:Object.fromEntries(feelings().map(f=>[f.id,[Math.round(f.v),f.bel]]))};S.will.used++;
   /* help that comes too easily: people pray a little less for some years */if(c)for(const p of prayers(t))p.bel=Math.max(0,p.bel-c);
   const fx=S.fx,sky=()=>{for(const x of['rain','shower','storm','drought'])delete fx[x]};let say='';
   if(k==='rain'){sky();fx.rain=20;S.sky.high=S.sky.dry=0;S.sky.soil=Math.max(S.sky.soil,.6);say='Long, soft rain begins to fall.'}
@@ -91,10 +91,10 @@ function followDreams(){for(const e of S.will.dreams){if(!e.yes||!DREAM[e.k][1]|
 const TURNS=12,HALFYEAR=182.5,SPAN=20;
 let keepPast=null,trying=0; /* trying is 1 while a what-if is being played: nothing of it may reach the page or the save */
 const pastName=q=>S.seed+'-'+q.n;
-const measure=()=>[souls(),cityOf(null),Math.round(moodOf(null).v),Math.round(faithful(null)*100),S.know.length,S.towns.length,S.census.died];
+const measure=()=>[souls(),cityOf(null),Math.round(moodOf(null).v),Math.max(0,Math.round(beliefIn(null))),S.know.length,S.towns.length,S.census.died];
 function crossroads(k,t,o,x=0){if(trying||!keepPast||S.star.on||!o.length)return;const w=S.will,l=w.turns;
-  /* the list thins out toward the past, so that some of every age stay, and the very first always does */
-  if(l.length>=TURNS){let i=1,least=1e99;for(let j=1;j<l.length-1;j++){const v=(l[j+1].d-l[j-1].d)/(S.day-l[j].d+30);if(v<least){least=v;i=j}}l.splice(i,1)}
+  /* the list thins out toward the past, so that some of every age stay, the very first always does, and what the owner did stays longer */
+  if(l.length>=TURNS){let i=1,least=1e99;for(let j=1;j<l.length-1;j++){const v=(l[j+1].d-l[j-1].d)/(S.day-l[j].d+30)*(l[j].k==='power'||l[j].k==='dream'?6:1);if(v<least){least=v;i=j}}l.splice(i,1)}
   const q={n:w.nid,slot:[...Array(TURNS).keys()].find(i=>!l.some(y=>y.slot===i)),d:S.day,k,t,o,x,real:[measure()]};keepPast(q.slot,pastName(q),JSON.stringify(S));w.nid++;l.push(q)}
 /* the first of the days that no what-if may reach, after a given day. S is the real world here. */
 function holyAfter(d){const L=S.life,a=[S.star.born,S.star.kings,...L.days,S.star.on?S.day:0].filter(x=>x>d);return a.length?Math.min(...a):Infinity}

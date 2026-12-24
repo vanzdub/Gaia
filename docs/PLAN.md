@@ -217,3 +217,12 @@ Asked for by the owner on 24 December 2026. Rules are in `js/recovery.js`, how t
 - For those who died a tall stone is set up in a ring near the town, one for each blow.
 - Other towns are struck and recover by the same rules, and it can be seen when you visit them. Nazareth is left out.
 - No great blow falls from the day the world is ready for the birth until the last scene of the life of Christ has been told, unless the owner holds the birth back.
+
+## Powers, dreams, moods and what-ifs
+Asked for by the owner on 24 December 2026 ("do 1 2 4 5"). A separate sandbox world was on the same list and was not chosen. Rules are in `js/will.js`, windows in `js/above.js`, and checks in `tests/life.test.js`.
+- Gentle powers under Step in: soft rain (4), a good harvest (8), a quiet season (10), healing (12) and a gift of food (3). The number is what it costs in belief, for everyone who prays in that place; it comes back over some years. Harvest, quiet and healing can be sent to another town. Where nobody prays yet they are free. Drought, storm, sickness and the sign cost nothing, as before.
+- Only how strongly people pray is spent. Whether someone believes the news of the birth or the resurrection is never touched, though people who pray less are a little less ready to believe news they have yet to hear.
+- A dream is sent to one grown person of the first town. Within the hour they decide for themselves; those who believe listen more. A dream that is followed lasts a month. A leader can be sent a dream about what matters most, or about peace in a war. It is written in their story.
+- Seen from space, every town has a colour and a word for how it feels, the reasons, its belief, and what changed since the owner last stepped in. Nazareth is left out.
+- What if: a copy of the world is kept just before the owner steps in or a dream is decided, and before a new leader, a new town, a war, a dry summer or a sickness. Twelve are kept; the oldest always stays. Another outcome is played for ten years on the copy and shown beside what really happened. Moments from before this was built cannot be replayed.
+- While the world waits for the birth or a scene of the life of Christ, no power works and no dream is sent. A what-if stops before any of those days and tells nothing of them or of the promise.
