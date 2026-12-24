@@ -16,7 +16,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/fortunes.js`: weather, floods and hunger, sickness that spreads, family flocks, the mine and its metals, caravans, ships, the four festivals, and old places. No drawing.
 - `js/recovery.js`: hard blows and the years after them: a great sickness, a war that reaches a town, houses mended one by one, help from other towns, the stones that remember. `S.woe` is what the valley is getting over and `t.woe` that of another town; `works('market')` is a building that can be used, `S.built.market` one that stands. No drawing.
 - `js/will.js`: what the owner does from above: the powers and what they cost in belief (`usePower`), dreams (`sendDream`), the mood of each town (`moodOf`, worked out, never stored), and turning points and what-ifs. `crossroads()` is called just before something that could have gone another way and puts a copy of the world aside; `whatIf()` plays on such a copy with `S` swapped for a moment and `trying` set to 1, and always puts the real world back. A new turning point needs a `crossroads()` call and a line in `another()`. No drawing.
-- `js/minds.js`: AI decisions, and what they use of the owner's plan (`Used`, `perHour`), told on the first screen, beside every speed and in the World tab. Swap `connectMinds()` to use another AI.
+- `js/minds.js`: AI decisions, and what they use of the owner's plan (`Used`, `perHour`), told on the first screen, beside every speed and in the World tab. One thought covers the whole valley: eight people by name (`people`), and everyone else by their work (`others`), who get a thought but no plan. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store, and `writePast()` and `readPast()` for the twelve copies that what-ifs go back to (`world/past0` and so on).
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
 - `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
@@ -46,7 +46,7 @@ The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole ho
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - The camera's distance changes only when the player turns the wheel or pinches.
 - No births between close relatives. That is why strangers arrive.
-- AI calls use the owner's plan. Keep them to at most one every 45 seconds.
+- AI calls use the owner's plan. Keep them to at most one every 5 minutes (`THINK` in `js/minds.js`), and let the rules decide what is not big news. `urgent=true` asks for a thought: set it for big news only, never for births, ordinary illness or small things.
 - No power, dream or what-if may change or show the birth, the life of Christ, the promise or the feasts. Nothing from a what-if may reach `S`, the save or the screen outside its own window.
 - Text from the AI is shown with `textContent`, never as HTML.
 - Never put API keys in this repo or in page code.

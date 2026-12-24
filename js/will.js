@@ -74,7 +74,7 @@ function sendDream(id,k){const p=byId(id);if(noDream(p)||!dreamsFor(p).includes(
 /* each hour: whoever has dreamed wakes up and makes up their mind */
 function waking(){const e=S.will.dreams.find(e=>e.yes==null);if(!e)return;const p=byId(e.id);if(!p||!p.alive||p.away||!dreamsFor(p).includes(e.k)){S.will.dreams=S.will.dreams.filter(x=>x!==e);return}
   const yes=R()<listens(p);crossroads('dream',p.name+' dreamed: '+DREAM[e.k][0].toLowerCase(),[yes?['no',p.name+' shrugs it off']:['yes',p.name+' follows the dream']]);decide(e,p,yes)}
-function decide(e,p,yes){const[name,,,of]=DREAM[e.k];e.yes=yes?1:0;happened(p,'z',[name,e.yes]);urgent=true;
+function decide(e,p,yes){const[name,,,of]=DREAM[e.k];e.yes=yes?1:0;happened(p,'z',[name,e.yes]);
   if(!yes){note(p.name+' wakes from a dream of '+of+', shakes it off, and goes back to work.');return}
   p.thought='I dreamed of '+of.replace('their own','my own').replace('their','my')+'. I cannot stop thinking about it.';if(p.bel>=0)p.bel=Math.min(100,p.bel+6);
   if(FORLEADER.includes(e.k)){e.until=S.day+1;note(p.name+' wakes from a dream of '+of+', and calls the people together.');if(e.k==='peace'){const w=S.war,a=w&&realmOf(w.a),b=w&&realmOf(w.b);if(a&&b)peace(a,b,w)}else{setRule(e.k);S.mindRule=S.day}return}

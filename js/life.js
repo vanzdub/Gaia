@@ -8,6 +8,7 @@ const KNOW=[['fire','Fire',[]],['tools','Stone tools',[]],['words','Spoken words
 ['stories','Stories',['words','fire'],2],['prayer','Prayer',['stories','village'],8],['roads','Roads',['trade','brick'],40],['writing','Writing',['prayer','trade','brick'],80],['bronze','Bronze',['copper','trade'],50]];
 const PLANS=['gather','fish','hunt','experiment','explore','build','rest','care','farm','craft','trade','pray'];
 const SEASON=['Spring','Summer','Autumn','Winter'];
+/* `urgent` is big news, which the people think about (js/minds.js). Births, ordinary illness and strangers are not: the rules look after those. */
 let S=null,speed=0,dirty=false,urgent=false;
 /* the newest discovery and who made it, so that the camp can act it out. Not saved. */
 let lastFind=null;
@@ -16,8 +17,8 @@ function newWorld(){seed=1+Math.floor(R()*1e9);home=findHome();S={seed,home,eart
 S.people.push(person('f',20*365,'The woman'),person('m',21*365,'The man'));S.census.base=2;S.site={k:'lean',done:0,need:BUILD.lean[1]};note('Two people open their eyes on an empty Earth. They have no words, no tools and no food.')}
 function note(t,ai){S.log.unshift({d:S.day,h:S.hr%24,t,ai:!!ai});S.log.length=Math.min(S.log.length,60);dirty=true}
 const has=k=>S.know.includes(k),adult=p=>p.age>=16*365;
-function ill(p,k,days){if(!p.cond[k]){p.cond[k]=days;fellIll(p,k);if(tell(p,p.name+' has '+k+'.'))urgent=true}}
-function die(p,why){p.alive=false;ended(p,why);if(sickOf(p))S.plague.dead++;if(why==='hunger'||why==='starvation')S.sky.dead++;const m=byId(p.mate);if(m)m.mate=0;inherit(p,m);p.mate=0;S.month.died++;S.census.died++;if(p.id===S.leader||p.id<=2)tale('death',p.name);S.trust=clamp(S.trust-(why==='old age'?0:60/tally().n),0,100);if(tell(p,p.name+' has died at age '+Math.floor(p.age/365)+' ('+why+').'))urgent=true}
+function ill(p,k,days){if(!p.cond[k]){p.cond[k]=days;fellIll(p,k);tell(p,p.name+' has '+k+'.')}}
+function die(p,why){p.alive=false;ended(p,why);if(sickOf(p))S.plague.dead++;if(why==='hunger'||why==='starvation')S.sky.dead++;const m=byId(p.mate);if(m)m.mate=0;inherit(p,m);p.mate=0;S.month.died++;S.census.died++;if(p.id===S.leader||p.id<=2)tale('death',p.name);S.trust=clamp(S.trust-(why==='old age'?0:60/tally().n),0,100);if(tell(p,p.name+' has died at age '+Math.floor(p.age/365)+' ('+why+').')&&(p.id===S.leader||p.id<=2||tally().n<=14))urgent=true}
 const byId=id=>id?S.people.find(p=>p.id===id):undefined;
 /* close family: parents, grandparents, brothers, sisters, uncles, aunts and cousins */
 function kin(a,b){const f=p=>[p.id,...p.par,...p.gran],k=f(b);return f(a).some(i=>i&&k.includes(i))}
@@ -99,14 +100,14 @@ function pair(a,b){a.mate=b.id;b.mate=a.id}
 function families(live){const n=live.length;
   for(const w of live){if(!w.alive||w.sex!=='f'||w.mate||w.age<18*365||R()>=.02)continue;const m=live.find(q=>q.alive&&!q.mate&&fit(w,q));if(m){pair(w,m);if(n>2)tell(rank(w)>rank(m)?w:m,w.name+' and '+m.name+' choose each other.')}}
   for(const m of live){if(!m.alive||m.sex!=='f')continue;
-    if(m.preg){if(--m.preg===0){const sex=R()<.5?'f':'m',c=person(sex,0,has('words')?nameNew(sex):'Child '+S.nid,[m.id,m.dad]);c.gran=[...m.par,...(m.line||[])];S.people.push(c);S.month.born++;S.census.born++;if(tell(m,m.name+' gives birth to a '+(sex==='f'?'girl':'boy')+(has('words')?', '+c.name:'')+'.'))urgent=true;if(R()<(has('cure')?.0006:has('clean')?.002:has('herbs')?.01:.04))die(m,'childbirth')}continue}
+    if(m.preg){if(--m.preg===0){const sex=R()<.5?'f':'m',c=person(sex,0,has('words')?nameNew(sex):'Child '+S.nid,[m.id,m.dad]);c.gran=[...m.par,...(m.line||[])];S.people.push(c);S.month.born++;S.census.born++;tell(m,m.name+' gives birth to a '+(sex==='f'?'girl':'boy')+(has('words')?', '+c.name:'')+'.');if(R()<(has('cure')?.0006:has('clean')?.002:has('herbs')?.01:.04))die(m,'childbirth')}continue}
     if(m.age<18*365||m.age>42*365||m.health<70||!m.mate||live.length>=CROWD&&!S.more)continue;const dad=byId(m.mate);if(!dad||!dad.alive||dad.health<=60||kin(m,dad))continue;
     /* a crowded or hungry village has fewer children */
     /* once there are houses outside the old ones (moveOutside in js/firms.js), a full valley still has babies every year */
     const calm=(S.woe&&!S.plague&&n<S.woe.pop*.9?1.5:1)*(has('village')?(beds()<n?.35:1)*(foodDays()<5?.3:1):1)*(S.more?clamp((CROWD+45-n)/60,.2,1):1);
     if(R()<.006*calm&&!live.some(c=>c.alive&&c.par[0]===m.id&&c.age<600)){m.preg=270;m.dad=dad.id;m.line=dad.par}}
   if(S.day%365===0&&n<CROWD-2){const single=live.find(p=>p.alive&&!p.mate&&p.age>=18*365&&p.age<45*365&&!live.some(q=>q.alive&&!q.mate&&fit(p,q))&&!S.towns.some(t=>t.folk.some(q=>!q.mate&&fit(p,q))));
-    if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),has('words')?nameNew(sex):'Stranger '+S.nid);S.people.push(s);S.month.came++;S.census.came++;urgent=true;note('A stranger walks in from beyond the hills'+(has('words')?' and gives the name '+s.name:'')+'. They were not alone on this Earth.')}}}
+    if(single){const sex=single.sex==='f'?'m':'f',s=person(sex,19*365+Math.floor(R()*1500),has('words')?nameNew(sex):'Stranger '+S.nid);S.people.push(s);S.month.came++;S.census.came++;note('A stranger walks in from beyond the hills'+(has('words')?' and gives the name '+s.name:'')+'. They were not alone on this Earth.')}}}
 /* someone from beyond the hills joins the people */
 function comes(sex,age,par){const p=person(sex,age,has('words')?nameNew(sex):'Stranger '+S.nid,par);S.people.push(p);S.month.came++;S.census.came++;return p}
 /* If only children are left, travellers usually find them before they starve, and raise them. Otherwise one hard winter would end the story. */

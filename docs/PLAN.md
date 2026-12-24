@@ -125,7 +125,13 @@ Five repairs (asked for by the owner on 24 December 2026):
 - Every older world has Nazareth and a way to every town.
 - On a phone or tablet a round pad walks: push it a little to walk, further to run, and turn the view with another finger. The button "Towns" lists every place, with walking and the train. The pad never changes the camera's distance.
 - The sounds have a new mix. The murmur of people was far too loud and covered everything, the festival music most of all. It was set by measuring; nobody has listened to it by ear yet.
-- What the minds use is told before the world starts, beside every speed, and in the World tab: at real time about 1 thought every 3 hours, at one hour a minute about 20 an hour, faster than that never more than 80 an hour, and a few more for big news. The page counts thoughts and words. It cannot see the plan, so it never names a price or a share of it.
+- What the minds use is told before the world starts, beside every speed, and in the World tab: how often they think is under "Fewer thoughts" below. The page counts thoughts and words. It cannot see the plan, so it never names a price or a share of it.
+
+Fewer thoughts (asked for by the owner on 24 December 2026):
+- Never two thoughts within 5 minutes, so at most 12 an hour (it was 80).
+- Big news always gets a thought: inventions, disasters, wars, new leaders, new towns, the owner stepping in. Births, ordinary illness, strangers and most deaths are left to the rules.
+- One thought covers the whole valley and all that has happened since the last one. Eight people choose for themselves what to do. Everyone else gets a thought that fits their work, and the rules decide what they do.
+- An ordinary day gets at most one thought, and only when something happened. After three quiet days they think once anyway. When a day lasts less than 5 minutes, only big news gets one.
 
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
