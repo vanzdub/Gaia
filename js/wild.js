@@ -59,7 +59,10 @@ Land.onGround=(x,z)=>Math.max(Math.abs(x),Math.abs(z))<CORE?ground(x,z):Math.max
 /* W, A, S and D, or the arrow keys. Shift goes faster. From higher up the same keys cover more ground. */
 const STEPKEYS={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 Land.keys=new Set();Land.pace=[0,0];
-Land.stride=function(dt){let r=0,f=0;for(const k of this.keys)if(STEPKEYS[k]){r+=STEPKEYS[k][0];f+=STEPKEYS[k][1]}r=clamp(r,-1,1);f=clamp(f,-1,1);const l=Math.hypot(r,f)||1,v=Math.min(1500,Math.max(5,Math.min(this.dist,130)*.8)*(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')?2.6:1)*this.haste())/l,s=Math.sin(this.yaw),c=Math.cos(this.yaw),P=this.pace,k=Math.min(1,dt*8);
+/* On a touch screen the round pad does the same: `stick` is how far the thumb is from its middle, from 0 to 1 each way. Near the edge you go faster, as with Shift. */
+Land.stick=[0,0];
+const gait=m=>m<=0?0:m<.75?.25+m:1+sstep(.75,.98,m)*1.6;
+Land.stride=function(dt){let r=0,f=0;for(const k of this.keys)if(STEPKEYS[k]){r+=STEPKEYS[k][0];f+=STEPKEYS[k][1]}const T=this.stick,m=Math.min(1,Math.hypot(...T));if(!r&&!f&&m){r=T[0]/m;f=T[1]/m}r=clamp(r,-1,1);f=clamp(f,-1,1);const l=(Math.hypot(r,f)||1)/(m?gait(m):1),v=Math.min(1500,Math.max(5,Math.min(this.dist,130)*.8)*(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')?2.6:1)*this.haste())/l,s=Math.sin(this.yaw),c=Math.cos(this.yaw),P=this.pace,k=Math.min(1,dt*8);
   P[0]+=((-s*f+c*r)*v-P[0])*k;P[1]+=((-c*f-s*r)*v-P[1])*k;if(!r&&!f&&Math.hypot(...P)<.05){P[0]=P[1]=0;return}
   if((r||f)&&this.follow!=null){this.follow=null;dirty=true}this.shift(P[0]*dt,P[1]*dt,dt)};
 /* time skip: away from the towns, walking keeps up with the clock. It slows down again before the next town. */

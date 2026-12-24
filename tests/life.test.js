@@ -115,6 +115,12 @@ console.log('The birth of Christ');
 // The same old world goes on. The AI's part is loaded too, with a stand-in that keeps what it is sent.
 Object.assign(globalThis, { document: { hidden: false }, App: {}, Land: { follow: null }, render() {}, speeds: [], setSpeed(v) { speeds.push(v); } });
 run(read('minds.js'));
+console.log('What the minds use');
+const use = run(`{ask=()=>{};useAI=true;const o={pause:perHour(0),real:perHour(1),hour:perHour(60),fast:[288,1440,86400,31536000].map(perHour),
+ text:[1,60,288,86400].map(paceText),before:costText()};useAI=false;o.off=[1,60,86400].map(paceText);o.offText=costText();useAI=true;o.none=usedText();ask=null;o}`);
+check(use.pause === 0 && Math.abs(use.real - 1 / 3) < 1e-9 && use.hour === 20 && use.fast.every(n => n === 80), 'one thought in 3 of their hours, and never more than one in 45 seconds');
+check(use.text.join() === 'about 1 thought every 3 hours,about 20 thoughts an hour,up to 80 thoughts an hour,up to 80 thoughts an hour' && use.before.includes(use.text[0]) && use.before.includes('80 an hour'), 'what each speed uses is told beforehand');
+check(use.off.every(t => t === 'no thoughts') && use.offText.includes('off') && use.none === '0 thoughts used this visit.', 'with minds turned off nothing is used');
 const c = run(`{S=repair(JSON.parse(${JSON.stringify(w.text)}));const evening=()=>dateText(S.day)+' '+S.hr%24,out={};
 S.star.pick='hold';let y=0;while(!ready()&&y++<40)advance(365);out.ready=ready();out.waited=Math.round(S.day/365);
 /* each sign is needed */const all=JSON.stringify(S),need=f=>{S=JSON.parse(all);f();const r=ready()||callBirth();S=JSON.parse(all);sum={};return!r};

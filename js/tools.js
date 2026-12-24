@@ -25,6 +25,19 @@ function followCard(){const c=$('#card'),F=FollowCard;if(!S)return;Land.asHere((
   const[,s,q]=c.children;if(s.textContent!==sub)s.textContent=sub;if(q.textContent!==say)q.textContent=say})}
 function stepPerson(d){Land.asHere(()=>{const l=S.people.filter(p=>p.alive&&!p.away).sort((a,b)=>a.name<b.name?-1:1),i=l.findIndex(p=>p.id===Land.follow),p=l[(i+d+l.length)%l.length];if(p)followThem(p.id)})}
 
+/* ---- where to go ---- */
+/* every town with its buttons in one window, so that nobody has to look for them at the foot of the World tab */
+function openTowns(){const here=App.mode==='land'&&!Land.away?Land.place:-1,go=Places.length>1&&!S.star.on&&!over(),box=el('div','places'),shut=()=>Sheet.close(),add=(name,sub,id,rail)=>{const r=el('div','place'),n=el('div');n.append(el('strong',0,name),el('small',0,sub));r.append(n);if(go)r.append(goButtons(name,id,rail,here,shut));box.append(r)},t=townOf(Land.place),souls=n=>n.toLocaleString('en')+' people';
+  add(S.place||'The valley','Where the first people live, '+souls(cityOf()),0,t?t.rail:S.towns.some(t=>t.rail));for(const t of S.towns)add(t.name,'To the '+heading(t)+', '+souls(cityOf(t))+(t.road?'':', no road yet'),t.id,t.rail);if(S.naz)add(S.naz.name,'To the '+heading(S.naz)+', a village',NAZ,0);
+  Sheet.open('Towns',S.star.on?'The world is waiting for you. You can travel afterwards.':'Choose where to go.',[box])}
+
+/* ---- walking with a thumb ---- */
+/* The pad is there as soon as the page is used with a finger. It has a finger of its own, so you can turn the view with the other hand while you walk. */
+function padTo(x,y){Land.stick=[x,-y];$('#pad i').style.transform='translate('+(x*36).toFixed(1)+'px,'+(y*36).toFixed(1)+'px)'}
+function wirePad(){const pad=$('#pad');let id=null;App.finger=matchMedia('(pointer:coarse)').matches;addEventListener('pointerdown',e=>{if(e.pointerType==='touch')App.finger=true;else if(e.pointerType==='mouse')App.finger=false},true);
+  const to=e=>{const b=pad.getBoundingClientRect(),r=b.width/2-14;let x=(e.clientX-b.left-b.width/2)/r,y=(e.clientY-b.top-b.height/2)/r;const l=Math.hypot(x,y);if(l<.12)x=y=0;else if(l>1){x/=l;y/=l}padTo(x,y);if(x||y)App.walked=true},end=e=>{if(e.pointerId!==id)return;id=null;pad.classList.remove('on');padTo(0,0)};
+  pad.onpointerdown=e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;pad.setPointerCapture(id);pad.classList.add('on');to(e)};pad.onpointermove=e=>{if(e.pointerId===id)to(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=end;pad.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>{id=null;pad.classList.remove('on');padTo(0,0)})}
+
 /* ---- their story ---- */
 const lifeSpan=r=>r.d?'Born '+dateText(r.b)+'. Died '+dateText(r.d)+', aged '+Math.floor((r.d-r.b)/365)+'.':'Born '+dateText(r.b)+'. '+yearsOf(Math.floor((S.day-r.b)/365)).replace(/^./,c=>c.toUpperCase())+' old now.';
 function openStory(id){const r=S.kin[id];if(!r){Sheet.open('Their story','',[el('p',0,'This story is kept in the town where they were born. Only people who have lived in the first valley have their story written down here.')]);return}
@@ -125,9 +138,9 @@ let oldTurn=0;
 function toOldPlace(){const l=[...(S.fold?[S.fold]:[]),...S.ruins.filter(r=>r.seen&&(r.q!=null||r.first))];if(!l.length||S.star.on||move)return;const r=l[oldTurn++%l.length];if(App.mode==='space'){App.mode='land';$('#bWhere').innerHTML='<span>See the </span>Earth';sizeUp()}Land.endTrip();if(Land.place||Land.away||App.mode!=='land')Land.goHome();const a=r.first?Land.plots.lean:Land.oldAt(r.q);Land.follow=null;Land.free=V3(a.x,ground(a.x,a.z)+1.2,a.z);openSide([a.x,a.z],a);if(innerWidth<=760)fold(true)}
 
 /* ---- joining it all to the page ---- */
-render=(f=>function(){f();if(!S)return;worldPanel();followCard();$('#bPick').disabled=over()||!!S.star.on})(render);
+render=(f=>function(){f();if(!S)return;worldPanel();followCard();$('#bPick').disabled=over()||!!S.star.on;$('#bGo').hidden=!everyPlace().length||over()})(render);
 restart=(f=>function(){const q=S.quality;Sheet.close();closeMoment();Photo.close();FollowCard.id=FollowCard.seen=null;f();S.quality=q;applyQuality()})(restart);
-function wireTools(){$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
+function wireTools(){wirePad();$('#bGo').onclick=openTowns;$('#bPick').onclick=openPicker;$('#bPhoto').onclick=()=>Photo.open();$('#bSet').onclick=()=>{fold(false);tab('world');$('#volH').scrollIntoView({block:'start'})};
   $('#bSheetX').onclick=()=>Sheet.close();$('#sheet').onclick=e=>{if(e.target===$('#sheet'))Sheet.close()};
   $('#bSnap').onclick=()=>Photo.take();$('#bPhotoX').onclick=()=>Photo.close();$('#bAgain').onclick=()=>Photo.again();$('#bKeep').onclick=()=>Photo.save();
   addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#sheet').hidden)Sheet.close();else if(Photo.on)Photo.close();else if(!$('#moment').hidden)closeMoment()});

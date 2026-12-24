@@ -14,7 +14,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/modern.js`: our own time: the new things in homes, what people share, the work in the newest companies. No drawing.
 - `js/lives.js`: one life at a time: everyone's story and family (`S.kin`), children learning from elders, quarrels at the gate, belief in the other towns, stories that travel. No drawing.
 - `js/fortunes.js`: weather, floods and hunger, sickness that spreads, family flocks, the mine and its metals, caravans, ships, the four festivals, and old places. No drawing.
-- `js/minds.js`: AI decisions. Swap `connectMinds()` to use another AI.
+- `js/minds.js`: AI decisions, and what they use of the owner's plan (`Used`, `perHour`), told on the first screen, beside every speed and in the World tab. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store.
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
 - `js/land.js`: the valley, people, animals, weather, roads and buildings up close. Hunting and building seen here are for show; the numbers come from `js/life.js`.
@@ -22,15 +22,15 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/city.js`: how the machine age looks: brick rows, factories, smoke, the railway and its train, gas lamps, hats and newspapers.
 - `js/lights.js`: how the age of electricity looks: flats, towers, the store, the cinema, the power station, the radio mast, lamps, wires, streets, cars, people on the pavements, and the lights seen from space.
 - `js/glass.js`: how our own time looks: glass towers, screens, shop fronts, the supermarket, solar panels, white mills, new cars, the fast train, aircraft and satellites.
-- `js/wild.js`: the open land beyond the valley, made in pieces around the place you look at, grass underfoot, the roads that go on, and walking with W, A, S and D.
-- `js/travel.js`: the other towns at their true distance, the roads and railways to them, and journeys. `earth(x,z)` is the height of the real country, in metres from the first town's fire; `ground(x,z)` is the same in scene coordinates, whose zero (`Org`) moves along with you. `Land.asHere()` shows a town by putting a stand-in for `S` in its place for a moment (`S.guest` is then set): never save or change the world inside it.
+- `js/wild.js`: the open land beyond the valley, made in pieces around the place you look at, grass underfoot, the roads that go on, and walking with W, A, S and D, or on a touch screen with the round pad (`Land.stick`).
+- `js/travel.js`: the other towns at their true distance, the roads and railways to them, and journeys. A town is made in small steps (`Land.enter`, `Land.goOn`, and the generators `raise`, `raiseTown`, `planCity`, `planLate`), so that nothing stops when you come near it. `earth(x,z)` is the height of the real country, in metres from the first town's fire; `ground(x,z)` is the same in scene coordinates, whose zero (`Org`) moves along with you. `Land.asHere()` shows a town by putting a stand-in for `S` in its place for a moment (`S.guest` is then set): never save or change the world inside it.
 - `js/nazareth.js`: Nazareth, a village to visit from the birth on (`S.naz`, placed by `findNazareth()` in `js/christ.js`; its hills are `hollow()` in `js/travel.js`). It is not one of `S.towns`: use `everyPlace()` for all places one can go to. Jesus and his family are never shown or spoken of there; the button "Watch his home" opens a painted scene (`HOMELIFE` in `js/christ.js`, `SCENE.home` in `js/gospel.js`), which is not one of the fifteen.
 - `js/days.js`: everyday life in the camp: what each person is seen doing through the day (`Land.chore`), the words under their name (`u.say`), and how everyone comes to see a new discovery or building (`Land.moments`). All of it is for show and never changes the numbers.
 - `js/church.js`: how the church and the feasts look in the valley.
 - `js/folkways.js`: how the things in `js/lives.js` and `js/fortunes.js` look in the valley. New buildings find open ground with `Land.nook()`, and where they stand is kept in `S.spots`.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look, and the one of his home in Nazareth.
-- `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds. The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
+- `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds, and `MIX` how much each is turned up or down (set by measuring; when you measure a short sound, let it start half a second in, or the volume is still fading in). The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
 - `js/main.js`: camera, screen controls and the main loop.
 - `js/tools.js`: the windows and buttons: pick a person, stories, family tree, trade map, moments on the timeline, photos, picture quality, and the newer parts of the World tab. It comes last and starts everything with `boot()`.
 

@@ -118,6 +118,13 @@ Step 4, stage 4, computers and modern times (`js/modern.js`, looks in `js/glass.
 - In the sky: first a small aeroplane, then airliners with propellers, then jets that draw white lines, with lights at night. Satellites cross the stars, and go round the Earth when seen from space.
 - The timeline marks the day their calendar reaches our own year (`THISYEAR`). After that no new inventions come.
 
+Five repairs (asked for by the owner on 24 December 2026):
+- Coming into a big city no longer stops the picture. The town is made in small steps while you come near. Its streets and houses stand exactly where they stood before.
+- Every older world has Nazareth and a way to every town.
+- On a phone or tablet a round pad walks: push it a little to walk, further to run, and turn the view with another finger. The button "Towns" lists every place, with walking and the train. The pad never changes the camera's distance.
+- The sounds have a new mix. The murmur of people was far too loud and covered everything, the festival music most of all. It was set by measuring; nobody has listened to it by ear yet.
+- What the minds use is told before the world starts, beside every speed, and in the World tab: at real time about 1 thought every 3 hours, at one hour a minute about 20 an hour, faster than that never more than 80 an hour, and a few more for big news. The page counts thoughts and words. It cannot see the plan, so it never names a price or a share of it.
+
 Not yet proven in real use: AI minds, saving inside the artifact, smoothness on a normal computer.
 
 ## Next
