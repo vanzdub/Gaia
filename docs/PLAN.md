@@ -198,3 +198,13 @@ Asked for by the owner on 24 December 2026, with the wish that nothing is made t
 - Added to what was there: weather now comes by itself and brings floods, dry years and hunger; sickness spreads and people care for the sick; herding grew into family flocks with sheep; metals got a mine, ore and bronze; children really learn crafts and reading; quarrels are settled at a gate (it stands alone, without a wall); towns build their own shrines; boats move and ships go to sea; stories travel between towns; moments on the timeline can be pressed; picture quality joined the sound slider.
 - Left as it was: coins and markets.
 - Nothing here speaks of Jesus, the feasts or the promise. Nazareth has a small flock of its own, and none of the festivals.
+
+## Disasters and recovery
+Asked for by the owner on 24 December 2026. Rules are in `js/recovery.js`, how they look in `js/scars.js`, and checks in `tests/life.test.js`.
+- It builds on the floods, hunger, sickness and wars that were already there. Most of those still pass as before. Only a grave one leaves a place that has to recover.
+- A great sickness comes at most once in about fifty years. It goes from town to town by road. The leader may close the roads, and nearly always does once a town has been through it before. Better medicine makes it rarer and milder.
+- After a lost battle a war may reach one of the loser's towns: houses and a building or two burn, and grain is lost. A castle halves the harm.
+- Nobody lives in a broken house, and a broken granary, workshop or market does no work until it is mended. Builders mend them one by one, which takes about one to seven years. Other towns send grain and hands, and families move into empty houses.
+- For those who died a tall stone is set up in a ring near the town, one for each blow.
+- Other towns are struck and recover by the same rules, and it can be seen when you visit them. Nazareth is left out.
+- No great blow falls from the day the world is ready for the birth until the last scene of the life of Christ has been told, unless the owner holds the birth back.

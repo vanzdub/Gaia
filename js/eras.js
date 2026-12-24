@@ -153,7 +153,7 @@ function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adult
     a.sort((x,y)=>(y.job==='soldier')-(x.job==='soldier')||(y.sex==='m')-(x.sex==='m')||R()-.5);for(const p of a.slice(0,k)){n++;if(!place){name=name||p.name;die(p,'the war')}else{const t=S.towns.find(t=>t.id===place);t.folk=t.folk.filter(q=>q!==p);S.census.died++;const m=t.folk.find(q=>q.id===p.mate);if(m)m.mate=0}}}
   sum={};S.war.lost+=n;S.war.name=S.war.name||name;return n}
 function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;
-  note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'))}
+  note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'));raid(y,x,w)}
 function peace(a,b,w){S.war=null;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
   if(Math.abs(w.won)<2)end='Nobody has won.';
   else if(l.length){const p=pickOne(l);give(p,x.id);end=(p?placeOf(p):'The valley')+' now belongs to '+x.name+'.'}
