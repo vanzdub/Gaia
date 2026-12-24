@@ -93,7 +93,7 @@ function shut(s,why){S.money.chest+=s.coins;s.coins=0;S.shops=S.shops.filter(x=>
 /* once a month everyone buys what they need, and the coins end up with whoever made or sold it */
 function market(live){const m=S.money,n=live.length,a=live.filter(adult);if(!a.length)return;
   /* prices follow what is scarce, a little at a time */
-  m.mood=clamp((m.mood||1)+(R()-.5)*.12+(1-(m.mood||1))*.05,.7,1.5);const war=fighting(S.realm)?1.35:1;
+  m.mood=clamp((m.mood||1)+(R()-.5)*.12+(1-(m.mood||1))*.05,.7,1.5);const war=fighting(S.realm)?1.35:feuding(S.realm)>1?1.12:1;
   const days=foodDays(),short={food:clamp(110/Math.max(1,days),.6,6)*m.mood*war,cloth:clamp(1.7-cover('cloth'),.6,2),pots:clamp(1.7-cover('pots'),.6,2),tools:clamp(1.7-toolCover(),.5,2)*war,rest:clamp(110/Math.max(1,days),.7,3)*(2-m.mood),books:has('clock')?.6:1};
   if(dateOf(S.day).m===0)m.was={...m.price};for(const k in WANT)m.price[k]+=(WANT[k][2]*short[k]-m.price[k])*.15;
   /* new coins as the town grows */
@@ -143,17 +143,15 @@ const QUARREL=['the price of salt','a toll on the road','a field that both call 
 function crowns(){if(!S.realms.length||quietAt(null))return;tidyRealms();const w=S.war;
   if(w){const a=realmOf(w.a),b=realmOf(w.b);if(!a||!b){S.war=null;return}battle(a,b,w);if(S.day>=w.end)peace(a,b,w);return}
   /* a town far from its king may break away */
-  for(const r of S.realms.slice()){const l=lands(r).filter(p=>p!==r.seat);if(l.length&&R()<.0035*l.length){const p=pickOne(l),n=newRealm(p);great((p?placeOf(p):'The valley')+' will no longer obey '+titled(rulerOf(r))+'. '+titled(rulerOf(n))+' now rules there.');return}}
-  /* two kingdoms fall out: about once in two generations */
-  if(S.realms.length<2||putOff('war')||R()>=.012)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));if(![...lands(a),...lands(b)].every(p=>adultsIn(p).length>12))return;
-  crossroads('war','War began between '+a.name+' and '+b.name,[['not','They settle it by talking']]);
-  S.war={a:a.id,b:b.id,d:S.day,end:S.day+Math.round((.8+R()*3.5)*365),won:0,lost:0,why:pickOne(QUARREL)};urgent=true;S.wars++;today('bad','War between '+a.name+' and '+b.name);speak('war',witness());
-  (S.wars===1?turning:great)((S.wars===1?'The first war begins. ':'War. ')+titled(rulerOf(a))+' of '+a.name+' and '+titled(rulerOf(b))+' of '+b.name+' fall out over '+S.war.why+'.')}
+  for(const r of S.realms.slice()){const l=lands(r).filter(p=>p!==r.seat);if(l.length&&R()<.0022*l.length){const p=pickOne(l),n=newRealm(p);great((p?placeOf(p):'The valley')+' will no longer obey '+titled(rulerOf(r))+'. '+titled(rulerOf(n))+' now rules there.');return}}
+  /* two kingdoms fall out. What comes of it, step by step, is in js/strife.js. A war comes of it about once in two generations */
+  if(S.realms.length<2||quarrel()||putOff('war')||R()>=.032)return;const a=pickOne(S.realms),b=pickOne(S.realms.filter(r=>r!==a));
+  fallOut(a,b)}
 /* those who fall are real people of these towns. The one who wears the crown, and women expecting a child, stay at home. */
 function fall(r,part){let n=0,name='';for(const place of lands(r)){const a=adultsIn(place).filter(p=>p.age<45*365&&!(p.preg>0)&&p.id!==(place?S.towns.find(t=>t.id===place).lead:S.leader)),k=Math.min(a.length,Math.round(a.length*part*(.5+R())*(place?1:S.built.castle?.5:S.built.wall?.7:1)));
     a.sort((x,y)=>(y.job==='soldier')-(x.job==='soldier')||(y.sex==='m')-(x.sex==='m')||R()-.5);for(const p of a.slice(0,k)){n++;if(!place){name=name||p.name;die(p,'the war')}else{const t=S.towns.find(t=>t.id===place);t.folk=t.folk.filter(q=>q!==p);S.census.died++;const m=t.folk.find(q=>q.id===p.mate);if(m)m.mate=0}}}
   sum={};S.war.lost+=n;S.war.name=S.war.name||name;return n}
-function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;
+function battle(a,b,w){const might=r=>lands(r).reduce((s,p)=>s+adultsIn(p).length*(p===0&&S.built.castle?1.3:1)*(p===0&&S.built.mine?1.08:1),0)*(.6+R()*.8),win=might(a)>might(b),x=win?a:b,y=win?b:a,n=fall(x,.012)+fall(y,.03);w.won+=win?1:-1;remember(x,y,n);
   note(x.name+' and '+y.name+' meet in battle, and '+x.name+' wins. '+(n?n+(n===1?' person does':' people do')+' not come home.':'Everyone comes home.'));raid(y,x,w)}
 function peace(a,b,w){S.war=null;urgent=true;const x=w.won>=0?a:b,y=x===a?b:a,l=lands(y).filter(p=>p!==y.seat),yrs=Math.max(1,Math.round((S.day-w.d)/365));let end='';
   if(Math.abs(w.won)<2)end='Nobody has won.';

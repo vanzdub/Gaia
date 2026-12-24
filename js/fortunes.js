@@ -70,7 +70,7 @@ const CARRY=['pots','cloth','copper','iron','salt'];
 const caravanAt=c=>{const w=c.go,k=S.clock-c.d;return k<w?k/w:k<w+3?1:Math.max(0,1-(k-w-3)/w)};
 function caravans(live){for(const c of S.caravans.slice()){const t=S.towns.find(t=>t.id===c.to);if(!t||S.day>=c.d+c.go*2+3)homecoming(c,t)}
   if(!has('trade')||S.day%30!==19||live.length<30||S.plague||S.sky.lean||S.star.on)return;const g=S.goods,n=live.length;
-  for(const t of S.towns){if(t.rail||S.caravans.some(c=>c.to===t.id)||S.caravans.length>1||R()>=(t.road?.06:.03))continue;
+  for(const t of S.towns){if(t.rail||t.realm!==S.realm&&(fighting(S.realm)||feuding(S.realm)>1)&&fallenOut(t.realm)||S.caravans.some(c=>c.to===t.id)||S.caravans.length>1||R()>=(t.road?.06:.03))continue;
     const a=live.filter(p=>p.alive&&adult(p)&&!p.away&&!(p.preg>0)&&p.health>70&&p.age<55*365&&p.id!==S.leader&&(p.job==='trader'||p.job==='gatherer')&&!live.some(c=>c.par.includes(p.id)&&c.age<3*365)).sort((x,y)=>(y.job==='trader')-(x.job==='trader')||R()-.5).slice(0,2+Math.floor(R()*2));if(a.length<2)continue;
     const load=CARRY.filter(k=>k!=='salt'&&g[k]>n*.25+3).sort((x,y)=>g[y]-g[x]).slice(0,2);if(!load.length)continue;for(const k of load)g[k]-=Math.min(6,g[k]*.08);
     const c={id:S.nid++,to:t.id,name:t.name,d:S.day,go:onHorse(walk(t)),who:a.map(p=>p.id),load,home:[]};for(const p of a)p.away=c.id;c.home=['salt',...CARRY.filter(k=>!load.includes(k)&&k!=='salt'&&(k!=='iron'||has('iron'))&&(k!=='copper'||has('copper')))].sort((x,y)=>g[x]-g[y]).slice(0,2);S.caravans.push(c);sum={};

@@ -7,7 +7,7 @@ const SEED = Number(process.argv[2]) || 1;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + read('will.js') + read('bonds.js') + read('wander.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + read('earthmap.js') + read('terrain.js') + read('life.js') + read('christ.js') + read('eras.js') + read('firms.js') + read('electric.js') + read('modern.js') + read('lives.js') + read('fortunes.js') + read('recovery.js') + read('will.js') + read('bonds.js') + read('wander.js') + read('strife.js') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -386,7 +386,7 @@ fresh(T);S.star.pick='let';copies.clear();usePower('rain');{const q=S.will.turns
 /* every kind of turning point can be played */
 const kinds=(f,n)=>{fresh(LT);copies.clear();S.will.turns=[];f();const q=S.will.turns.find(q=>q.k===n);return !!q&&q.o.every(o=>{const W=play(q,o[0]);return W&&W.done&&W.marks.length>1})};
 out.kinds=[kinds(()=>breakOut(alive(),'',1),'sick'),kinds(()=>{for(let i=0;i<50&&!S.will.turns.length;i++){S.realms=[];S.leader=0;elect(alive())}},'leader'),kinds(()=>{const p=alive().filter(p=>adult(p)&&!p.away)[0];sendDream(p.id,'build');waking()},'dream'),
- kinds(()=>{if(!S.realms.length||S.realms.length<2){S.realms=[];newRealm(0);for(const t of S.towns)newRealm(t.id)}for(let i=0;i<4000&&!S.will.turns.length;i++)crowns()},'war'),kinds(()=>{while(seasonOf(S.day)!==1)S.day++;S.sky.next=0;for(let i=0;i<60000&&!S.will.turns.length;i++){S.fx={};weather(alive())}},'dry')].join();
+ kinds(()=>{if(!S.realms.length||S.realms.length<2){S.realms=[];newRealm(0);for(const t of S.towns)newRealm(t.id)}for(let i=0;i<4000&&!S.will.turns.length;i++){crowns();if(S.strife.feud){S.strife.feud.next=0;feudDay()}}},'war'),kinds(()=>{while(seasonOf(S.day)!==1)S.day++;S.sky.next=0;for(let i=0;i<60000&&!S.will.turns.length;i++){S.fx={};weather(alive())}},'dry')].join();
 /* the list stays short, reaches back, and no two share a place */fresh(LT);S.will.turns=[];const d0=S.day;for(let i=0;i<60;i++){S.day+=400;crossroads('power','x',[['not','y']],0)}const ds=S.will.turns.map(q=>q.d);out.list=ds.length===TURNS&&new Set(S.will.turns.map(q=>q.slot)).size===TURNS&&ds[0]<d0+400*20&&ds[TURNS-1]===S.day;
 /* an older world */{const o=JSON.parse(LT);delete o.will;const r=repair(o);out.old=Array.isArray(r.will.turns)&&r.will.last===null&&JSON.stringify(repair(JSON.parse(JSON.stringify(r))))===JSON.stringify(r)}
 keepPast=null;note=n0;out.texts=texts.join('\\n');out}`);
