@@ -21,10 +21,11 @@ The real Earth and zooming (asked for by the owner on 23 December 2026):
 
 Daily lives (`js/days.js`, asked for by the owner on 23 December 2026: "like I'm watching their daily lives, seeing progress, inventions"):
 - From the first day people do many things: gather, fish, hunt, build, fetch wood and water, cook, shape tools, scrape hides, look for herbs, talk, teach their children, rest. They eat together, and sit round the fire in the evening. Babies are carried, small children stay close, older ones play and help.
+- Building starts on the first morning (asked for by the owner on 23 December 2026: "why does it take so long to start building"): first a shelter of branches, then stone tools and a first hut within months. Before there is a village everyone puts part of each day into building, when there is food for tomorrow.
 - They can be seen trying out the things they do not know yet. When something is found out, the one who found it shows the others by the fire, and everyone nearby comes to see. The same when a building is finished.
 - Under each name stands what that person is doing. A building shows how far along it is. What has just happened is told on the screen, also with the panel hidden. The Timeline button counts the moments of this age.
 - The feasts, the birth and the life of Christ and the promise are never told in these messages. They keep their own places.
-- All of this is for show. How much is eaten, built and discovered comes from the same rules as before.
+- What you see is for show. How much is eaten, built and discovered comes from `js/life.js`.
 - When a day takes a second, the light still turns slowly and people live by that light, so the camp stays alive while the seasons pass.
 
 Sound (`js/sound.js`, asked for by the owner on 23 December 2026):
