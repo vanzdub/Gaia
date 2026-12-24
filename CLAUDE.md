@@ -18,6 +18,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/will.js`: what the owner does from above: the powers and what they cost in belief (`usePower`), dreams (`sendDream`), the mood of each town (`moodOf`, worked out, never stored), and turning points and what-ifs. `crossroads()` is called just before something that could have gone another way and puts a copy of the world aside; `whatIf()` plays on such a copy with `S` swapped for a moment and `trying` set to 1, and always puts the real world back. A new turning point needs a `crossroads()` call and a line in `another()`. No drawing.
 - `js/bonds.js`: the people and each other: what each of them is like (`natureOf`), friends and rivals (`S.ties`), growing up, the short lines they say (`SAY`, `speak`; nobody speaks while `hushed()`), the followed family (`S.hearth`) and the lines for each morning (`S.dawns`). `moment()` offers something just happening to be watched slowly. No drawing.
 - `js/wander.js`: wild herds and tame animals (`S.herds`, `S.tame`), and when a river leaves its bed (`S.river`, `t.river`). No drawing.
+- `js/lore.js`: what people of old believed: the wise one, the star reader, the alchemist (`roleOf`), charms, omens, the comet, the fear of witches, accusations heard at the gate and the law against witchcraft (`S.lore`, years in `LOREAGE`). Nothing in it really works by magic: herbs help, charms comfort. It never speaks of the faith, the church or the feasts. No drawing.
 - `js/minds.js`: AI decisions, and what they use of the owner's plan (`Used`, `perHour`), told on the first screen, beside every speed and in the World tab. One thought covers the whole valley: eight people by name (`people`), and everyone else by their work (`others`), who get a thought but no plan. Swap `connectMinds()` to use another AI.
 - `js/save.js`: saving. Swap `readWorld()` and `writeWorld()` to use another store, and `writePast()` and `readPast()` for the twelve copies that what-ifs go back to (`world/past0` and so on).
 - `js/space.js`: big bang, sun, moon, stars, Earth from orbit (three.js r128).
@@ -34,6 +35,7 @@ Plain scripts, no build step, sharing globals. They load in this order (see `ind
 - `js/folkways.js`: how the things in `js/lives.js` and `js/fortunes.js` look in the valley. New buildings find open ground with `Land.nook()`, and where they stand is kept in `S.spots`.
 - `js/scars.js`: how the things in `js/recovery.js` look: ruins, empty houses, scaffolds, smoke, the ring of stones.
 - `js/meadow.js`: how the land changes by itself: season colours and what falls through the air, where the river runs (`Land.findBed`, laid into the drawn ground only: `ground()` does not know it, so use `treadAt()` for feet), bridges, herds, and what people's natures look like. New buildings must pass `Land.riverRound()` to whatever looks for open ground.
+- `js/charms.js`: how the things in `js/lore.js` look: the last house, the star tower, the alchemist's shed, rowan over doors, the lights by the lake. The death of someone condemned is never shown.
 - `js/birth.js`: how the scenes of the birth of Christ look. Their words are fixed in `js/life.js` (`BIRTH`) and only the owner may change them.
 - `js/gospel.js`: how the fifteen painted scenes of the life of Christ look, and the one of his home in Nazareth.
 - `js/sound.js`: every sound, made from waves and noise, with no recordings. Beds go on all the time and only change loudness; `CALL` holds the single sounds, and `MIX` how much each is turned up or down (set by measuring; when you measure a short sound, let it start half a second in, or the volume is still fading in). The scenes of the birth and the life of Christ are silent, and nobody ever speaks a word.
@@ -46,7 +48,7 @@ The world is the single object `S`. `S.clock` is in days, `S.hr` counts whole ho
 
 ## Rules
 - Never break a saved world. New fields on `S` get defaults in `repair()` in `js/life.js`.
-- Run `node tests/life.test.js` and `node tests/folk.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js`, `js/fortunes.js`, `js/recovery.js`, `js/will.js`, `js/bonds.js` or `js/wander.js`.
+- Run `node tests/life.test.js`, `node tests/folk.test.js` and `node tests/lore.test.js` (they can run at the same time) after any change to `js/life.js`, `js/christ.js`, `js/eras.js`, `js/firms.js`, `js/electric.js`, `js/modern.js`, `js/lives.js`, `js/fortunes.js`, `js/recovery.js`, `js/will.js`, `js/bonds.js`, `js/wander.js` or `js/lore.js`.
 - Real time is the default: one day takes 24 real hours. Real time catches up after an absence; fast forward only runs while watched.
 - The camera's distance changes only when the player turns the wheel or pinches.
 - No births between close relatives. That is why strangers arrive.

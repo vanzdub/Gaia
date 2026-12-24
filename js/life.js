@@ -52,7 +52,7 @@ for(const c in p.cond){hurt(({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food poi
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();dailyBonds(S.people.filter(p=>p.alive));dailyWander(S.people.filter(p=>p.alive));mark(S.day);
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();dailyBonds(S.people.filter(p=>p.alive));dailyWander(S.people.filter(p=>p.alive));dailyLore(S.people.filter(p=>p.alive));mark(S.day);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -80,7 +80,7 @@ const cover=k=>Math.min(1,S.goods[k]/tally().n);
 /* good tools of either metal. Iron ones are better. */
 const toolCover=()=>Math.min(1.4,cover('copper')+cover('iron')*1.4);
 /* who matters most to the story: used to choose who is drawn, who gets a mind and whose news is told */
-const rank=p=>(p.id===S.leader?100:0)+(p.id<=2?40:0)+p.deeds*20+({healer:8,trader:8,smith:8}[p.job]||0)+(adult(p)?4:0)+p.age/7300;
+const rank=p=>(p.id===S.leader?100:0)+(roleOf(p)?16:0)+(p.id<=2?40:0)+p.deeds*20+({healer:8,trader:8,smith:8}[p.job]||0)+(adult(p)?4:0)+p.age/7300;
 const keyPeople=n=>S.people.filter(p=>p.alive).sort((a,b)=>rank(b)-rank(a)).slice(0,n);
 function tell(p,t){if(tally().n>14&&rank(p)<30)return false;note(t);return true}
 /* Names. Once the people have words, everyone gets one. Bible names are left out on purpose. Add your own to either list. */
@@ -393,7 +393,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
     for(const p of live){if(p.preg){const dad=s.people.find(q=>q.id===p.dad);p.line=dad?dad.par:[];wed(p.id,p.dad)}}
     for(const p of s.people)if(p.par.length===2)wed(p.par[0],p.par[1])}
   for(const t of s.towns)set(t,{realm:0,more:0,rail:0});
-  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s);repairBonds(s);repairWander(s)}
+  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s);repairBonds(s);repairWander(s);repairLore(s)}
   if(!s.life)catchUp(s);
   findNazareth(s);
   if(!s.when){s.when={};const was=S;S=s;
