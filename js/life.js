@@ -52,7 +52,7 @@ for(const c in p.cond){hurt(({'scurvy':1,'a fever':2.5,'a deep cut':.8,'food poi
 if(c==='a deep cut'&&R()<.02&&!has('herbs'))ill(p,'a fever',10);if(c==='scurvy'){if(p.vitc>30)delete p.cond[c]}else if(--p.cond[c]<=0){delete p.cond[c];tell(p,p.name+' recovers from '+c+'.')}}
 p.health=clamp(p.health+(dmg?-dmg:3)+1,0,100);
 if(p.health<=0)die(p,cause||'illness');else if(p.age>55*365&&R()<.0002*(p.age/365-54))die(p,'old age')}
-if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();dailyBonds(S.people.filter(p=>p.alive));dailyWander(S.people.filter(p=>p.alive));dailyLore(S.people.filter(p=>p.alive));mark(S.day);
+if(has('words'))nameAll(live);takeIn(live);families(live);if(has('village')){lead(live);if(S.day%10===0)assign(live);trade(live);newcomers(live)}work(live);beliefs(live);towns();news();history(live);dailyFortunes(S.people.filter(p=>p.alive));dailyRecovery(S.people.filter(p=>p.alive));dailyLives(S.people.filter(p=>p.alive));dailyWill();dailyBonds(S.people.filter(p=>p.alive));dailyWander(S.people.filter(p=>p.alive));dailyStrife();dailyLore(S.people.filter(p=>p.alive));mark(S.day);
 if(seasonOf(S.day-1)!==season)note(SEASON[season]+' arrives.');
 const gone=S.people.filter(p=>!p.alive);if(gone.length>40)S.people=S.people.filter(p=>p.alive||!gone.slice(0,-40).includes(p));dirty=true}
 const kcalStored=()=>Object.entries(S.store).reduce((a,[n,s])=>a+s.g*FOOD[n][0]/100,0);
@@ -122,7 +122,7 @@ function newcomers(live){const n=live.length;if(n<30||n>=120||foodDays()<20||bed
 /* the leader: chosen by voices, replaced after five years, at death, or when trust is gone */
 function elect(live){const a=live.filter(p=>p.alive&&adult(p));if(a.length<5)return;
   const last=byId(S.leader),heir=crowned();
-  const worth=p=>(heir&&last&&p.par.includes(last.id)?60+p.age/3650:0)+p.deeds*4+Math.min(p.age/365,50)/5+({healer:3,trader:2}[p.job]||0)+(p.id===S.leader?(S.trust-50)/8:0),run=a.filter(p=>p.age>22*365&&p.age<72*365&&p.health>40).sort((x,y)=>worth(y)-worth(x)).slice(0,4);if(!run.length)return;
+  const worth=p=>(heir&&last&&p.par.includes(last.id)?60+p.age/3650:0)+p.deeds*4+Math.min(p.age/365,50)/5+({healer:3,trader:2}[p.job]||0)+(p.id===S.leader?(S.trust-50)/8:0),run=a.filter(p=>p.age>22*365&&p.age<72*365&&p.health>40&&p.id!==S.strife.out).sort((x,y)=>worth(y)-worth(x)).slice(0,4);if(!run.length)return;
   const votes=run.map(()=>0);for(const v of a){let best=0,top=-1e9;run.forEach((p,i)=>{const s=worth(p)+(p===v?5:kin(p,v)||p.mate===v.id?6:0)+R()*12;if(s>top){top=s;best=i}});votes[best]++}
   const i=votes.indexOf(Math.max(...votes)),p=run[i],same=p.id===S.leader;if(!same&&!crowned()&&run.length>1){const q=run[votes.map((v,j)=>[j===i?-1:v,j]).sort((a,b)=>b[0]-a[0])[0][1]];crossroads('leader',p.name+' was chosen to lead',[[String(q.id),q.name+' is chosen instead']])}S.leader=p.id;S.since=S.day;S.trust=same?Math.max(50,S.trust):60;urgent=true;if(crowned()){great(p.name+' is crowned '+(p.sex==='f'?'queen':'king')+' of '+realmName(realmOf(S.realm))+'.');return}great('The people gather and '+(same?'keep ':'choose ')+p.name+(same?' as their leader, ':' to lead them, ')+votes[i]+' voices of '+a.length+'.');if(!same)speak('lead',p)}
 function lead(live){const l=byId(S.leader),days=foodDays();S.trust=clamp(S.trust+(days>10?.03:-.4),0,100);
@@ -137,7 +137,7 @@ function setRule(r){if(!RULE[r]||r===S.rule||r==='faith'&&!has('prayer'))return;
 function assign(live){const a=live.filter(p=>p.alive&&adult(p)),n=a.length;if(n<5)return;
   const pop=live.length,days=foodDays(),rich=days>30?1:days>12?.6:.25,b=S.built,up=k=>S.rule===k?1.5:1,eat=days>90?.6:1,craft=n*.03*rich*up('crafts');
   const want={farmer:has('farming')?Math.min(b.field*6,n*.35*eat*up('food')):0,fisher:has('fishing')?Math.min(b.docks?20:has('boats')?12:6,n*.14*eat*up('food')):0,hunter:has('spears')&&!b.super?Math.min(6,n*.1):0,builder:S.site||S.woe&&S.woe.broke.length?Math.max(1,n*.09*rich*up('homes')):0,
-    healer:has('herbs')?Math.max(pop>=20?1:0,pop/40*up('health')):0,potter:Math.max(rich>.5?1:0,craft),weaver:has('weaving')?Math.max(rich>.5?1:0,craft):0,smith:has('copper')?Math.max(rich>.5?1:0,craft):0,trader:has('trade')?Math.max(rich>.5?1:0,n*.04*rich*up('trade')):0,keeper:has('stories')&&pop>=25?Math.max(1,pop/60*up('faith')):0,teacher:b.school?Math.max(1,pop/70*up('learning')):0,worker:b.factory&&S.firms.length?n*(b.super?.34:.16)*rich:0,miner:b.mine?Math.max(1,n*.035*rich*up('crafts')):0,soldier:crowned()?n*(S.war&&fighting(S.realm)?.1:.03):0};
+    healer:has('herbs')?Math.max(pop>=20?1:0,pop/40*up('health')):0,potter:Math.max(rich>.5?1:0,craft),weaver:has('weaving')?Math.max(rich>.5?1:0,craft):0,smith:has('copper')?Math.max(rich>.5?1:0,craft):0,trader:has('trade')?Math.max(rich>.5?1:0,n*.04*rich*up('trade')):0,keeper:has('stories')&&pop>=25?Math.max(1,pop/60*up('faith')):0,teacher:b.school?Math.max(1,pop/70*up('learning')):0,worker:b.factory&&S.firms.length?n*(b.super?.34:.16)*rich:0,miner:b.mine?Math.max(1,n*.035*rich*up('crafts')):0,soldier:crowned()?n*(fighting(S.realm)?.1:feuding(S.realm)>2?.07:.03):0};
   const count={};for(const p of a){if(!p.job)p.job='gatherer';count[p.job]=(count[p.job]||0)+1}
   for(const k in want){const w=Math.round(want[k]);let gap=w-(count[k]||0);
     if(gap<-1){const p=a.find(p=>p.job===k);p.job='gatherer';count.gatherer=(count.gatherer||0)+1;continue}
@@ -393,7 +393,7 @@ function repair(s){const set=(o,d)=>{for(const k in d)if(o[k]==null)o[k]=d[k]};
     for(const p of live){if(p.preg){const dad=s.people.find(q=>q.id===p.dad);p.line=dad?dad.par:[];wed(p.id,p.dad)}}
     for(const p of s.people)if(p.par.length===2)wed(p.par[0],p.par[1])}
   for(const t of s.towns)set(t,{realm:0,more:0,rail:0});
-  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s);repairBonds(s);repairWander(s);repairLore(s)}
+  {const older=s.kin==null&&(s.day>0||s.people.length>0);repairFortunes(s,older);repairLives(s,older);repairRecovery(s);repairWill(s);repairBonds(s);repairWander(s);repairStrife(s);repairLore(s)}
   if(!s.life)catchUp(s);
   findNazareth(s);
   if(!s.when){s.when={};const was=S;S=s;

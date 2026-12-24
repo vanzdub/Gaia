@@ -85,7 +85,7 @@ Step 4, stage 1, iron, money and kingdoms (`js/eras.js`, looks in `js/town.js`):
 - Nothing new is invented before the birth. After it, thirteen inventions come at about the pace of real history: iron, wheels, coins, shops, crowns, laws, schools, mills, stone building, castles, paper, clocks and the compass. The list with its years is `LATER`. At 1 year every second, modern times are about 35 minutes away.
 - Coins get a name and only change hands: what everyone holds together always equals `S.money.made`. People are paid for what they make, spend part of it each month, and leave the rest to their family. A share goes to the common chest. Prices follow what is scarce and rise in a war.
 - Up to nine shops, owned by townspeople, passed on to a partner or child, and closed when they fail. No real brands. The Money tab shows prices, shops and who has the most.
-- Kings and queens, handed down in the family, over one town or several. Towns break away or change hands. Wars come about once in a century for each kingdom. They are told in the journal with their dead and never shown up close; those who fall are real people of these towns.
+- Kings and queens, handed down in the family, over one town or several. Towns break away or change hands. Wars come about once in a century for each kingdom. They are told in the journal with their dead, and since "Wars, quarrels and protests" below they can also be watched; those who fall are real people of these towns.
 - In the valley: a smithy, stone houses, shop fronts, a school, a mill, carts, a castle, crowns and helmets.
 - Genna is still kept.
 
@@ -250,3 +250,17 @@ Asked for by the owner on 24 December 2026. The owner chose "Believed, as in rea
 - When times are hard, fear of witches grows and someone may be blamed. They are heard at the gate. From about 1430 to 1500 there is a law against witchcraft. Most are let go; some are sent away, and a few are put to death. It is told in the journal and never shown. The law ends between about 1690 and 1740, and the names of the dead are read aloud.
 - The owner can send the leader a dream to let the accused go, and can try a what-if on a judgement.
 - Nothing here speaks of the birth, the life of Christ, the church or the feasts. Claude is told that nobody has real powers.
+
+## Wars, quarrels and protests
+The owner asked to see wars, escalations and protests. This replaces the earlier rule that a war is never shown up close.
+- A war no longer falls from the sky. Two kingdoms first quarrel, then stop their trade, then gather soldiers at the border, then send a last warning. Each step takes one to two months. At every step it can be talked out, and about six in ten are. A dream of peace or a quiet season also ends it.
+- While trade is stopped no caravan goes to the other kingdom, and prices rise a little.
+- When soldiers gather, a camp with tents and a fire stands outside the town until the peace.
+- The last battle near a town can be watched, again and again for a year: about a minute, by daylight. How they fight follows what they know: spears and shields, then rifles and cannon, then tanks.
+- No blood is shown. Those who fall lie down. The soldiers on the field stand for many, and nobody known by name is shown among them. The numbers still come from the rules.
+- People protest against hunger, high prices, a war, long working days, smoke, their leader, too few homes, rule from far away, or for a vote. A protest goes from a gathering to a march, a strike and a riot, and may end at any step: the leader gives in, the people go home, or soldiers clear the square. Nobody is killed.
+- What they win is real: a new leader, peace, lower prices, a vote, a shorter working day, or a kingdom of their own.
+- The valley has a protest about every six years, more often when something is badly wrong. Other towns have them too.
+- On the globe a line joins two kingdoms that have fallen out, from yellow to red, and a small sign stands over a battle or a protest.
+- Under "Step in" the owner can start a quarrel or unrest, free, like a storm. Each press takes a quarrel one step further.
+- None of this happens in Nazareth, on a holy day, or while the birth and the life of Christ are being told.

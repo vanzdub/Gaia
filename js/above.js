@@ -7,7 +7,7 @@ function powersPanel(){const t=aim?townById(aim):null;if(aim&&!t)aim=0;const at=
   if(S.towns.length){const l=el('label',0,'Where '),s=el('select');for(const x of[null,...S.towns]){const o=el('option',0,x?x.name:S.place||'The valley');o.value=x?x.id:0;s.append(o)}s.value=t?t.id:0;s.onchange=()=>{aim=+s.value;powersPanel();$('#powers select').focus()};l.append(s);head.append(l)}
   const one=(k,gentle)=>{const[name,,,what]=POWER[k],no=cannot(k,t),c=priceOf(k,t),e=pressed('',()=>{if(!usePower(k,t?t.id:0))return powersPanel();menu('');render();writeWorld()});e.append(el('b',0,name));if(gentle){e.append(el('small',0,no||what),el('em',0,c?'Costs '+c+' belief':'Free'))}e.disabled=!!no;return e};
   row.append(...GENTLE.filter(k=>!t||POWER[k][2]).map(k=>one(k,1)));box.replaceChildren(head,row);
-  if(!t){hard.append(...['drought','storm','sick','sign'].map(k=>one(k)));box.append(el('small','full','Free, as before'),hard)}
+  if(!t){hard.append(...['drought','storm','sick','sign','quarrel','unrest'].map(k=>one(k)));box.append(el('small','full','Free'),hard)}else{hard.append(one('unrest'));box.append(el('small','full','Free'),hard)}
   App.powKey=powKey()}
 /* it is drawn again only when something in it has changed, so that nothing moves under the finger */
 const powKey=()=>{const t=aim?townById(aim):null;return[aim,!!t,Math.round(beliefIn(t)),S.towns.length,S.star.on,...Object.keys(POWER).map(k=>cannot(k,t))].join('|')};

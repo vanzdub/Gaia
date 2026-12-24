@@ -13,7 +13,7 @@ const blessed=(t,k)=>t?!!t.good&&t.good.k===k&&S.day<t.good.until:!!S.fx[k];
 const quietAt=t=>blessed(t,'quiet');
 /* how the people of a place feel, from 0 to 100, and the reasons that weigh most. Worked out from what is there, never stored. */
 function moodOf(t){const why=[],w=woeOf(t),add=(n,x)=>{if(n)why.push([n,x])};
-  if(blessed(t,'harvest'))add(9,'a good harvest');if(quietAt(t))add(8,'a quiet season');if(fighting(t?t.realm:S.realm))add(-13,'the war');
+  if(blessed(t,'harvest'))add(9,'a good harvest');if(quietAt(t))add(8,'a quiet season');if(fighting(t?t.realm:S.realm))add(-13,'the war');else if(feuding(t?t.realm:S.realm)>1)add(-2*feuding(t?t.realm:S.realm),'a quarrel at the border');{const c=crowdAt(t?t.id:0);if(c)add(-4-3*c.step,c.step>3?'a riot':'a protest against '+CAUSE[c.k][0])}
   if(w)add(w.ill?-26:-5-Math.round(9*w.broke.length/Math.max(1,w.all)),w.ill?'a great sickness':'getting over '+(w.k==='sickness'?w.n:WOE[w.k].replace(/^T/,'t')));
   if(t){if(blessed(t,'heal'))add(9,'the sick are well again');if(!t.road)add(-5,'far from everyone');if(t.shrine)add(3,'a shrine of their own');if(t.rail)add(4,'the railway');if(t.folk.length>=TOWNCAP*.9)add(-4,'crowded houses')}
   else{const live=folkOf(null),n=live.length||1,d=foodDays(),ill=live.filter(p=>Object.keys(p.cond).length).length/n,trust=S.leader?Math.round((S.trust-50)*.16):0;
@@ -30,17 +30,18 @@ const feelings=()=>[null,...S.towns].map(t=>({id:t?t.id:0,name:t?t.name:S.place|
 const POWER={
   rain:['Soft rain',4,0,'Ends a drought and wets the fields.','rain'],harvest:['A good harvest',8,1,'Four months in which the land gives more.'],quiet:['A quiet season',10,1,'Three months without storms, battles or new sickness.'],
   heal:['Healing',12,1,'Those who are ill get better.'],gift:['Gift of food',3,0,'Meat for everyone, for a few days.','gift'],
+  quarrel:['A quarrel',0,0,''],unrest:['Unrest',0,1,''],
   drought:['Drought',0,0,'','drought'],storm:['Storm',0,0,'','storm'],sick:['Sickness',0,0,'','sickness'],sign:['Sign in the sky',0,0,'','sign']};
 const GENTLE=['rain','harvest','quiet','heal','gift'],LEAST=10; /* belief never falls below this by spending it */
 /* what a power costs there now. Where nobody prays yet there is nothing to spend, so it is free. */
 const priceOf=(k,t)=>beliefIn(t)<0?0:POWER[k][1];
 /* why it cannot be used now, or '' */
 function cannot(k,t){if(S.star.on)return'The world is waiting for you first.';if(over())return'Nobody is left.';if(t&&!POWER[k][2])return'Only for the first town.';
-  const c=priceOf(k,t);if((k==='rain'&&S.fx.rain)||blessed(t,k))return'It is at work now.';if(k==='heal'&&!(t?t.woe&&t.woe.ill:folkOf(null).some(p=>Object.keys(p.cond).length)))return'Nobody is ill there.';
+  const c=priceOf(k,t);if((k==='rain'&&S.fx.rain)||blessed(t,k))return'It is at work now.';if(k==='quarrel'&&mayQuarrel())return mayQuarrel();if(k==='unrest'&&mayRise(t))return mayRise(t);if(k==='heal'&&!(t?t.woe&&t.woe.ill:folkOf(null).some(p=>Object.keys(p.cond).length)))return'Nobody is ill there.';
   return c&&beliefIn(t)-c<LEAST?'Too few pray for it now.':''}
 function usePower(k,id=0){const t=id?townById(id):null,P=POWER[k];if(!P||id&&!t||cannot(k,t))return'';const at=t?t.name:S.place||'the valley',c=priceOf(k,t);
-  crossroads('power','You sent '+{rain:'soft rain',harvest:'a good harvest',quiet:'a quiet season',heal:'healing',gift:'food',drought:'a drought',storm:'a storm',sick:'a sickness',sign:'a sign in the sky'}[k]+' to '+at,
-    [['not','You did nothing'],...GENTLE.filter(g=>g!==k&&(k==='drought'||k==='storm'||c)&&!cannot(g,t)).slice(0,2).map(g=>[g,'You sent '+POWER[g][0].toLowerCase()+' instead'])],id);
+  crossroads('power','You sent '+{rain:'soft rain',harvest:'a good harvest',quiet:'a quiet season',heal:'healing',gift:'food',drought:'a drought',storm:'a storm',sick:'a sickness',quarrel:'a quarrel',unrest:'unrest',sign:'a sign in the sky'}[k]+' to '+at,
+    [['not','You did nothing'],...GENTLE.filter(g=>g!==k&&(k==='drought'||k==='storm'||k==='quarrel'||k==='unrest'||c)&&!cannot(g,t)).slice(0,2).map(g=>[g,'You sent '+POWER[g][0].toLowerCase()+' instead'])],id);
   S.will.last={k,id,d:S.day,was:Object.fromEntries(feelings().map(f=>[f.id,[Math.round(f.v),f.bel]]))};S.will.used++;
   /* help that comes too easily: people pray a little less for some years */if(c)for(const p of prayers(t))p.bel=Math.max(0,p.bel-c);
   const fx=S.fx,sky=()=>{for(const x of['rain','shower','storm','drought'])delete fx[x]};let say='';
@@ -52,6 +53,8 @@ function usePower(k,id=0){const t=id?townById(id):null,P=POWER[k];if(!P||id&&!t|
   if(k==='drought'){sky();fx.drought=25;say='The sky turns hard and the streams shrink.'}
   if(k==='storm'){sky();fx.storm=6;say='A violent storm tears across the land.'}
   if(k==='sick'){S.people.filter(p=>p.alive&&R()<.7).forEach(p=>ill(p,'a fever',9));say='A sickness spreads through the camp.'}
+  if(k==='quarrel')say=stir();
+  if(k==='unrest'){rise(id);say='A whisper goes from door to door'+(t?' in '+at:'')+'.'}
   if(k==='sign'){fx.sign=30;say='A great light hangs in the sky.'}
   sum={};if(!t)S.sign=say;note(say);if(P[4])tale(P[4]);urgent=true;return say}
 
@@ -65,7 +68,7 @@ const DREAM={
   mercy:['Let the accused go','','','a frightened face, and a door that opens'],
   peace:['Make peace','','','two old enemies sharing one loaf']};
 const FORLEADER=['food','homes','health','learning','peace','mercy'],DREAMDAYS=30;
-const dreamsFor=p=>Object.keys(DREAM).filter(k=>FORLEADER.includes(k)?p.id===S.leader&&(k==='mercy'?!!S.lore.case&&S.lore.case.id!==p.id:k==='peace'?fighting(S.realm):S.rule!==k):!DREAM[k][2]||has(DREAM[k][2]));
+const dreamsFor=p=>Object.keys(DREAM).filter(k=>FORLEADER.includes(k)?p.id===S.leader&&(k==='mercy'?!!S.lore.case&&S.lore.case.id!==p.id:k==='peace'?fighting(S.realm)||feuding(S.realm)>0:S.rule!==k):!DREAM[k][2]||has(DREAM[k][2]));
 const dreamOf=p=>S.will.dreams.find(e=>e.id===p.id&&(e.yes==null||e.yes&&S.day<e.until));
 /* how likely someone is to act on a dream: those who believe listen more readily */
 const listens=p=>clamp(.2+(p.bel<0?45:p.bel)*.006+(p.age>60*365?.1:0)-(p.health<50?.1:0)+(isLike(p,'curious')?.08:0)-(isLike(p,'stubborn')?.1:0),.1,.9);
@@ -78,7 +81,7 @@ function waking(){const e=S.will.dreams.find(e=>e.yes==null);if(!e)return;const 
 function decide(e,p,yes){const[name,,,of]=DREAM[e.k];e.yes=yes?1:0;happened(p,'z',[name,e.yes]);
   if(!yes){note(p.name+' wakes from a dream of '+of+', shakes it off, and goes back to work.');return}
   p.thought='I dreamed of '+of.replace('their own','my own').replace('their','my')+'. I cannot stop thinking about it.';if(p.bel>=0)p.bel=Math.min(100,p.bel+6);
-  if(FORLEADER.includes(e.k)){e.until=S.day+1;note(p.name+' wakes from a dream of '+of+', and calls the people together.');if(e.k==='mercy')S.lore.mercy=1;else if(e.k==='peace'){const w=S.war,a=w&&realmOf(w.a),b=w&&realmOf(w.b);if(a&&b)peace(a,b,w)}else{setRule(e.k);S.mindRule=S.day}return}
+  if(FORLEADER.includes(e.k)){e.until=S.day+1;note(p.name+' wakes from a dream of '+of+', and calls the people together.');if(e.k==='mercy')S.lore.mercy=1;else if(e.k==='peace'){const w=S.war,a=w&&realmOf(w.a),b=w&&realmOf(w.b);if(a&&b)peace(a,b,w);else if(quarrel())coolDown(quarrel())}else{setRule(e.k);S.mindRule=S.day}return}
   e.until=S.day+DREAMDAYS;p.plan=DREAM[e.k][1];p.mind=S.hr;sum={};note(p.name+' wakes from a dream of '+of+', and sets out to follow it.')}
 /* someone who follows a dream finds things out more easily */
 const dreaming=p=>{const w=S.will;return w.dreams.length&&w.dreams.some(e=>e.id===p.id&&e.yes&&S.day<e.until)};
@@ -114,6 +117,7 @@ function another(q,c){const w=S.will,x=q.x;
   if(q.k==='power'){if(c!=='not')usePower(c,x)}
   else if(q.k==='dream'){const e=w.dreams.find(e=>e.yes==null),p=e&&byId(e.id);if(p)decide(e,p,c==='yes')}
   else if(q.k==='war'||q.k==='town')w.hold[q.k]=S.day+5*365;
+  else if(q.k==='protest'){w.hold.protest=S.day+5*365;if(c==='yes'){rise(0);const x=crowdAt(0);if(x)giveIn(x)}}
   else if(q.k==='witch'){const p=S.lore.case&&byId(S.lore.case.id),j=loreLeader();S.lore.mercy=1;if(p&&j)judgement(folkOf(null),p,j)}
   else if(q.k==='dry'){S.sky.next=S.day+500;if(c==='rain')usePower('rain')}
   else if(q.k==='sick'){S.ill=S.day;if(x[1])S.grim=S.day;if(c==='shut'){breakOut(folkOf(null),x[0],x[1]);if(S.plague)S.plague.shut=1}}
