@@ -105,7 +105,7 @@ function judgement(live,p,j){const L=S.lore,why=L.case.why,by=byId(L.case.by),fr
   if(!guilty){L.case=null;L.tried++;L.freed++;happened(p,'p','free');
     great(p.name+' was accused '+why+'. '+(L.mercy?j.name+' has slept badly, and lets '+p.name+' go. Nobody, says '+j.name+', can do such things.':friends.length?friends[0].name+' stands up and speaks for '+p.name+', and '+j.name+' lets '+p.name+' go.':j.name+' finds no proof, and lets '+p.name+' go.'));L.mercy=0;L.fear*=.8;speak('cleared',p);return}
   crossroads('witch',p.name+' was found guilty of witchcraft',[['free',p.name+' is let go']]);L.case=null;L.mercy=0;L.tried++;urgent=true;
-  const t=pickOne(S.towns.filter(t=>t.road&&!t.woe&&t.folk.length<TOWNCAP-8)),who=household(p,live);
+  const t=pickOne(S.towns.filter(t=>t.road&&!t.woe&&t.folk.length<capOf(t)-8)),who=household(p,live);
   if(t&&R()<.5&&who.every(q=>q.id!==S.leader&&!q.away&&!(q.preg>0))){L.sent++;happened(p,'p','sent');great(j.name+' finds '+p.name+' guilty '+why+', and sends '+p.name+' away. '+(who.length>1?'The family packs what it can carry and walks':(p.sex==='f'?'She':'He')+' walks')+' to '+t.name+'. There was never any magic.');moveOut(who,t);L.fear*=.7;return}
   L.dead++;const r=happened(p,'p','dead');r.w=1;die(p,'a witch trial');L.names.push(p.name);if(L.names.length>12)L.names.shift();L.fear*=.55;S.trust=clamp(S.trust-4,0,100);
   great(p.name+' is found guilty '+why+', and is put to death. '+p.name+' had done nothing. '+(friends.length?friends[0].name+' does not come to the fire that evening.':by&&by.alive?by.name+' does not sleep that night.':'It is very quiet in the valley that evening.'));const s=friends[0]||witness();speak('after',s,p)}

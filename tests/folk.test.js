@@ -6,7 +6,7 @@ const SEED = Number(process.argv[2]) || 4;
 Object.assign(globalThis, { setSpeed() {}, SEED });
 const run = code => vm.runInThisContext(code);
 run('{let a=SEED;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'
-  + ['earthmap', 'terrain', 'life', 'christ', 'eras', 'firms', 'electric', 'modern', 'lives', 'fortunes', 'recovery', 'will', 'bonds', 'wander', 'strife', 'lore'].map(f => read(f + '.js')).join('') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
+  + ['earthmap', 'terrain', 'life', 'christ', 'eras', 'firms', 'electric', 'modern', 'lives', 'fortunes', 'recovery', 'will', 'bonds', 'wander', 'strife', 'expand', 'lore'].map(f => read(f + '.js')).join('') + 'let home=null;const alive=()=>S.people.filter(p=>p.alive);');
 let bad = 0;
 const check = (ok, text) => { if (!ok) { bad++; console.error('  FAILED: ' + text); } else console.log('  ok: ' + text); };
 
@@ -14,7 +14,7 @@ console.log('A hundred and ten years');
 const a = run(`{const texts=[],n0=note;note=function(t,ai){n0(t,ai);texts.push(t)};const out={wrong:0,holy:0,out:0,home:0,lostAway:0,sea:0,fests:{},festBad:0,most:0,holes:0,hurt:0};
 /* a valley may die out in its first years. Then another begins. */
 for(let k=0;k<20;k++){newWorld();/* some worlds are ready for the birth within these years. It has its own tests, so here it is held back. */S.star.pick='hold';texts.length=0;while(S.day<365*110&&!over()){advance(1);if(S.star.on)break;const f=festToday();if(f){out.fests[f]=(out.fests[f]||0)+1;const a=dateOf(S.day);if(a.m!==FESTS[f][0]||a.d!==FESTS[f][1]||genna()||feast()||S.plague||S.sky.lean)out.festBad++}
-  for(const c of S.caravans)for(const i of c.who){const p=byId(i);if(p&&p.alive&&p.away!==c.id)out.lostAway++}for(const p of S.people)if(p.alive&&p.away>0&&!S.caravans.some(c=>c.id===p.away))out.lostAway++;if(S.day%30===0&&[S.sky.soil,...Object.values(S.goods),...Object.values(S.store).map(s=>s.g),...alive().map(p=>p.health)].some(v=>!Number.isFinite(v)||v<0))out.holes++}if(S.day>=365*110)break}
+  for(const c of S.caravans)for(const i of c.who){const p=byId(i);if(p&&p.alive&&p.away!==c.id)out.lostAway++}for(const p of S.people)if(p.alive&&p.away>0&&!S.caravans.some(c=>c.id===p.away)&&!(S.seek.out&&S.seek.out.id===p.away))out.lostAway++;if(S.day%30===0&&[S.sky.soil,...Object.values(S.goods),...Object.values(S.store).map(s=>s.g),...alive().map(p=>p.health)].some(v=>!Number.isFinite(v)||v<0))out.holes++}if(S.day>=365*110)break}
 note=n0;/* the records are kept once a month, so a stranger who has just come in is written down first */keepRecords();const K=S.kin,A=alive();out.n=A.length;out.kin=Object.keys(K).length;
 out.told=A.every(p=>p.age<40||storyOf(p.id).length>0);out.order=Object.keys(K).every(i=>{const l=storyOf(i);return l.every((x,j)=>!j||x[0]>=l[j-1][0])});
 out.ends=Object.keys(K).filter(i=>K[i].d).every(i=>storyOf(i).pop()[2].startsWith('Died'));out.deadAlive=Object.keys(K).filter(i=>K[i].d&&A.some(p=>p.id===+i)).length;

@@ -9,7 +9,7 @@ const LAKEWARD=Math.atan2(-128,-15),turnOf=a=>Math.atan2(Math.sin(a),Math.cos(a)
 const aside=out=>{const d=turnOf(out-LAKEWARD);return Math.abs(d)<1.05?(d<0?-1.05:1.05)-d:0};
 Land.setPlaces=function(){const key=everyPlace().map(t=>t.id+':'+t.lat+':'+t.lon).join()+S.home.lat+S.home.lon+S.seed;if(this.placeKey===key)return false;this.placeKey=key;Places=[{id:0,x:0,z:0}];Ways=[];
   for(const t of everyPlace()){const n=t.lat-S.home.lat,e=(t.lon-S.home.lon)*Math.cos(S.home.lat),x=Math.round(e*EARTHR/PIECE)*PIECE,z=Math.round(-n*EARTHR/PIECE)*PIECE,len=Math.hypot(x,z);if(len<4000)continue;const d=[x/len,z/len],out=Math.atan2(d[1],d[0]),A=aside(out),B=t.id===NAZ?0:aside(out+Math.PI);
-    Places.push({id:t.id,x,z});Ways.push({id:t.id,x,z,len,d,n:[-d[1],d[0]],out,A,B,a:Math.tan(clamp(A*1.12,-1.18,1.18)),b:-Math.tan(clamp(B*1.12,-1.18,1.18))})}ringed=Ways.filter(w=>w.id!==NAZ).length>1;return true};
+    Places.push({id:t.id,x,z});/* nobody walks across the sea */if(!t.sea)Ways.push({id:t.id,x,z,len,d,n:[-d[1],d[0]],out,A,B,a:Math.tan(clamp(A*1.12,-1.18,1.18)),b:-Math.tan(clamp(B*1.12,-1.18,1.18))})}ringed=Ways.filter(w=>w.id!==NAZ).length>1;return true};
 /* how far a way lies beside the straight line, s metres along it */
 const bend=(w,s)=>{const e=w.len-s;return w.a*s*Math.exp(-s/300)+w.b*e*Math.exp(-e/300)+((noise(s/3000+9,w.id*1.7+.5,3.3)-.5)*760+(noise(s/650+5,w.id*2.3+.5,8.1)-.5)*120)*sstep(150,1900,s)*sstep(150,1900,e)};
 const alongWay=(w,s)=>{const o=bend(w,s);return[w.d[0]*s+w.n[0]*o,w.d[1]*s+w.n[1]*o]};
@@ -44,12 +44,12 @@ Land.guest=function(){const t=this.place&&!this.away?townOf(this.place):null;if(
   /* what each of them does all day follows from what the world knows */
   const jobs=['farmer','farmer','fisher','gatherer','builder','healer','trader','potter','weaver','hunter',...(has('copper')||has('iron')?['smith']:[]),...(has('school')?['teacher']:[]),...(has('crown')?['soldier']:[]),...(more>1500?['worker','worker','worker','worker','farmer']:[])];
   o.people=t.folk.map(p=>Object.assign(old.get(p.id)||{w:65,water:90,energy:90,vitc:85,pro:85,health:94,cond:{},plan:'gather',thought:'',kcal:0,deeds:0,mind:0,rise:0,word:0,tales:[],coins:0,firm:0,gran:[],dad:0,preg:0},p,{alive:true,job:p.age>=16*365?jobs[p.id%jobs.length]:''}));
-  const b=o.built={};for(const k in S.built)b[k]=0;for(const k in BUILD){const[,,know,people]=BUILD[k];if(!has(know)||n<people)continue;if(k==='rail'||k==='road')b[k]=t[k];else if(k==='castle'){const r=realmOf(t.realm);b[k]=r&&r.seat===t.id?1:0}else if(k==='shrine')b[k]=t.shrine?1:0;else if(k==='church')b[k]=S.built.church&&t.told?1:0;else if(k==='factory')b[k]=S.built.factory&&more>1500?Math.min(FACTORIES,1+Math.floor(Math.log2(more/1500))):0;
+  const b=o.built={};for(const k in S.built)b[k]=0;for(const k in BUILD){const[,,know,people]=BUILD[k];if(!has(know)||n<people)continue;if(k==='rail'||k==='road')b[k]=byLand(t)?t[k]:0;else if(k==='castle'){const r=realmOf(t.realm);b[k]=r&&r.seat===t.id?1:0}else if(k==='shrine')b[k]=t.shrine?1:0;else if(k==='church')b[k]=S.built.church&&t.told?1:0;else if(k==='factory')b[k]=S.built.factory&&more>1500?Math.min(FACTORIES,1+Math.floor(Math.log2(more/1500))):0;
     else if(people<=60&&!['press','bank'].includes(k))b[k]=1;else b[k]=S.built[k]&&more>800?1:0}
   b.home=housesOf(t);b.brick=has('brick')?b.home:0;b.stone=has('stone')?Math.round(b.home*.85):0;b.field=has('farming')?Math.min(8,Math.ceil(n/14)):0;
   const keepers=o.people.filter(p=>p.age>20*365),kinds=Object.keys(AWNING);o.shops=S.shops.map((x,i)=>{const p=keepers[(i*7+t.id)%keepers.length];if(!p)return null;p.job='shopkeeper';return{...x,id:-1-i,slot:i,kind:kinds[(i*5+t.id)%kinds.length],owner:p.id,name:p.name+'’s '+{bakery:'Bakery',clothes:'Clothes',potter:'Pots',tools:'Tools',inn:'Inn',books:'Books'}[kinds[(i*5+t.id)%kinds.length]]}}).filter(Boolean).slice(0,Math.floor(b.home/3));
   Object.assign(o,{guest:t.id,place:t.name,more,leader:t.lead,realm:t.realm,site:null,creed:t.creed,home:{lat:t.lat,lon:t.lon},star:{...S.star,on:0},river:t.river||null,tame:[],hearth:null,quotes:[],flocks:has('herding')?[0,1,2].slice(0,Math.floor(n/25)).map(i=>{const p=o.people.filter(q=>q.age>20*365)[i*5]||o.people[0];return{id:t.id*7+i,who:p.id,goats:3+(t.id+i*3)%6,sheep:has('weaving')?2+(t.id*3+i)%7:0}}):[],fold:null,ruins:[],woe:t.woe,plague:null,caravans:[],spots:{},law:{n:0,fair:0,now:null},realms:S.realms.map(r=>r.seat===t.id?{...r,seat:0}:r.seat===0?{...r,seat:-1}:r),
-    towns:[{id:0,name:S.place,lat:S.home.lat,lon:S.home.lon,road:t.road,rail:t.rail,more:S.more,folk:S.people,realm:S.realm}]});
+    towns:[{id:0,name:S.place,lat:S.home.lat,lon:S.home.lon,road:t.road,sea:t.sea,rail:t.rail,more:S.more,folk:S.people,realm:S.realm}]});
   this.visit={key,from:S,id:t.id,o,sum:{}};return o};
 /* look at the world as the town you are in would, then give it back as it was */
 Land.asHere=function(f){const o=this.guest();if(!o)return f();const world=S,was=sum,v=this.visit;S=o;sum=v.sum;try{return f()}finally{v.sum=sum;S=world;sum=was}};
@@ -111,14 +111,17 @@ Land.liveStrips=function(dt,night){for(const q of this.strips||[]){for(const r o
     if(!t.held&&Math.abs(t.s-q.s)>1450){t.way=t.s>q.s?-1:1;t.wait=18+R()*25;t.s=q.s+(t.way>0?-1:1)*1400}this.setCars(t,dt,night,t.way)}};
 
 /* ---- journeys ---- */
+/* whether there is only the sea between here and there. A town across the sea has no way of its own: you go on board, and get off at the other end. */
+const nearPlace=()=>{const x=Land.look.x+Org.x,z=Land.look.z+Org.z;return Places.reduce((a,b)=>Math.hypot(b.x-x,b.z-z)<Math.hypot(a.x-x,a.z-z)?b:a).id};
+const bySea=id=>{const from=App.mode==='land'?townOf(nearPlace()):null,to=townOf(id);return!!(from&&from.sea||to&&to.sea)};
 /* On foot or by train to another town. The world's own time passes while you travel, as long as the journey really takes. You see the start, some places on
    the way, and the end. Between them the screen goes white and the hours or days go by. Whoever goes on foot rests at night, so those places are seen by day. */
 const SIGHT=4.6;/* seconds for each place on the way */
-Land.travel=function(id,how){if(this.trip||Birth.on||Gospel.on||App.mode==='bang')return;if(move){setTimeout(()=>this.travel(id,how),250);return}if(App.mode==='space'){App.mode='land';Land.goHome();$('#bWhere').innerHTML='<span>See the </span>Earth';sizeUp()}this.whereabouts();const x=this.look.x+Org.x,z=this.look.z+Org.z,legs=[],at=id=>Ways.find(w=>w.id===id);let days=0;
+Land.travel=function(id,how){if(this.trip||Birth.on||Gospel.on||App.mode==='bang')return;if(move){setTimeout(()=>this.travel(id,how),250);return}if(App.mode==='space'){App.mode='land';Land.goHome();$('#bWhere').innerHTML='<span>See the </span>Earth';sizeUp()}this.whereabouts();const x=this.look.x+Org.x,z=this.look.z+Org.z,legs=[],at=id=>Ways.find(w=>w.id===id);let days=0;const set=()=>{menu('');if(innerWidth<761)fold(true);this.follow=null;this.keys.clear();this.pace=[0,0];App.walked=true;this.trip={id,how,legs,days,i:-1,k:0,phase:'out',was:speed,c0:S.clock,name:id?townOf(id).name:S.place||'the valley'};render()};
+  if(bySea(id)){const from=nearPlace();if(from===id){this.standIn(id);return}how='ship';days=farBy(from,id,how);return set()}
   const add=(w,a,b)=>{const t=townOf(w.id),part=Math.abs(b-a)/w.len,way=b>a?1:-1,rail=how==='train'&&!!t.rail,took=part*(rail?hoursOf(w)/24:w.len/1000/(t.road?35:25)),n=part>.6?4:part>.3?3:2;for(let i=0;i<n;i++)legs.push({w,way,rail,s:lerp(a,b,i/(n-1)),d:days+took*i/(n-1),last:i===n-1});days+=took};
   const on=this.away?Ways.map(w=>{const s=clamp(x*w.d[0]+z*w.d[1],0,w.len),p=alongWay(w,s);return{w,s,off:Math.hypot(p[0]-x,p[1]-z)}}).sort((a,b)=>a.off-b.off)[0]:this.place?{w:at(this.place),s:at(this.place).len}:null,to=id?at(id):null;
-  if(on&&to&&on.w===to)add(to,on.s,to.len);else{if(on)add(on.w,on.s,0);if(to)add(to,0,to.len)}if(!legs.length)return;
-  menu('');if(innerWidth<761)fold(true);this.follow=null;this.keys.clear();this.pace=[0,0];App.walked=true;this.trip={id,how,legs,days,i:-1,k:0,phase:'out',was:speed,c0:S.clock,name:id?townOf(id).name:S.place||'the valley'};render()};
+  if(on&&to&&on.w===to)add(to,on.s,to.len);else{if(on)add(on.w,on.s,0);if(to)add(to,0,to.len)}if(!legs.length)return;set()};
 const hoursOf=w=>Math.max(1,Math.round(w.len/38000));
 const setTrip=v=>{if(speed!==v){setSpeed(v);speed=S.star.on?speed:v}};
 /* go to the next place on the way */
@@ -131,13 +134,13 @@ Land.tripFrame=function(dt){const T=this.trip,L=T.legs[T.i],veil=$('#veil');T.k+
   if(T.phase==='show'){veil.style.opacity=1-Math.min(1,T.k/.45);if(T.k>=SIGHT){T.phase='out';T.k=0}}
   else if(T.phase==='out'){veil.style.opacity=Math.min(1,T.k/.45);if(T.k>=.45){T.phase='jump';T.k=0;const n=T.legs[T.i+1];let to=T.c0+(n?n.d:T.days);if(onFoot(n||L)){const h=to%1*24;if(h<8)to+=(8-h)/24;else if(h>16.5)to+=(32-h)/24}T.to=Math.max(S.clock,to);const gap=T.to-S.clock;if(gap>.01)setTrip(gap*86400/.8);else this.nextLeg()}}
   else if(S.clock>=T.to||speed<=1||T.k>5)this.nextLeg()};
-const onFoot=L=>!L.rail;
+const onFoot=L=>!!L&&!L.rail;
 Land.tripLook=function(dt,T,L){const side=L.way*3.1;let p,f;if(T.train){const q=this.strips.find(q=>q.train===T.train);if(!q){T.train=null;return}T.s=T.train.s;const a=T.train.cars[1].position,b=T.train.cars[0].position;p=[a.x+q.g.position.x,a.z+q.g.position.z];f=[b.x+q.g.position.x,b.z+q.g.position.z]}
   else{T.s+=L.way*6*dt;[p,f]=[T.s,T.s+L.way*6].map(s=>{const a=alongWay(L.w,s);return[a[0]-Org.x-L.w.n[0]*Math.abs(side),a[1]-Org.z-L.w.n[1]*Math.abs(side)]})}
   /* behind you on foot, and beside the train on the side where the road is */
   const face=Math.atan2(-(f[0]-p[0]),-(f[1]-p[1]))+(T.train?L.way*.62:0);if(!App.drag)this.yaw=T.yaw==null?face:this.yaw+turnOf(face-T.yaw);T.yaw=face;this.look.set(p[0],ground(...p)+(T.train?2.2:1.5),p[1]);this.free=this.look.clone()};
 Land.endTrip=function(){const T=this.trip;if(!T)return;this.trip=null;$('#veil').style.opacity=0;for(const q of this.strips||[])if(q.train)q.train.held=false;setSpeed(Math.min(T.was,1));this.whereabouts();dirty=true;render()};
 /* the road comes into the town: you stand where the houses begin */
-Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');/* kept out of the news on the screen and away from the AI */if(T.id===NAZ)S.log[0].holy=1;render()};
-Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.goOn(1e9);this.asHere(()=>{const q=Object.values(this.wayOut||{})[0],i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
+Land.arrive=function(){const T=this.trip,p=placeAt(T.id||0);this.endTrip();this.standIn(p.id,.5);/* whoever comes over the sea stands at the water first */if(T.how==='ship')this.asHere(()=>{if(!S.built.docks)return;const d=this.plots.docks;this.look.set(d.x+4,ground(d.x+4,d.z+7)+1.15,d.z+7);this.free=this.look.clone();this.yaw=2.7});move={k:0,d:.7,f:k=>{$('#veil').style.opacity=1-k}};note(T.id?'You have come to '+T.name+' '+(T.how==='train'?'by train':T.how==='ship'?'by ship':'on foot')+', after '+tripTime(T.days)+'.':'You are back in '+T.name+'.');/* kept out of the news on the screen and away from the AI */if(T.id===NAZ)S.log[0].holy=1;render()};
+Land.standIn=function(id){const p=placeAt(id);this.follow=null;this.free=null;this.look.set(p.x-Org.x,0,p.z-Org.z);this.whereabouts();this.goOn(1e9);this.asHere(()=>{const q=Object.values(this.wayOut||{}).find(Array.isArray),i=q?q.findIndex(a=>Math.hypot(...a)>32):-1,a=i>0?q[i]:[6,10];this.look.set(a[0],ground(...a)+1.15,a[1]);this.free=this.look.clone();this.yaw=Math.atan2(a[0],a[1]);this.pitch=.3;this.tilt=null});this.wander(0,true);this.sync()};
 const tripTime=d=>{const h=Math.max(1,Math.round(d*24));return h<20?h===1?'an hour':h+' hours':Math.max(1,Math.round(d))===1?'a day':Math.round(d)+' days'};

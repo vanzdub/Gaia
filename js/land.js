@@ -172,7 +172,7 @@ Land.raiseTown=function*(){const b=S.built,s=S.site,stage=s?Math.min(3,Math.floo
   if(b.docks)for(const[x,z,r]of[[1.8,-9,.1],[-1.9,-12,-.15]]){const m=shadow(new THREE.Mesh(shape('boat'),paint('plain')));m.position.set(P.docks.x+x,.22,P.docks.z+z);m.rotation.y=r;c.add(m);this.boats.push(m)}
   if(has('herding')){one('pen',P.pen);this.solid.pop();for(let i=0;i<6;i++){const m=shadow(new THREE.Mesh(shape('goat'),paint('plain')));m.userData={a:i*1.05,r:.8+(i%3)*.8};c.add(m);this.goats.push(m)}}
   /* where everything lies is worked out piece by piece. What is found is kept, so drawing it afterwards is quick. */
-  yield;if(!this.wayOut)this.wayOut={};if(everyPlace().some(t=>t.road)&&!this.wayOut.f)this.wayOut.f=this.plotRoads();yield;this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);
+  yield;if(!this.wayOut)this.wayOut={};if(everyPlace().some(byLand)&&!this.wayOut.f)this.wayOut.f=this.plotRoads();yield;this.drawRoads(c,s&&s.k==='road'?(far+1)/12:0);
   if(b.church)this.churchAt();if(this.grownCity()){yield;yield*this.planCity();yield;yield*this.planLate(this.city)}if(b.gate){yield;this.gateAt()}if(b.mine){yield;this.mineAt()}
   yield;this.drawLater(c,{one,many});yield;if(S.guest===NAZ)this.drawNazareth(c,{one,many});
   /* fields */
@@ -318,7 +318,7 @@ Land.plotRoads=function(){const N=97,C2=4,o=(N-1)/2,at=i=>[(i%N-o)*C2,(Math.floo
   return bearing=>{let best=s,top=1e9;for(let i=0;i<N*N;i++){const[x,z]=at(i),r=Math.hypot(x,z);if(r<172||r>184)continue;let a=Math.atan2(z,x)-bearing;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));const v=D[i]+a*160;if(v<top){top=v;best=i}}
     let p=[];for(let i=best;i>=0;i=from[i])p.push(at(i));p.reverse();p=p.filter(q=>Math.hypot(...q)>5);
     for(let k=0;k<3;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=[p[i],p[i+1]];q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}q.push(p[p.length-1]);p=q}return p}};
-Land.drawRoads=function(c,part){this.roads=[];this.long=[];this.wayOn=this.wayOn||{};this.roadEnd=null;const list=everyPlace().filter(t=>t.road),next=part&&S.towns.find(t=>!t.road);if(next)list.push(next);if(!list.length)return;
+Land.drawRoads=function(c,part){this.roads=[];this.long=[];this.wayOn=this.wayOn||{};this.roadEnd=null;const list=everyPlace().filter(byLand),next=part&&S.towns.find(t=>!t.road);if(next)list.push(next);if(!list.length)return;
   this.wayOut=this.wayOut||{};const m=Paint.road||(Paint.road=mat({polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},'road'));
   for(const t of list){if(!this.wayOut[t.id]){const f=this.wayOut.f||(this.wayOut.f=this.plotRoads()),w=this.wayFrom(t),q=wayTo(t);this.wayOut[t.id]=f(w?w.start:Math.atan2(-q.n,q.e))}
     const all=this.wayOut[t.id],base=t===next?all.slice(0,Math.max(4,Math.ceil(all.length*part))):all,q=t===next?base:[...all,...(this.wayOn[t.id]=this.wayOn[t.id]||this.onward(all,t))],P=[],N=[],C1=[],I=[],k=C(has('line')?0x4d4e52:has('factory')?0x98907f:0xb79a6c),wide=has('line')?1.5:1;if(t.road){this.roads.push(base);this.long.push(q)}

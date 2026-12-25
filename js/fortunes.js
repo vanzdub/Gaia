@@ -70,7 +70,7 @@ const CARRY=['pots','cloth','copper','iron','salt'];
 const caravanAt=c=>{const w=c.go,k=S.clock-c.d;return k<w?k/w:k<w+3?1:Math.max(0,1-(k-w-3)/w)};
 function caravans(live){for(const c of S.caravans.slice()){const t=S.towns.find(t=>t.id===c.to);if(!t||S.day>=c.d+c.go*2+3)homecoming(c,t)}
   if(!has('trade')||S.day%30!==19||live.length<30||S.plague||S.sky.lean||S.star.on)return;const g=S.goods,n=live.length;
-  for(const t of S.towns){if(t.rail||t.realm!==S.realm&&(fighting(S.realm)||feuding(S.realm)>1)&&fallenOut(t.realm)||S.caravans.some(c=>c.to===t.id)||S.caravans.length>1||R()>=(t.road?.06:.03))continue;
+  for(const t of S.towns){if(t.rail||t.sea||t.realm!==S.realm&&(fighting(S.realm)||feuding(S.realm)>1)&&fallenOut(t.realm)||S.caravans.some(c=>c.to===t.id)||S.caravans.length>1||R()>=(t.road?.06:.03))continue;
     const a=live.filter(p=>p.alive&&adult(p)&&!p.away&&!(p.preg>0)&&p.health>70&&p.age<55*365&&p.id!==S.leader&&(p.job==='trader'||p.job==='gatherer')&&!live.some(c=>c.par.includes(p.id)&&c.age<3*365)).sort((x,y)=>(y.job==='trader')-(x.job==='trader')||R()-.5).slice(0,2+Math.floor(R()*2));if(a.length<2)continue;
     const load=CARRY.filter(k=>k!=='salt'&&g[k]>n*.25+3).sort((x,y)=>g[y]-g[x]).slice(0,2);if(!load.length)continue;for(const k of load)g[k]-=Math.min(6,g[k]*.08);
     const c={id:S.nid++,to:t.id,name:t.name,d:S.day,go:onHorse(walk(t)),who:a.map(p=>p.id),load,home:[]};for(const p of a)p.away=c.id;c.home=['salt',...CARRY.filter(k=>!load.includes(k)&&k!=='salt'&&(k!=='iron'||has('iron'))&&(k!=='copper'||has('copper')))].sort((x,y)=>g[x]-g[y]).slice(0,2);S.caravans.push(c);sum={};
@@ -92,7 +92,7 @@ function ships(live){const q=S.ship;if(q){const p=byId(q.by);if(S.day<q.back)ret
   S.ship={n,by:p.id,d:S.day,back:S.day+(far?150+Math.floor(R()*300):40+Math.floor(R()*50)),far,lost:R()<(has('steam')?.02:.06)};
   (S.sailed?note:great)(p.name+' goes down to the sea and sails away on '+n+(far?', out of sight of land':', along the coast')+'.')}
 /* where someone is who is not in the valley */
-const awayText=p=>{if(p.away<0)return S.ship?'At sea on '+S.ship.n:'At sea';const c=S.caravans.find(c=>c.id===p.away);if(!c)return'On the road';const k=S.clock-c.d;return k<c.go?'Walking to '+c.name:k<c.go+3?'Trading in '+c.name:'Walking home from '+c.name};
+const awayText=p=>{if(S.seek.out&&S.seek.out.id===p.away)return seekText(S.seek.out);if(p.away<0)return S.ship?'At sea on '+S.ship.n:'At sea';const c=S.caravans.find(c=>c.id===p.away);if(!c)return'On the road';const k=S.clock-c.d;return k<c.go?'Walking to '+c.name:k<c.go+3?'Trading in '+c.name:'Walking home from '+c.name};
 
 /* ---------- the four festivals ----------
    They belong to the seasons, not to any belief, and never fall on a holy day. Nobody dances when there is hunger or sickness. */
